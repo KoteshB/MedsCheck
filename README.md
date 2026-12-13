@@ -2,7 +2,7 @@
 
 A medicine interaction and risk checker.
 
-> **Status: planning stage.** This repository holds the product plan and a UI mockup. There is no source code yet.
+> **Status: pre-PoC.** This repository holds the product plan, UI mockups and a small [runnable demo](poc/README.md). The demo does not check medicines yet.
 
 > **Not medical advice.** MedsCheck is meant to give general information only. It does not replace a doctor or pharmacist, and every result must direct the user to one.
 
@@ -59,10 +59,14 @@ Details, steps and exit criteria are in [docs/roadmap.md](docs/roadmap.md).
 | [docs/prd.md](docs/prd.md) | Product requirements: problem, goals, users, stories, acceptance criteria, risks, open questions, metrics |
 | [docs/roadmap.md](docs/roadmap.md) | PoC to Version 5, with increments and exit criteria |
 | [docs/architecture.md](docs/architecture.md) | PoC request flow and where each promise is enforced |
+| [docs/MedsCheck-Architecture-Presentation.md](docs/MedsCheck-Architecture-Presentation.md) | Architecture for management and engineering |
 | [docs/design-decisions.md](docs/design-decisions.md) | Decision log with reasons |
 | [docs/poc-system-prompt.md](docs/poc-system-prompt.md) | LLM system prompt, output schema and verification checks |
 | [docs/evals.md](docs/evals.md) | The evals to run for each roadmap increment |
-| [docs/References.html](docs/References.html) | Reference sources used by MedsCheck |
+| [docs/Reference-CDSCO-India.html](docs/Reference-CDSCO-India.html) | CDSCO (India) reference source |
+| [docs/Reference-RxNorm.html](docs/Reference-RxNorm.html) | Notes on RxNorm |
+| [docs/MedsCheck-Overview-Deck.html](docs/MedsCheck-Overview-Deck.html) | Overview slides |
+| [poc/README.md](poc/README.md) | Demo requirements and run steps |
 | [CLAUDE.md](CLAUDE.md) | Guidance for Claude Code when working in this repository |
 
 ## Open decisions
@@ -78,7 +82,7 @@ Still to be decided (see the open questions in the PRD and roadmap):
 
 ## Contributing
 
-There is no code to contribute to yet. Feedback on the plan is welcome, especially from clinicians, pharmacists and people who help elderly relatives manage their medicines.
+The code so far is only a demo skeleton. Feedback on the plan is welcome, especially from clinicians, pharmacists and people who help elderly relatives manage their medicines.
 
 ## License
 

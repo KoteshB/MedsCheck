@@ -2,7 +2,7 @@
 
 How the PoC fits together. The reasons behind each choice are in [design-decisions.md](design-decisions.md). Stack, hosting and code layout are not chosen yet. `[NEEDS INPUT]`
 
-Diagrams of this flow are in [CompareRx-Architecture-Presentation.md](../CompareRx-Architecture-Presentation.md) (management and engineering views) and [CompareRx-Overview-Deck.html](../CompareRx-Overview-Deck.html) (slides). Those files are the visual versions; this file is the written reference.
+Diagrams of this flow are in [MedsCheck-Architecture-Presentation.md](MedsCheck-Architecture-Presentation.md) (management and engineering views) and [MedsCheck-Overview-Deck.html](MedsCheck-Overview-Deck.html) (slides). Those files are the visual versions; this file is the written reference.
 
 ## Request flow
 

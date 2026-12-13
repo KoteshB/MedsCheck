@@ -4,11 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Current state
 
-The repository contains no source code yet, and it isn't a git repository. It holds a single UI mockup, `UX/MedsCheckDashboard.png`, a `README.md`, and planning docs in `docs/`. There are no build, lint, or test commands and no package manifest. When the stack is chosen, update this file with the real commands and architecture.
+Pre-PoC. The only application code is in `poc/`: `poc/api` (FastAPI, `POST /api/evaluate`) and `poc/web` (Vite + React). It validates and echoes the medicine list, with no drug data or LLM step. Run commands and demo requirements are in `poc/README.md`. There are no test or lint commands. The field is `strength`, not `dosage`.
 
-## Pre-PoC demo (`poc/`)
-
-`poc/` holds the runnable demo from `docs/pre-poc-demo.md`: `poc/api` (FastAPI, `POST /api/evaluate`) and `poc/web` (Vite + React). `poc/medscheck.html` is the original static mockup, kept for reference. Run commands are in `poc/README.md`. The field is `strength`, not `dosage`.
+`poc/*.html` are static mockups kept for reference. `poc/medscheck-minimal-circle.html` is the latest design. `samples/` holds the prescription photo and analysis that started the project.
 
 ## Planning docs
 

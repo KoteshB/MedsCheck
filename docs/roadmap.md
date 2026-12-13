@@ -13,7 +13,7 @@ Scope and exit criteria below are drafts. `[ASSUMPTION]`
 
 | Increment | Purpose | Main PRD stories covered |
 |---|---|---|
-| Pre-PoC demo | Runnable skeleton: React front end sends a structured medicine list (name, optional strength) to a FastAPI API served by Uvicorn. No drug data or LLM yet. See [pre-poc-demo.md](pre-poc-demo.md) | Medicine list editor (basic) |
+| Pre-PoC demo | Runnable skeleton: React front end sends a structured medicine list (name, optional strength) to a FastAPI API served by Uvicorn. No drug data or LLM yet. See [poc/README.md](../poc/README.md) | Medicine list editor (basic) |
 | PoC | Prove we can give sourced answers, or an honest "unable to find", for a small medicine set | Source link per risk, no source / no answer |
 | Version 1 | Usable by real patients in India, safe and private | All must-haves |
 | Version 2 | Add medicines by photographing the medicine strip (agent-based extraction) | New; PRD nice-to-have "photograph" story, strips only |
@@ -174,6 +174,54 @@ The exit criteria below must still pass after each phase.
 2. **L.2: Sign-in and consent.** Opt-in account creation with a clear explanation of what is saved.
 3. **L.3: Saved list.** Store names and strengths only, never results, images or model output.
 4. **L.4: Delete and export.** The user can see, export and delete everything we hold.
+
+## Backlog: medicines not in the list
+
+Context: `../poc/medscheck-minimal-circle.html` only accepts medicines picked from the suggestion list. The built-in list has about 190 names, so many real medicines are missing. These items cover how the page and backend should handle that.
+
+### 1. Use a bigger medicine source
+
+- Set `USE_NLM = true` to use the NLM RxTerms list, or serve suggestions from our own backend (RxNorm).
+- Serving from the backend lets us control privacy: typed text does not go to an outside service.
+- Add brand names and non-US names (e.g. Paracetamol, Salbutamol).
+- See [Reference-RxNorm.html](Reference-RxNorm.html) for what RxNorm is.
+
+### 2. Show a clear "no match" state
+
+- Keep "No matching medicine found. Check the spelling."
+- Add "Did you mean…" using fuzzy matching, because drug names are often mistyped.
+- RxNorm has an approximate-match service that can do this.
+
+### 3. Offer "Add as typed", flagged as unverified
+
+- Let the user add text that is not in the list (regional brand, herbal product, supplement).
+- Show it as a different chip (e.g. dashed border, "unverified").
+- Send it to the backend, which reports "I am unable to find the answer" for it.
+- **Decision needed:** this changes the current rule "only pick from suggestions". Strict (current) keeps data clean but can block users with uncommon medicines.
+
+### 4. Never let an unknown entry look checked
+
+- The results must say, for each medicine, whether it was checked or not checked.
+- Never show "no interactions found" without making clear which medicines were covered.
+- Send the user to a pharmacist for any medicine that was not checked.
+
+### 5. Do not ask the model to guess
+
+- An unrecognized name must not go to the LLM for a best guess.
+- It either matches a source record, or it is reported as "unable to find".
+- This follows the design rules in `CLAUDE.md` and `docs/design-decisions.md`.
+
+### Suggested order
+
+1. Larger source (item 1)
+2. "Add as typed" with the unverified chip (item 3)
+3. Checked / not checked line in the results (item 4)
+4. "Did you mean…" (item 2)
+5. Keep item 5 as a rule throughout
+
+### Related
+
+- Backend still accepts any number of medicines. The page caps the list at 15, so add a matching check in `poc/api`.
 
 ## Cross-cutting decisions needed before the PoC
 
