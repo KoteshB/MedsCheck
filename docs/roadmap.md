@@ -35,7 +35,7 @@ Scope and exit criteria below are drafts. `[ASSUMPTION]`
 - **Other interaction databases** only if their licence allows this use. See [research/rxnorm_drug_interaction_reference.md](research/rxnorm_drug_interaction_reference.md). The RxNav interaction API was discontinued in January 2024.
 
 **Increments**
-1. **P1: Data source spike.** Confirm licensing and retrievability of RxNorm and openFDA/DailyMed, and load a small set (about 30 common US medicines, by generic name). Check how often a label names the other medicine and how often it names only a drug class (for example "NSAIDs").
+1. **P1: Data source spike.** Confirm licensing and retrievability of RxNorm and openFDA/DailyMed, and load a small set (about 30 common US medicines, by generic name). Check how often a label names the other medicine and how often it names only a drug class (for example "NSAIDs"). Done 2026-12-13: see [research/p1-data-source-spike.md](research/p1-data-source-spike.md).
 2. **P2: Duplicate ingredient check.** Use RxNorm to map US brand names to active ingredients for the small set and flag duplicates. No LLM needed yet.
 3. **P3: Sourced interaction lookup.** For a medicine pair, retrieve the matching source passage and its link.
 4. **P4: Grounded explanation.** Use the LLM to explain only what the retrieved passage says, in plain language, with the link attached.

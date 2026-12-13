@@ -19,6 +19,7 @@ Related: [prd.md](prd.md), [roadmap.md](roadmap.md), [architecture.md](architect
 | D11 | Saving medicines per user in a later phase, opt-in only | Proposed (not scheduled) |
 | D12 | Build the request pipeline in five layered phases | Proposed |
 | D13 | Split the PoC: US medicines first, then Indian medicines | Accepted |
+| D14 | RxNorm and openFDA drug labels as the PoC 1 data sources | Accepted |
 
 ---
 
@@ -126,3 +127,19 @@ Related: [prd.md](prd.md), [roadmap.md](roadmap.md), [architecture.md](architect
   - The data source sits behind a small interface, so Indian sources can be added without changing the model step or the verifier. `[ASSUMPTION]`
   - US labels don't cover Indian-only products (for example nimesulide), many fixed-dose combinations, or Ayurvedic products. These return "I am unable to find the answer" until a source covers them.
   - The PoC 1 demo must say it uses US drug information.
+
+## D14: RxNorm and openFDA drug labels as the PoC 1 data sources
+
+- **Decision:** PoC 1 uses RxNorm (through the RxNav APIs) to resolve names and ingredients, and openFDA drug labels for the interaction passages. The source link shown to users is the label's DailyMed page. For each pair, the retriever searches both labels, looking for the other medicine by name and by drug class.
+- **Why:** The P1 spike ([research/p1-data-source-spike.md](research/p1-data-source-spike.md)) resolved all 36 test medicines and found a quotable passage for all 22 known interaction pairs. Both sources are public domain (RxNorm) or CC0 (openFDA), so a public app can use them now and a commercial one later.
+- **Alternatives considered:**
+  - DrugBank: rejected for PoC 1, because its interaction data is CC BY-NC and commercial use needs a paid licence.
+  - First Databank and Micromedex: rejected for PoC 1, because both need paid licences.
+  - The RxNav interaction API: discontinued on 2 January 2024.
+- **Consequences:**
+  - Show NLM's attribution and no-endorsement statement in the app. openFDA credit is requested, not required.
+  - Before P3, set a rule for choosing one label per ingredient, and split labels into passages by subsection and table row so quotes are complete.
+  - The retriever needs each medicine's drug classes, because 12 of 44 label directions in the spike named only the class. Look at RxClass.
+  - Get a free openFDA API key and cache chosen labels, which the terms allow. RxNav asks for at most 20 requests per second.
+  - Labels mention medicines in passages that are not warnings, so the D4 limit applies: a real quote can still fail to support the claim.
+- **Open:** DailyMed's terms page and the ONC high-priority interaction list were not checked. `[NEEDS INPUT]`
