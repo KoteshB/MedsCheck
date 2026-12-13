@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1608" height="882" viewBox="0 0 1608 882" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="middle">
+  <rect x="46" y="28" width="1534" height="838" rx="24" fill="#fcfcfc" stroke="#e2e2e2" stroke-width="2"/>
+
+  <!-- Step boxes -->
+  <rect x="71" y="53" width="1484" height="132" rx="16" fill="#eef3fc"/>
+  <rect x="72" y="270" width="1482" height="134" rx="16" fill="#fcfcfc" stroke="#e2e2e2" stroke-width="2"/>
+  <rect x="72" y="490" width="1482" height="134" rx="16" fill="#fcfcfc" stroke="#e2e2e2" stroke-width="2"/>
+  <rect x="71" y="709" width="1484" height="132" rx="16" fill="#ecf5ee"/>
+
+  <!-- Titles -->
+  <g font-size="32" font-weight="600" fill="#0d0d0d">
+    <text x="813" y="114">User enters medication names</text>
+    <text x="813" y="333">Layer 1: RxNorm</text>
+    <text x="813" y="553">Layer 2: DDI Knowledge Base</text>
+    <text x="813" y="771">LLM-powered explanation</text>
+  </g>
+
+  <!-- Descriptions -->
+  <g font-size="23" fill="#5d5d5d">
+    <text x="813" y="154">Example: Aspirin, Warfarin</text>
+    <text x="813" y="372">Normalize drug names → Identify RxCUIs → Resolve ingredients</text>
+    <text x="813" y="592">Check interactions, severity, mechanisms and clinical evidence</text>
+    <text x="813" y="810">Explain risks, symptoms to watch for and questions for a pharmacist</text>
+  </g>
+
+  <!-- Arrows -->
+  <g fill="none" stroke="#5d5d5d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M813 218v18M805 228l8 8 8-8"/>
+    <path d="M813 438v18M805 448l8 8 8-8"/>
+    <path d="M813 658v18M805 668l8 8 8-8"/>
+  </g>
+</svg>
