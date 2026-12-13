@@ -17,6 +17,7 @@ Related: [prd.md](prd.md), [roadmap.md](roadmap.md), [architecture.md](architect
 | D9 | Treat medicine and source text as untrusted data | Accepted |
 | D10 | Names read from photos need patient confirmation; images are never stored | Proposed (for Versions 2 and 3) |
 | D11 | Saving medicines per user in a later phase, opt-in only | Proposed (not scheduled) |
+| D12 | Build the request pipeline in five layered phases | Proposed |
 
 ---
 
@@ -102,3 +103,15 @@ Related: [prd.md](prd.md), [roadmap.md](roadmap.md), [architecture.md](architect
   - Users can see, export and delete their data.
   - No medicine data in logs or analytics, even for signed-in users.
 - **Consequences:** The UI promise "not saved on the servers" and the "No data stored" wording in CLAUDE.md, the PRD and the README must be updated before this ships. Needs a privacy and legal review first. `[NEEDS INPUT]`
+
+## D12: Build the request pipeline in five layered phases
+
+- **Status:** Proposed.
+- **Decision:** The PoC grows in five phases, each adding one stage: agentic query, input sanitizing (code), a Judge agent, a Guardrail agent, then an output sanitizer/masker. Later versions plug into the same stages. See "Pipeline phases" in [architecture.md](architecture.md).
+- **Why:** Each stage can be built and tested on its own, and a working end-to-end path exists from Phase 1.
+- **Consequences:**
+  - Verification (D4), the disclaimer (D5) and no storage or logging (D8) apply from Phase 1.
+  - The Judge and Guardrail add model calls, which means more cost, delay and failure points. Each needs its own prompt and tests.
+  - Both agents read user text, so D9 (untrusted data) applies to them.
+  - Both agents send the medicine list to the model provider, so the retention question in D8 covers them.
+- **Open:** The exact jobs of the Judge and Guardrail, what the masker masks, and which models the two agents use. `[NEEDS INPUT]`

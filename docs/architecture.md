@@ -39,6 +39,47 @@ Results page (nothing stored, nothing logged)
 | Result builder | Merges verified output, looks up titles and URLs, adds the disclaimer | P5, P6 |
 | UI | Medicine list editor, "Evaluate medicines" button, results view | P6 |
 
+## Pipeline phases
+
+The PoC builds this flow in five phases. Each phase keeps everything before it and adds one stage. The reasons are in D12 of [design-decisions.md](design-decisions.md).
+
+```
+Phase 1: Input -> agentic query -> Reply
+Phase 2: Input -> Sanitize input -> agentic query -> Reply
+Phase 3: Input -> Sanitize input -> Judge -> agentic query -> Reply
+Phase 4: Input -> Sanitize input -> Judge -> Guardrail -> agentic query -> Reply
+Phase 5: Input -> Sanitize input -> Judge -> Guardrail -> agentic query -> Output sanitizer/masker -> Reply
+```
+
+| Stage | Runs as | Added in | Job |
+|---|---|---|---|
+| Agentic query | Code and model | Phase 1 | The request flow above: normalise, retrieve, call the model, verify, assemble |
+| Sanitize input | Code | Phase 2 | Trim and normalise text, limit lengths and list size, reject unexpected characters and fields |
+| Judge | Agent | Phase 3 | Decide whether the input is a plausible medicine list `[ASSUMPTION]` |
+| Guardrail | Agent | Phase 4 | Stop requests the product must not serve, such as dosing advice or embedded instructions `[ASSUMPTION]` |
+| Output sanitizer/masker | Code `[ASSUMPTION]` | Phase 5 | Mask personal data and remove unsafe markup or wording from the reply `[ASSUMPTION]` |
+
+Rules for every phase, including Phase 1:
+
+- "Agentic query" keeps D2: our code retrieves the passages, and the model sees only those. `[ASSUMPTION]`
+- Verification (D4) and the fixed disclaimer (D5) are inside "agentic query -> Reply". No phase shows unverified model output.
+- The output sanitizer/masker is an extra check. It does not replace verification.
+- The Judge and Guardrail can block a request or let it through. They do not add medicines or claims.
+- If a stage fails or errors, the request stops with a standard message. It does not skip the stage.
+- No stage stores or logs the medicine list (D8), including the reasons for a blocked request.
+
+### How later versions fit
+
+New features plug into these stages and do not bypass them. `[ASSUMPTION]`
+
+| Version | Change to the pipeline |
+|---|---|
+| 1 | All five stages hardened; input rules cover name and optional strength |
+| 2 and 3 | Photo agent runs before "Input". Names the patient confirms enter at Sanitize input. Images need their own upload checks |
+| 4 | Sanitize input and Judge cover the optional patient context fields; masking covers them too |
+| 5 | Sanitize input, Judge, Guardrail and output checks cover each added language and product type |
+| Saved list (later) | A saved list enters at "Input" and passes every stage again |
+
 ## Later versions: photo agent (Versions 2 and 3)
 
 Not part of the PoC. Versions 2 (medicine strips) and 3 (handwritten prescriptions) add an agent in front of the name matcher. See D10 in [design-decisions.md](design-decisions.md) and the roadmap.

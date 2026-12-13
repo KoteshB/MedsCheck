@@ -8,7 +8,7 @@ The repository contains no source code yet, and it isn't a git repository. It ho
 
 ## Pre-PoC demo (`poc/`)
 
-`poc/` holds the runnable demo from `docs/pre-poc-demo.md`: `poc/api` (FastAPI, `POST /api/evaluate`) and `poc/web` (Vite + React). `poc/medscheck.html` is the original static mockup, kept for reference. Run commands are in `poc/README.md`. The field is `dosage`, not `strength`.
+`poc/` holds the runnable demo from `docs/pre-poc-demo.md`: `poc/api` (FastAPI, `POST /api/evaluate`) and `poc/web` (Vite + React). `poc/medscheck.html` is the original static mockup, kept for reference. Run commands are in `poc/README.md`. The field is `strength`, not `dosage`.
 
 ## Planning docs
 

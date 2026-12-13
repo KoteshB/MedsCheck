@@ -13,7 +13,7 @@ Scope and exit criteria below are drafts. `[ASSUMPTION]`
 
 | Increment | Purpose | Main PRD stories covered |
 |---|---|---|
-| Pre-PoC demo | Runnable skeleton: React front end sends a structured medicine list (name, optional dosage) to a FastAPI API served by Uvicorn. No drug data or LLM yet. See [pre-poc-demo.md](pre-poc-demo.md) | Medicine list editor (basic) |
+| Pre-PoC demo | Runnable skeleton: React front end sends a structured medicine list (name, optional strength) to a FastAPI API served by Uvicorn. No drug data or LLM yet. See [pre-poc-demo.md](pre-poc-demo.md) | Medicine list editor (basic) |
 | PoC | Prove we can give sourced answers, or an honest "unable to find", for a small medicine set | Source link per risk, no source / no answer |
 | Version 1 | Usable by real patients in India, safe and private | All must-haves |
 | Version 2 | Add medicines by photographing the medicine strip (agent-based extraction) | New; PRD nice-to-have "photograph" story, strips only |
@@ -33,6 +33,18 @@ Scope and exit criteria below are drafts. `[ASSUMPTION]`
 4. **P4: Grounded explanation.** Use the LLM to explain only what the retrieved passage says, in plain language, with the link attached.
 5. **P5: Refusal path.** Return "I am unable to find the answer" when retrieval finds nothing. Add an automated check that rejects any explanation not traceable to a retrieved passage.
 6. **P6: Bare-bones UI.** Use the existing mockup layout: medicine list, "Evaluate medicines" button and a results view.
+
+**Pipeline phases** (see "Pipeline phases" in [architecture.md](architecture.md) and D12 in [design-decisions.md](design-decisions.md)) `[ASSUMPTION]`
+
+| Phase | Adds | Built in |
+|---|---|---|
+| 1 | Agentic query | P1-P6 above |
+| 2 | Input sanitizing in code | After Phase 1 |
+| 3 | Judge agent | After Phase 2 |
+| 4 | Guardrail agent | After Phase 3 |
+| 5 | Output sanitizer/masker | After Phase 4 |
+
+The exit criteria below must still pass after each phase.
 
 **Out of scope:** strength handling, patient context fields, polish, accessibility work, hosting at scale.
 
