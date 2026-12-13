@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Current state
 
-Pre-PoC. The only application code is in `poc/`: `poc/api` (FastAPI, `POST /api/evaluate`) and `poc/web` (Vite + React). It validates and echoes the medicine list, with no drug data or LLM step. Run commands and demo requirements are in `poc/README.md`. There are no test or lint commands. The field is `strength`, not `dosage`.
+Pre-PoC. The only application code is in `poc/`: `poc/api` (FastAPI, `POST /api/evaluate`) and `poc/web` (Vite + React). It validates and echoes the medicine list, with no drug data or LLM step. Run commands and the demo's done-when checks are in `poc/README.md`. There are no test or lint commands. The field is `strength`, not `dosage`.
 
 `poc/*.html` are static mockups kept for reference. `poc/medscheck-minimal-circle.html` is the latest design. `samples/` holds the prescription photo and analysis that started the project.
 
