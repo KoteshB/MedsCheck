@@ -24,13 +24,13 @@ The API can be called from the React web app (above) or directly with curl. With
 
     curl -X POST http://localhost:8000/api/evaluate \
       -H "Content-Type: application/json" \
-      -d '{"medicines":[{"name":"Metformin","dosage":"500 mg"},{"name":"Aspirin"}]}'
+      -d '{"medicines":[{"name":"Metformin","strength":"500 mg"},{"name":"Aspirin"}]}'
 
 Response:
 
-    {"status":"received","count":2,"medicines":[{"name":"Metformin","dosage":"500 mg"},{"name":"Aspirin","dosage":null}]}
+    {"status":"received","count":2,"medicines":[{"name":"Metformin","strength":"500 mg"},{"name":"Aspirin","strength":null}]}
 
-`dosage` is optional and comes back as `null` when omitted. An empty list, or a medicine with a missing or empty `name`, is rejected with a validation error.
+`strength` is optional and comes back as `null` when omitted. An empty list, or a medicine with a missing or empty `name`, is rejected with a validation error.
 
 ## Links <personal>
 https://claude.ai/share/7c016ff6-0fc2-4878-a898-5a7f010f2237

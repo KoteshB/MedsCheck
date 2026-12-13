@@ -15,7 +15,7 @@ app.add_middleware(
 
 class Medicine(BaseModel):
     name: str = Field(min_length=1, max_length=200, description="Medicine name")
-    dosage: str | None = Field(default=None, max_length=100, description="e.g. 500 mg")
+    strength: str | None = Field(default=None, max_length=100, description="e.g. 500 mg")
 
     model_config = {"str_strip_whitespace": True}
 

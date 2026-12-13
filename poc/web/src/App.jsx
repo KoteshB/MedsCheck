@@ -3,10 +3,10 @@ import { useState } from "react";
 const API_URL = "/api/evaluate";
 
 let nextId = 1;
-const newRow = (name = "", dosage = "") => ({ id: nextId++, name, dosage });
+const newRow = (name = "", strength = "") => ({ id: nextId++, name, strength });
 
 const steps = [
-  { title: "Enter your medicines", text: "Add medicine names and dosages (or just the names).", icon: "▤" },
+  { title: "Enter your medicines", text: "Add medicine names and strengths (or just the names).", icon: "▤" },
   {
     title: "We analyze the risks",
     text: "Your list is securely sent to our backend, which uses trusted sources and an LLM to check for potential interactions, side effects, and safety concerns.",
@@ -59,8 +59,8 @@ export default function App() {
       return;
     }
     const medicines = rows.map((r) => {
-      const dosage = r.dosage.trim();
-      return dosage ? { name: r.name.trim(), dosage } : { name: r.name.trim() };
+      const strength = r.strength.trim();
+      return strength ? { name: r.name.trim(), strength } : { name: r.name.trim() };
     });
     setLoading(true);
     setResult(null);
@@ -119,7 +119,7 @@ export default function App() {
             <h3 id="medicine-heading">Your medicine list</h3>
             <span className="count">{rows.length} medicine{rows.length === 1 ? "" : "s"}</span>
           </div>
-          <p className="subtext">Add each medicine separately. Include the dosage when known.</p>
+          <p className="subtext">Add each medicine separately. Include the strength when known.</p>
 
           <div className="medicine-list">
             {rows.map((r, i) => (
@@ -139,14 +139,14 @@ export default function App() {
                     />
                   </div>
                   <div>
-                    <label className="field-label" htmlFor={`dosage-${r.id}`}>Dosage (optional)</label>
+                    <label className="field-label" htmlFor={`strength-${r.id}`}>Strength (optional)</label>
                     <input
-                      id={`dosage-${r.id}`}
+                      id={`strength-${r.id}`}
                       type="text"
-                      value={r.dosage}
+                      value={r.strength}
                       maxLength={100}
                       placeholder="e.g. 500 mg"
-                      onChange={(e) => update(r.id, "dosage", e.target.value)}
+                      onChange={(e) => update(r.id, "strength", e.target.value)}
                     />
                   </div>
                 </div>
@@ -161,7 +161,7 @@ export default function App() {
             <div className="info">ⓘ</div>
             <div>
               <strong>Before evaluating</strong>
-              Medicine names alone may not be enough. Dosage, formulation, age, relevant medical conditions, and other factors can change the risk assessment.
+              Medicine names alone may not be enough. Strength, formulation, age, relevant medical conditions, and other factors can change the risk assessment.
             </div>
           </div>
           <button className="evaluate" onClick={evaluate} disabled={loading}>
@@ -181,7 +181,7 @@ export default function App() {
                   {result.data && (
                     <ul>
                       {result.data.medicines.map((m, i) => (
-                        <li key={i}>{m.name} {m.dosage && <small>— {m.dosage}</small>}</li>
+                        <li key={i}>{m.name} {m.strength && <small>— {m.strength}</small>}</li>
                       ))}
                     </ul>
                   )}
