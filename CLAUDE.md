@@ -11,7 +11,7 @@ Pre-PoC. The only application code is in `poc/`: `poc/api` (FastAPI, `POST /api/
 ## Planning docs
 
 - `docs/prd.md`: product requirements.
-- `docs/roadmap.md`: PoC, Version 1, 2 and 3 increments with exit criteria.
+- `docs/roadmap.md`: PoC 1 (US medicines), PoC 2 (Indian medicines) and Version 1 to 5 increments with exit criteria.
 - `docs/architecture.md`: PoC request flow and where each product promise is enforced.
 - `docs/design-decisions.md`: decision log with reasons. Add a new entry to change a decision.
 - `docs/poc-system-prompt.md`: the system prompt, output schema and verification checks for the LLM step.

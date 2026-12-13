@@ -36,7 +36,8 @@ These are product promises, and the design enforces them.
 | Increment | What it delivers |
 |---|---|
 | Pre-PoC demo | A [runnable skeleton](poc/README.md): the web page sends a medicine list to the API, which echoes it back. No drug data or AI model yet |
-| PoC | Prove we can give sourced answers, or an honest "unable to find", for a small set of medicines |
+| PoC 1 (US) | Prove we can give sourced answers, or an honest "unable to find", for a small set of US medicines (RxNorm, US drug labels) |
+| PoC 2 (India) | Repeat that for common Indian medicines and brand names |
 | Version 1 | Safe, usable launch for real users |
 | Version 2 | Add medicines by photographing a medicine strip (agent-based extraction) |
 | Version 3 | Add medicines by uploading a handwritten prescription (agent-based extraction) |

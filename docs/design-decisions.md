@@ -18,6 +18,7 @@ Related: [prd.md](prd.md), [roadmap.md](roadmap.md), [architecture.md](architect
 | D10 | Names read from photos need patient confirmation; images are never stored | Proposed (for Versions 2 and 3) |
 | D11 | Saving medicines per user in a later phase, opt-in only | Proposed (not scheduled) |
 | D12 | Build the request pipeline in five layered phases | Proposed |
+| D13 | Split the PoC: US medicines first, then Indian medicines | Accepted |
 
 ---
 
@@ -115,3 +116,13 @@ Related: [prd.md](prd.md), [roadmap.md](roadmap.md), [architecture.md](architect
   - Both agents read user text, so D9 (untrusted data) applies to them.
   - Both agents send the medicine list to the model provider, so the retention question in D8 covers them.
 - **Open:** The exact jobs of the Judge and Guardrail, what the masker masks, and which models the two agents use. `[NEEDS INPUT]`
+
+## D13: Split the PoC: US medicines first, then Indian medicines
+
+- **Decision:** PoC 1 targets US medicines only, with RxNorm for names and ingredients and US drug labels (openFDA or DailyMed) or other licensed interaction sources for the interaction text. PoC 2 then adds Indian brand names and Indian sources. See [roadmap.md](roadmap.md).
+- **Why:** The PoC's question, whether we can give sourced answers and refuse honestly when there are none, doesn't depend on the country. US sources are free and can be quoted and linked, so a working demo can be built now. India has no free, structured interaction source yet, and waiting for one would hold up the whole pipeline.
+- **Consequences:**
+  - The pipeline works on ingredients, so Indian brands mostly add a brand-to-ingredient layer in front (PoC 2, then V1.2).
+  - The data source sits behind a small interface, so Indian sources can be added without changing the model step or the verifier. `[ASSUMPTION]`
+  - US labels don't cover Indian-only products (for example nimesulide), many fixed-dose combinations, or Ayurvedic products. These return "I am unable to find the answer" until a source covers them.
+  - The PoC 1 demo must say it uses US drug information.

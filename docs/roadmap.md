@@ -14,7 +14,8 @@ Scope and exit criteria below are drafts. `[ASSUMPTION]`
 | Increment | Purpose | Main PRD stories covered |
 |---|---|---|
 | Pre-PoC demo | Runnable skeleton: React front end sends a structured medicine list (name, optional strength) to a FastAPI API served by Uvicorn. No drug data or LLM yet. See [poc/README.md](../poc/README.md) | Medicine list editor (basic) |
-| PoC | Prove we can give sourced answers, or an honest "unable to find", for a small medicine set | Source link per risk, no source / no answer |
+| PoC 1 (US) | Demo sourced answers, or an honest "unable to find", for a small set of US medicines: names from RxNorm, interaction text from US drug labels (openFDA/DailyMed) or other licensed sources | Source link per risk, no source / no answer |
+| PoC 2 (India) | Repeat the PoC 1 results for common Indian medicines and brand names | Same, plus Indian brand matching |
 | Version 1 | Usable by real patients in India, safe and private | All must-haves |
 | Version 2 | Add medicines by photographing the medicine strip (agent-based extraction) | New; PRD nice-to-have "photograph" story, strips only |
 | Version 3 | Add medicines by uploading a handwritten prescription (agent-based extraction) | New; PRD nice-to-have "photograph a prescription" story |
@@ -22,13 +23,20 @@ Scope and exit criteria below are drafts. `[ASSUMPTION]`
 | Version 5 | Reach and convenience | Nice-to-haves |
 | Later phase (not scheduled) | Save medicines per user | Changes the "no data stored" promise |
 
-## PoC: Prove the sourcing approach
+## PoC 1: Prove the sourcing approach on US medicines
 
 **Question to answer:** Can we reliably return a sourced interaction or duplicate result, and reliably refuse when no source exists?
 
+**Why US first:** RxNorm and US drug labels are free, and their text can be quoted and linked. India has no free, structured equivalent yet. Interactions are between ingredients, not brands, so most of this work carries over to PoC 2. See D13 in [design-decisions.md](design-decisions.md).
+
+**Sources** `[ASSUMPTION]`
+- **RxNorm** (US National Library of Medicine): standard names, brand-to-ingredient mapping and RxCUI identifiers. The web page already uses it for suggestions.
+- **openFDA drug labels or DailyMed:** the "Drug Interactions" section of each label, quoted and linked.
+- **Other interaction databases** only if their licence allows this use. See [research/rxnorm_drug_interaction_reference.md](research/rxnorm_drug_interaction_reference.md). The RxNav interaction API was discontinued in January 2024.
+
 **Increments**
-1. **P1: Data source spike.** Pick 1-2 candidate trusted sources, confirm licensing and retrievability, and load a small set (about 30 common Indian medicines).
-2. **P2: Duplicate ingredient check.** Map brand names to active ingredients for the small set and flag duplicates. No LLM needed yet.
+1. **P1: Data source spike.** Confirm licensing and retrievability of RxNorm and openFDA/DailyMed, and load a small set (about 30 common US medicines, by generic name). Check how often a label names the other medicine and how often it names only a drug class (for example "NSAIDs").
+2. **P2: Duplicate ingredient check.** Use RxNorm to map US brand names to active ingredients for the small set and flag duplicates. No LLM needed yet.
 3. **P3: Sourced interaction lookup.** For a medicine pair, retrieve the matching source passage and its link.
 4. **P4: Grounded explanation.** Use the LLM to explain only what the retrieved passage says, in plain language, with the link attached.
 5. **P5: Refusal path.** Return "I am unable to find the answer" when retrieval finds nothing. Add an automated check that rejects any explanation not traceable to a retrieved passage.
@@ -46,13 +54,36 @@ Scope and exit criteria below are drafts. `[ASSUMPTION]`
 
 The exit criteria below must still pass after each phase.
 
-**Out of scope:** strength handling, patient context fields, polish, accessibility work, hosting at scale.
+**Out of scope:** Indian brand names and Indian-only products (PoC 2), strength handling, patient context fields, polish, accessibility work, hosting at scale.
+
+**Demo labelling:** The demo says it uses US drug information, so nobody takes it as covering Indian medicines.
 
 **Exit criteria**
 - Zero unsourced claims across a test set of at least 50 queries, including deliberately unanswerable ones.
 - 100% of unanswerable queries return "I am unable to find the answer".
 - Licensing of the chosen sources is confirmed.
 - Confirmed with the LLM provider: no data retention.
+
+## PoC 2: Extend to Indian medicines
+
+**Question to answer:** Does the PoC 1 pipeline give the same sourced-or-refuse results for medicines as Indian patients name them?
+
+**Approach:** Keep the PoC 1 pipeline and add an Indian brand-to-ingredient layer in front of it. Indian brands whose ingredients are in RxNorm reuse the US interaction sources. Ingredients with no source are reported as "I am unable to find the answer" until an Indian source covers them. `[ASSUMPTION]`
+
+**Increments**
+1. **P7: Indian data source spike.** Find sources for Indian brand names and their ingredients (for example CDSCO; see [Reference-CDSCO-India.html](Reference-CDSCO-India.html)), confirm licensing, and load about 30 common Indian medicines.
+2. **P8: Brand and name matching.** Map Indian brands to ingredients, including fixed-dose combinations, and handle name differences such as paracetamol/acetaminophen and salbutamol/albuterol.
+3. **P9: Duplicate check for Indian brands.** Flag the same ingredient across brands, including inside combinations (for example two products that both contain paracetamol).
+4. **P10: Gaps.** Ingredients with no source (for example nimesulide, which is not sold in the US) return "I am unable to find the answer". Record which gaps an Indian source could fill.
+5. **P11: UI.** Suggestions include Indian brand names. Results say which medicines were checked and against which source.
+
+**Out of scope:** Ayurvedic and herbal products (V5.3), languages other than English (V5.2), full coverage of Indian brands (V1.2).
+
+**Exit criteria**
+- The PoC 1 exit criteria still pass.
+- Zero unsourced claims and 100% "unable to find" for unanswerable queries, on a test set of at least 50 queries built from Indian medicines.
+- Brand-to-ingredient coverage of the small set is documented, with every unmatched brand listed.
+- Licensing of the Indian sources is confirmed.
 
 ## Version 1: Safe and usable launch
 
@@ -226,11 +257,14 @@ Context: `../poc/medscheck-minimal-circle.html` only accepts medicines picked fr
 ## Cross-cutting decisions needed before the PoC
 
 These come from the PRD's open questions. `[NEEDS INPUT]`
-- Which trusted databases for Indian medicines, and are they licensed for this use?
+- Are the US sources for PoC 1 (openFDA, DailyMed, RxNorm) licensed for this use?
 - What exactly counts as "has a source" (direct quote, specific page, matching entry)?
 - LLM provider is decided: Anthropic, `claude-opus-5-5` (see [design-decisions.md](design-decisions.md), D1). Still open: confirm data retention terms for our account.
 - Who is the clinical reviewer?
 - What does the "no data stored" promise allow for debugging and metrics?
+
+Needed before PoC 2:
+- Which trusted databases for Indian medicines, and are they licensed for this use?
 
 Needed before Version 2:
 - How do we collect a test set of real strips and handwritten prescriptions with patient consent, with personal details removed and without breaking the "no data stored" promise?
