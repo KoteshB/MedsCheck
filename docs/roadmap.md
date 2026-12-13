@@ -221,7 +221,7 @@ Context: `../poc/medscheck-minimal-circle.html` only accepts medicines picked fr
 
 ### Related
 
-- Backend still accepts any number of medicines. The page caps the list at 15, so add a matching check in `poc/api`.
+- The page and `poc/api` both limit the list to 2 to 15 medicines.
 
 ## Cross-cutting decisions needed before the PoC
 

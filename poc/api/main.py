@@ -21,7 +21,7 @@ class Medicine(BaseModel):
 
 
 class EvaluateRequest(BaseModel):
-    medicines: list[Medicine] = Field(min_length=1, max_length=50)
+    medicines: list[Medicine] = Field(min_length=2, max_length=15)
 
 
 class EvaluateResponse(BaseModel):

@@ -37,7 +37,7 @@ Response:
 
     {"status":"received","count":2,"medicines":[{"name":"Metformin","strength":"500 mg"},{"name":"Aspirin","strength":null}]}
 
-`strength` is optional and comes back as `null` when omitted. An empty list, or a medicine with a missing or empty `name`, is rejected with a validation error.
+`strength` is optional and comes back as `null` when omitted. The list must have 2 to 15 medicines. A list outside that range, or a medicine with a missing or empty `name`, is rejected with a validation error.
 
 ## Links <personal>
 https://claude.ai/share/7c016ff6-0fc2-4878-a898-5a7f010f2237
@@ -50,5 +50,5 @@ Drug data, interaction checks, the LLM step, source links, authentication, hosti
 
 - The API and the React app both run locally.
 - A list entered in the browser reaches the API and the response shows on screen.
-- The page does not submit fewer than two medicines, and the API rejects an empty name or an empty list with a clear error.
+- The page does not submit fewer than two medicines, and the API rejects an empty name, or a list with fewer than 2 or more than 15 medicines, with a clear error.
 - Neither the API nor the server logs the list contents.
