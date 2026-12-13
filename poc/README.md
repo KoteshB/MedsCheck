@@ -50,5 +50,5 @@ Drug data, interaction checks, the LLM step, source links, authentication, hosti
 
 - The API and the React app both run locally.
 - A list entered in the browser reaches the API and the response shows on screen.
-- Invalid input (empty name, empty list) shows a clear error.
+- The page does not submit fewer than two medicines, and the API rejects an empty name or an empty list with a clear error.
 - Neither the API nor the server logs the list contents.

@@ -1,228 +1,386 @@
-import { useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { MEDICINES } from "./medicines.js";
 
+// Design: poc/medscheck-minimal-circle.html
 const API_URL = "/api/evaluate";
+const MIN_MEDICINES = 2; // interactions need at least two medicines
+const MAX_MEDICINES = 15;
+const MAX_SUGGESTIONS = 8;
+// Pill list to the right of the circle: 8 per column, then a new column.
+const PILL_GAP = 5, HALO = 14, ROWS = 8, COL_GAP = 8;
 
-let nextId = 1;
-const newRow = (name = "", strength = "") => ({ id: nextId++, name, strength });
+const key = (s) => s.trim().toLowerCase();
+const byName = (a, b) => a.localeCompare(b, undefined, { sensitivity: "base" });
 
-const steps = [
-  { title: "Enter your medicines", text: "Add medicine names and strengths (or just the names).", icon: "▤" },
-  {
-    title: "We analyze the risks",
-    text: "Your list is securely sent to our backend, which uses trusted sources and an LLM to check for potential interactions, side effects, and safety concerns.",
-    icon: "▤",
-  },
-  { title: "Get clear results", text: "See potential risks, explanations, and suggested next steps, with links to reliable sources.", icon: "♢" },
-];
+function localSearch(text) {
+  const t = key(text);
+  const starts = MEDICINES.filter((m) => key(m).startsWith(t));
+  const contains = MEDICINES.filter((m) => !key(m).startsWith(t) && key(m).includes(t));
+  return [...starts, ...contains];
+}
 
-const promises = [
-  { icon: "♢", title: "Trusted sources", text: "Uses reputable drug information and interaction databases." },
-  { icon: "◉", title: "AI-powered analysis", text: "Combines trusted data with advanced language models." },
-  { icon: "♙", title: "No data stored", text: "Your medicine list is not saved on our servers." },
-  { icon: "♢", title: "Your safety matters", text: "Better information. Safer decisions." },
-];
+// RxTerms names look like "metFORMIN XR (Oral Pill)": drop the form and fix the capitals.
+function tidy(s) {
+  const base = s.replace(/\s*\([^)]*\)\s*$/, "").toLowerCase();
+  return base.replace(/(^|[/\s-])([a-z])/g, (_, p, c) => p + c.toUpperCase());
+}
 
-function errorMessage(status, body) {
-  if (status === 422 && Array.isArray(body?.detail)) {
-    const first = body.detail[0];
-    const field = first?.loc?.[first.loc.length - 1];
-    if (first?.type === "too_short" && field === "medicines") return "Add at least one medicine.";
-    if (first?.type === "string_too_short" && field === "name") return "Every medicine needs a name.";
-    return first?.msg || "The medicine list is not valid.";
-  }
-  return `Request failed (${status}).`;
+async function nlmSearch(text) {
+  const url = "https://clinicaltables.nlm.nih.gov/api/rxterms/v3/search?maxList=20&terms=" + encodeURIComponent(text);
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Lookup failed (${res.status})`);
+  const data = await res.json();
+  return [...new Set((data[1] || []).map(tidy))];
+}
+
+function Highlight({ name, text }) {
+  const t = text.trim();
+  const i = key(name).indexOf(key(t));
+  if (i < 0) return name;
+  return (
+    <>
+      {name.slice(0, i)}
+      <mark>{name.slice(i, i + t.length)}</mark>
+      {name.slice(i + t.length)}
+    </>
+  );
+}
+
+// Positions are measured from the DOM, so they are set directly on the elements.
+function layoutOrbit({ form, orbit, stage, orbWrap, pills }, pillEls, names) {
+  const avail = orbit.clientWidth || 360;
+  const D = Math.round(Math.max(190, Math.min(240, avail * 0.6)));
+  const left = avail / 2 + D / 2 + 14; // left edge of the first column
+  stage.style.setProperty("--D", D + "px");
+  form.style.setProperty("--D", D + "px"); // the Evaluate button matches the circle
+
+  const els = names.map((n) => pillEls.get(n));
+  const h = els.length ? els[0].offsetHeight : 26;
+  const colW = [];
+  els.forEach((el, i) => {
+    const c = Math.floor(i / ROWS);
+    colW[c] = Math.max(colW[c] || 0, el.offsetWidth);
+  });
+  const colX = [];
+  let x = 0;
+  colW.forEach((w, c) => {
+    colX[c] = x;
+    x += w + COL_GAP;
+  });
+  const listW = Math.max(0, x - COL_GAP);
+
+  // Shrink the list only if it would run past the right edge of the screen.
+  const roomRight = document.documentElement.clientWidth - (orbit.getBoundingClientRect().left + left) - 10;
+  const k = listW ? Math.max(0.5, Math.min(1, roomRight / listW)) : 1;
+  pills.style.left = left + "px";
+  pills.style.top = HALO + "px";
+  pills.style.transform = `scale(${k})`;
+  els.forEach((el, i) => {
+    el.style.left = colX[Math.floor(i / ROWS)] + "px";
+    el.style.top = (i % ROWS) * (h + PILL_GAP) + h / 2 + "px";
+  });
+
+  const rows = Math.min(els.length, ROWS);
+  const listH = rows ? (rows * h + (rows - 1) * PILL_GAP) * k : 0;
+  const H = Math.max(D + 2 * HALO, HALO + listH + 2);
+  stage.style.height = H + "px";
+  orbit.style.height = H + "px";
+  orbWrap.style.left = avail / 2 - D / 2 + "px";
+  orbWrap.style.top = HALO + "px";
 }
 
 export default function App() {
-  const [rows, setRows] = useState(() => [
-    newRow("Metformin", "500 mg"),
-    newRow("Lisinopril", "10 mg"),
-    newRow("Ibuprofen", "200 mg"),
-  ]);
-  const [result, setResult] = useState(null); // {kind: "ok" | "error", title, message, data?}
-  const [loading, setLoading] = useState(false);
-  const [showErrors, setShowErrors] = useState(false);
+  const [selected, setSelected] = useState([]); // names, in the order added
+  const [query, setQuery] = useState("");
+  const [options, setOptions] = useState([]);
+  const [active, setActive] = useState(-1);
+  const [note, setNote] = useState("");
+  const [useNlm, setUseNlm] = useState(true); // the "RxNorm" switch
+  const [blink, setBlink] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState(null); // {error?: string, data?: object}
 
-  const update = (id, field, value) =>
-    setRows((rs) => rs.map((r) => (r.id === id ? { ...r, [field]: value } : r)));
-  const remove = (id) => setRows((rs) => rs.filter((r) => r.id !== id));
-  const add = () => setRows((rs) => [...rs, newRow()]);
+  const form = useRef(null);
+  const orbit = useRef(null);
+  const stage = useRef(null);
+  const orbWrap = useRef(null);
+  const pills = useRef(null);
+  const input = useRef(null);
+  const suggestList = useRef(null);
+  const pillEls = useRef(new Map());
+  const seq = useRef(0); // guards against out-of-order async responses
+  const blinkTimer = useRef(null);
 
-  async function evaluate() {
-    setShowErrors(true);
-    if (rows.length === 0) {
-      setResult({ kind: "error", title: "Add a medicine first", message: "Enter at least one medicine before requesting an evaluation." });
+  const full = selected.length >= MAX_MEDICINES;
+  const tooFew = selected.length < MIN_MEDICINES;
+
+  useLayoutEffect(() => {
+    const els = { form: form.current, orbit: orbit.current, stage: stage.current, orbWrap: orbWrap.current, pills: pills.current };
+    const layout = () => layoutOrbit(els, pillEls.current, [...selected].sort(byName));
+    layout();
+    window.addEventListener("resize", layout);
+    return () => window.removeEventListener("resize", layout);
+  }, [selected]);
+
+  useEffect(() => {
+    suggestList.current.children[active]?.scrollIntoView({ block: "nearest" });
+  }, [active]);
+
+  function closeSuggest() {
+    seq.current++;
+    setOptions([]);
+    setActive(-1);
+    setNote("");
+  }
+
+  async function search(value, nlm) {
+    const text = value.trim();
+    if (text.length < (nlm ? 3 : 1)) return closeSuggest();
+    const mine = ++seq.current;
+    let found;
+    try {
+      found = nlm ? await nlmSearch(text) : localSearch(text);
+    } catch {
+      if (mine !== seq.current) return;
+      setOptions([]);
+      setActive(-1);
+      setNote("Could not look up medicines. Check your connection.");
       return;
     }
-    if (rows.some((r) => !r.name.trim())) {
-      setResult({ kind: "error", title: "Name missing", message: "Every medicine needs a name. Fill in or remove the empty rows." });
-      return;
+    if (mine !== seq.current) return; // a newer keystroke superseded this one
+    const next = found.slice(0, MAX_SUGGESTIONS);
+    setOptions(next);
+    setActive(next.length ? 0 : -1);
+    setNote(next.length ? "" : "No matching medicine found. Check the spelling.");
+  }
+
+  function changeList(next) {
+    setSelected(next);
+    setResult(null); // an earlier response no longer matches the list
+  }
+
+  function addMedicine(name) {
+    if (!full && !selected.some((n) => key(n) === key(name))) changeList([...selected, name]);
+    setQuery("");
+    closeSuggest();
+    input.current.focus();
+  }
+
+  function removeMedicine(name) {
+    changeList(selected.filter((n) => n !== name));
+    // The input may still be disabled (list was full), so focus after the update.
+    setTimeout(() => input.current.focus());
+  }
+
+  // With too few medicines, touching the button blinks the text in the circle.
+  function nudgeAdd() {
+    if (!tooFew) return;
+    setBlink(false);
+    requestAnimationFrame(() => setBlink(true));
+    clearTimeout(blinkTimer.current);
+    blinkTimer.current = setTimeout(() => setBlink(false), 2000);
+  }
+
+  function onKeyDown(e) {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      if (!options.length) return;
+      e.preventDefault();
+      setActive((active + (e.key === "ArrowDown" ? 1 : -1) + options.length) % options.length);
+    } else if (e.key === "Enter") {
+      e.preventDefault(); // Enter never submits the form from the search box
+      if (active >= 0) addMedicine(options[active]);
+    } else if (e.key === "Escape") {
+      closeSuggest();
+    } else if (e.key === "Backspace" && !query && selected.length) {
+      changeList(selected.slice(0, -1));
     }
-    const medicines = rows.map((r) => {
-      const strength = r.strength.trim();
-      return strength ? { name: r.name.trim(), strength } : { name: r.name.trim() };
-    });
-    setLoading(true);
+  }
+
+  async function evaluate(e) {
+    e.preventDefault();
+    if (tooFew) return nudgeAdd();
+    setBusy(true);
     setResult(null);
     try {
       const res = await fetch(API_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ medicines }),
+        body: JSON.stringify({ medicines: [...selected].sort(byName).map((name) => ({ name })) }),
       });
-      const body = await res.json().catch(() => null);
-      if (!res.ok) throw new Error(errorMessage(res.status, body));
-      setResult({ kind: "ok", title: "Evaluation response received", message: `${body.count} medicine${body.count === 1 ? "" : "s"} received.`, data: body });
+      if (!res.ok) throw new Error(`Request failed (${res.status}).`);
+      setResult({ data: await res.json() });
     } catch (err) {
-      const message = err instanceof TypeError ? "Could not reach the API. Check that the backend is running." : err.message;
-      setResult({ kind: "error", title: "Unable to evaluate", message });
+      setResult({ error: err instanceof TypeError ? "Could not reach the API." : err.message });
     } finally {
-      setLoading(false);
+      setBusy(false);
     }
   }
 
+  const open = options.length > 0 || !!note;
+
   return (
-    <>
-      <header className="topbar">
-        <div className="brand">
-          <span className="brand-icon">💊</span>
-          <span>Meds<span>Check</span></span>
-        </div>
-        <nav aria-label="Main navigation">
-          <a className="active" href="#home">Home</a>
-          <a href="#about">About</a>
-          <a href="#how-it-works">How It Works</a>
-          <a href="#faq">FAQ</a>
-        </nav>
-        <div className="prototype">Prototype</div>
+    <div className="wrap">
+      <header>
+        <div className="brand">Meds<span>Check</span></div>
+        <span className="tag">Prototype</span>
       </header>
 
-      <section className="hero" id="home">
-        <div>
-          <h1>Meds<span>Check</span></h1>
-          <h2>Check for potential medicine interactions and risks.</h2>
-          <p>Enter the medicines you’re taking, and we’ll analyze potential interactions, side effects, and safety concerns using trusted sources and AI.</p>
-        </div>
-        <div className="hero-art" aria-hidden="true">
-          <div className="art-blob">
-            <div className="capsule" />
-            <div className="capsule two" />
-            <div className="tablet" />
-            <div className="shield">✓</div>
-          </div>
-        </div>
-      </section>
+      <main>
+        <h1>Check your medicines.</h1>
 
-      <main className="main">
-        <section className="panel" aria-labelledby="medicine-heading">
-          <div className="panel-heading">
-            <h3 id="medicine-heading">Your medicine list</h3>
-            <span className="count">{rows.length} medicine{rows.length === 1 ? "" : "s"}</span>
-          </div>
-          <p className="subtext">Add each medicine separately. Include the strength when known.</p>
-
-          <div className="medicine-list">
-            {rows.map((r, i) => (
-              <div className="medicine" key={r.id}>
-                <div className="pill-icon">♧</div>
-                <div className="medicine-fields">
-                  <div>
-                    <label className="field-label" htmlFor={`name-${r.id}`}>Medicine name</label>
+        <form ref={form} onSubmit={evaluate}>
+          <div className="orbit" ref={orbit}>
+            <div className="stage" ref={stage}>
+              <div className="pills" ref={pills}>
+                {selected.map((name) => (
+                  <span
+                    key={name}
+                    className="pill"
+                    title={name}
+                    tabIndex={0}
+                    ref={(el) => (el ? pillEls.current.set(name, el) : pillEls.current.delete(name))}
+                  >
+                    <span className="pill-text">{name}</span>
+                    <button type="button" aria-label={`Remove ${name}`} onClick={() => removeMedicine(name)}>×</button>
+                  </span>
+                ))}
+              </div>
+              <div className="orb-wrap" ref={orbWrap}>
+                <svg className="ring" viewBox="0 0 100 100" aria-hidden="true">
+                  <circle className="ring-track" cx="50" cy="50" r="49" />
+                  <circle
+                    className="ring-fill"
+                    cx="50"
+                    cy="50"
+                    r="49"
+                    pathLength="100"
+                    style={{ strokeDashoffset: 100 - (selected.length / MAX_MEDICINES) * 100 }}
+                  />
+                </svg>
+                <div className="orb">
+                  <div className="field">
                     <input
-                      id={`name-${r.id}`}
+                      id="q"
+                      ref={input}
                       type="text"
-                      value={r.name}
-                      maxLength={200}
-                      placeholder="e.g. Metformin"
-                      aria-invalid={showErrors && !r.name.trim()}
-                      onChange={(e) => update(r.id, "name", e.target.value)}
+                      role="combobox"
+                      aria-expanded={open}
+                      aria-controls="suggest"
+                      aria-autocomplete="list"
+                      aria-activedescendant={active >= 0 ? `opt${active}` : undefined}
+                      aria-label="Add your medicine"
+                      placeholder={full ? "Limit reached. Remove one." : "Add your medicine"}
+                      autoComplete="off"
+                      spellCheck="false"
+                      className={blink ? "blink" : ""}
+                      disabled={full}
+                      value={query}
+                      onChange={(e) => {
+                        setQuery(e.target.value);
+                        search(e.target.value, useNlm);
+                      }}
+                      onFocus={() => query.trim() && search(query, useNlm)}
+                      onBlur={closeSuggest}
+                      onKeyDown={onKeyDown}
                     />
+                    <ul id="suggest" role="listbox" ref={suggestList} style={{ display: open ? "block" : "none" }}>
+                      {options.map((name, i) => (
+                        <li
+                          key={name}
+                          id={`opt${i}`}
+                          role="option"
+                          aria-selected={i === active}
+                          // mousedown so it fires before the input loses focus
+                          onMouseDown={(e) => {
+                            e.preventDefault();
+                            addMedicine(name);
+                          }}
+                        >
+                          <Highlight name={name} text={query} />
+                        </li>
+                      ))}
+                      {note && <li className="note">{note}</li>}
+                    </ul>
                   </div>
-                  <div>
-                    <label className="field-label" htmlFor={`strength-${r.id}`}>Strength (optional)</label>
-                    <input
-                      id={`strength-${r.id}`}
-                      type="text"
-                      value={r.strength}
-                      maxLength={100}
-                      placeholder="e.g. 500 mg"
-                      onChange={(e) => update(r.id, "strength", e.target.value)}
-                    />
+                  <div className="meta">
+                    <span id="count" title="Medicines added">{selected.length}/{MAX_MEDICINES}</span>
+                    {selected.length >= 2 && (
+                      <button
+                        type="button"
+                        className="clear"
+                        onClick={() => {
+                          changeList([]);
+                          setTimeout(() => input.current.focus());
+                        }}
+                      >
+                        Clear all
+                      </button>
+                    )}
                   </div>
                 </div>
-                <button className="remove" aria-label={`Remove medicine ${i + 1}${r.name ? `: ${r.name}` : ""}`} onClick={() => remove(r.id)}>×</button>
               </div>
-            ))}
-          </div>
-
-          <button className="add-row" onClick={add}><span>+</span>Add another medicine</button>
-
-          <div className="notice">
-            <div className="info">ⓘ</div>
-            <div>
-              <strong>Before evaluating</strong>
-              Medicine names alone may not be enough. Strength, formulation, age, relevant medical conditions, and other factors can change the risk assessment.
             </div>
           </div>
-          <button className="evaluate" onClick={evaluate} disabled={loading}>
-            <span className="magnify">⌕</span>{loading ? "Evaluating…" : "Evaluate medicines"}
-            <small>Submit list to risk analysis backend</small>
+          <div className="sr" aria-live="polite">{selected.length} of {MAX_MEDICINES} medicines added</div>
+
+          <div className="gap" />
+          {/* aria-disabled, not disabled, so a hover, focus or tap can still nudge the user */}
+          <button type="submit" className="go" disabled={busy} aria-disabled={tooFew} onPointerEnter={nudgeAdd} onFocus={nudgeAdd}>
+            <span className="l">Evaluate</span>
+            <span className="r">interactions</span>
           </button>
-          <p className="caption">Pre-PoC demo. The API only acknowledges your list; no risk evaluation has been performed.</p>
 
-          {(result || loading) && (
-            <div id="results" className={result?.kind === "error" ? "error" : ""} style={{ display: "block" }} role="status" aria-live="polite">
-              {loading ? (
-                <h4>Evaluating medicines…</h4>
-              ) : (
-                <>
-                  <h4>{result.title}</h4>
-                  <p>{result.message}</p>
-                  {result.data && (
-                    <ul>
-                      {result.data.medicines.map((m, i) => (
-                        <li key={i}>{m.name} {m.strength && <small>— {m.strength}</small>}</li>
-                      ))}
-                    </ul>
-                  )}
-                </>
-              )}
-            </div>
-          )}
-        </section>
+          <section className="sources" aria-labelledby="sources-title">
+            <h2 id="sources-title">Sources</h2>
+            <label className="toggle">
+              <input
+                type="checkbox"
+                role="switch"
+                checked={useNlm}
+                onChange={(e) => {
+                  setUseNlm(e.target.checked);
+                  if (query.trim()) search(query, e.target.checked);
+                  else closeSuggest();
+                }}
+              />
+              <span className="track" aria-hidden="true" />
+              <span className="toggle-text">
+                <strong>RxNorm</strong>
+                <small>
+                  {useNlm
+                    ? "Medicine suggestions come from the US National Library of Medicine. What you type (3+ letters) is sent to them."
+                    : "Using the built-in list of common medicines. Nothing you type is sent for suggestions."}
+                </small>
+              </span>
+            </label>
+          </section>
+        </form>
 
-        <aside className="panel how-panel" id="how-it-works">
-          <h3>How it works</h3>
-          {steps.map((s, i) => (
-            <div key={s.title}>
-              <div className="step">
-                <div className="step-number">{i + 1}</div>
-                <div className="step-icon">{s.icon}</div>
-                <div><strong>{s.title}</strong><p>{s.text}</p></div>
-              </div>
-              {i < steps.length - 1 && <div className="step-arrow"><span>⌄</span></div>}
-            </div>
-          ))}
-          <div className="important" id="about">
-            <div className="important-card">
-              <div className="important-icon">!</div>
-              <div>
-                <strong>Important</strong>
-                This tool provides general information and is not a substitute for professional medical advice. Always consult a healthcare provider or pharmacist for personal advice.
-              </div>
-            </div>
+        {(busy || result) && (
+          <div id="results" className={result?.error ? "error" : ""} role="status" aria-live="polite">
+            {busy && <p>Evaluating…</p>}
+            {result?.error && <p>Unable to evaluate. {result.error}</p>}
+            {result?.data && (
+              <>
+                <p><strong>{result.data.count} medicines received.</strong></p>
+                <p>This is a demo: no risk evaluation has been performed.</p>
+                <ul>
+                  {result.data.medicines.map((m) => (
+                    <li key={m.name}>{m.name}</li>
+                  ))}
+                </ul>
+              </>
+            )}
           </div>
-        </aside>
+        )}
       </main>
 
-      <footer id="faq">
-        {promises.map((p) => (
-          <div className="footer-item" key={p.title}>
-            <div className="footer-icon">{p.icon}</div>
-            <div><strong>{p.title}</strong><p>{p.text}</p></div>
-          </div>
-        ))}
+      <footer>
+        <p><strong>Disclaimer</strong></p>
+        <p>Medicine names alone may not be enough: strength, formulation, age and medical conditions can change the assessment.</p>
+        <p>General information only, not a substitute for professional medical advice. Always ask a doctor or pharmacist.</p>
+        <p>Your medicine list is not stored.</p>
       </footer>
-    </>
+    </div>
   );
 }

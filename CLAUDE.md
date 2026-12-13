@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Pre-PoC. The only application code is in `poc/`: `poc/api` (FastAPI, `POST /api/evaluate`) and `poc/web` (Vite + React). It validates and echoes the medicine list, with no drug data or LLM step. Run commands and the demo's done-when checks are in `poc/README.md`. There are no test or lint commands. The field is `strength`, not `dosage`.
 
-`poc/*.html` are static mockups kept for reference. `poc/medscheck-minimal-circle.html` is the latest design. `samples/` holds the prescription photo and analysis that started the project.
+`poc/*.html` are static mockups kept for reference. The React app follows the latest design, `poc/medscheck-minimal-circle.html`: names only (no strength field), picked from suggestions, 2 to 15 medicines. Suggestions come from the NLM RxTerms service by default, which receives the typed text. `samples/` holds the prescription photo and analysis that started the project.
 
 ## Planning docs
 
