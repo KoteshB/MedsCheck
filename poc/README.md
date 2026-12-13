@@ -6,6 +6,13 @@ A small, runnable demo that comes before the PoC (see [roadmap.md](../docs/roadm
 
 ## Run
 
+After the packages are installed (see the commands below), one script starts and stops both servers:
+
+    ./demo.sh start   # open http://localhost:5173; Ctrl+C stops both
+    ./demo.sh stop    # or stop them from another terminal
+
+To install and run each server by hand:
+
 API (port 8000):
 
     cd api
