@@ -481,8 +481,8 @@ export default function App() {
         <p>
           Uses US drug information. This product uses publicly available data from the U.S. National Library of Medicine
           (NLM), National Institutes of Health, Department of Health and Human Services; NLM is not responsible for the
-          product and does not endorse or recommend this or any other product. Drug label data provided by the U.S. Food
-          and Drug Administration.
+          product and does not endorse or recommend this or any other product. Drug label and drug class data provided by
+          the U.S. Food and Drug Administration. The FDA has not reviewed or endorsed this product.
         </p>
       </footer>
     </div>
