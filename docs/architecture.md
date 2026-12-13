@@ -1,6 +1,6 @@
 # Architecture (PoC)
 
-How the PoC fits together. The reasons behind each choice are in [design-decisions.md](design-decisions.md). Stack, hosting and code layout are not chosen yet. `[NEEDS INPUT]`
+How the PoC fits together. The reasons behind each choice are in [design-decisions.md](design-decisions.md). The PoC 1 demo is a FastAPI API (`poc/api`) and a Vite + React page (`poc/web`); how to run it is in [poc/README.md](../poc/README.md). Hosting is not chosen yet. `[NEEDS INPUT]`
 
 Diagrams of this flow are in [MedsCheck-Architecture-Presentation.md](MedsCheck-Architecture-Presentation.md) (management and engineering views) and [MedsCheck-Overview-Deck.html](MedsCheck-Overview-Deck.html) (slides). Those files are the visual versions; this file is the written reference.
 
@@ -30,14 +30,41 @@ Results page (nothing stored, nothing logged)
 
 ## Components
 
-| Component | Job | Roadmap step |
-|---|---|---|
-| Name matcher | Brand name to active ingredient; flags unmatched names | P2, P9 |
-| Retriever | Finds passages for each medicine and each pair | P1, P3, P8 |
-| Prompt + model call | Produces the structured answer from retrieved passages only | P4 |
-| Verifier | Enforces "no source, no answer" | P5 |
-| Result builder | Merges verified output, looks up titles and URLs, adds the disclaimer | P5, P6 |
-| UI | Medicine list editor, "Evaluate medicines" button, results view | P6 |
+| Component | Job | Roadmap step | Code (PoC 1) |
+|---|---|---|---|
+| Name matcher | Brand name to active ingredient; flags unmatched names and shared ingredients | P2, P9 | `poc/api/ingredients.py` |
+| Retriever | Finds passages for each medicine and each pair | P1, P3, P8 | `poc/api/interactions.py` |
+| Prompt + model call | Produces the structured answer from retrieved passages only | P4 | Not built |
+| Verifier | Enforces "no source, no answer" | P5 | Not built |
+| Result builder | Merges verified output, looks up titles and URLs, adds the disclaimer | P5, P6 | `poc/api/main.py` (response); `poc/web/src/App.jsx` (wording) |
+| UI | Medicine list editor, "Evaluate medicines" button, results view | P6 | `poc/web/src/App.jsx` |
+
+## External services (PoC 1)
+
+Every outside service the demo calls. The reasons for choosing them are in D14 of [design-decisions.md](design-decisions.md). The privacy question about sending names to them is D15, which is open.
+
+| Service | Run by | Used for | Called from | Receives |
+|---|---|---|---|---|
+| openFDA drug labels | FDA | The interaction text: label sections such as Drug Interactions, Warnings and Contraindications | API | One ingredient name per request, taken from RxNorm |
+| RxNorm (RxNav API) | NLM | Medicine name to active ingredients | API | One medicine name per request, as the user picked it |
+| RxClass (RxNav API) | NLM | Each ingredient's drug classes (for example "Nonsteroidal Anti-inflammatory Drug"), so class-level warnings are found | API | One RxNorm ingredient ID per request |
+| RxTerms (Clinical Tables) | NLM | Suggestions while the user types, when the page's RxNorm switch is on. Also the API's backup name lookup when RxNav doesn't know a name (for example "Toprol Xr") | Browser (suggestions); API (backup lookup) | Browser: the typed text, 3 or more letters. API: one medicine name |
+| DailyMed | NLM | The "Source: DailyMed" link for each passage, built from the label's set ID | Neither: it's only a link the user can open | Nothing |
+
+**How interactions are found:** there is no interaction database. For each pair, the retriever (P3) searches each medicine's openFDA label for the other medicine's ingredient name or one of its drug classes, and returns the matching passages word for word. A match proves that a passage mentions both medicines, not that it describes a risk. Explaining and checking that is P4 and P5. NLM's RxNav interaction API, the free alternative, was discontinued on 2 January 2024. DrugBank's interaction data is non-commercial only, and First Databank and Micromedex need paid licences.
+
+**Licences and attribution** (checked 2026-12-13; details in [research/p1-data-source-spike.md](research/p1-data-source-spike.md)):
+
+| Service | Licence | Attribution | Limits |
+|---|---|---|---|
+| openFDA | CC0 (public domain) | Requested, not required. The page footer credits FDA and says FDA hasn't endorsed the product | 240 requests a minute. 1,000 a day without a key, 120,000 with a free key (`OPENFDA_API_KEY`) |
+| RxNorm, RxClass (RxNav) | Public domain; the APIs need no licence | NLM's attribution and no-endorsement statement, shown in the page footer | 20 requests a second per IP |
+| RxTerms (Clinical Tables) | Free to use | Appreciated, not required. Covered by the NLM statement | About 25 requests a second. Don't send personal data |
+| DailyMed | Terms page not read | None needed for links | None |
+
+Neither NLM's nor FDA's name or logo may be used to suggest endorsement.
+
+**Caching:** the API keeps each chosen label and each ingredient's drug classes in memory for a day, keyed by RxNorm ingredient ID. This is public data. No medicine list or typed name is kept.
 
 ## Pipeline phases
 
@@ -125,13 +152,15 @@ Name matcher        -> joins the normal flow above (steps 1-5)
 
 - This describes the PoC and every version before the later saved-list phase (see D11 in [design-decisions.md](design-decisions.md)). That phase will add a user store and needs its own architecture section.
 - Medicine lists live in memory for the length of one request.
+- The outside services above receive single names or IDs, one per request, never the list or anything about the user (see [External services](#external-services-poc-1) and D15).
 - Nothing is written to a database, file or log. Counts only may be logged.
 - The model provider receives the medicine list and passages. Its retention terms must be confirmed before real patient data is used. `[NEEDS INPUT]`
 - From Version 2, images are processed in memory and discarded under the same rule (D10).
 
 ## Not decided yet
 
-- Programming language, framework and hosting.
-- Which data source(s) and their licences (roadmap P1 for US sources, P8 for Indian sources).
+- Hosting.
+- Indian data sources and their licences (roadmap P8). The US sources for PoC 1 are chosen (D14).
+- Whether to keep calling NLM's and FDA's public services or run them locally (D15).
 - How the test set is stored and kept free of real patient data.
 - Rate limiting and abuse protection for a public endpoint.

@@ -12,7 +12,7 @@ PoC 1 (US medicines), steps P2 and P3 built. The only application code is in `po
 
 - `docs/prd.md`: product requirements.
 - `docs/roadmap.md`: PoC 1 (US medicines), PoC 2 (Indian medicines) and Version 1 to 5 increments with exit criteria.
-- `docs/architecture.md`: PoC request flow and where each product promise is enforced.
+- `docs/architecture.md`: PoC request flow, the outside services the demo calls (with licences and what each receives), and where each product promise is enforced.
 - `docs/design-decisions.md`: decision log with reasons. Add a new entry to change a decision.
 - `docs/poc-system-prompt.md`: the system prompt, output schema and verification checks for the LLM step.
 - `docs/evals.md`: the evals to run for each roadmap increment.

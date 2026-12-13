@@ -7,7 +7,7 @@ A small, runnable demo for PoC 1, US medicines (see [roadmap.md](../docs/roadmap
 
 The passages are shown word for word. There is no LLM step yet, so nothing explains them or checks that a passage is really a warning. Nothing is stored or logged.
 
-The API sends each medicine name, one at a time, to NLM's public RxNav and RxTerms services, and each ingredient name to openFDA and RxClass. Names RxNorm doesn't know are reported as not checked. Chosen labels and drug classes, which are public data, are kept in memory for a day, keyed by RxNorm ingredient ID.
+The API sends each medicine name, one at a time, to NLM's public RxNav and RxTerms services, and each ingredient name to openFDA and RxClass. Names RxNorm doesn't know are reported as not checked. Chosen labels and drug classes, which are public data, are kept in memory for a day, keyed by RxNorm ingredient ID. Every outside service, with what it receives and its licence, is listed under "External services" in [architecture.md](../docs/architecture.md).
 
 Optional: set `OPENFDA_API_KEY` before starting the API to raise openFDA's limit from 1,000 to 120,000 requests a day (free key from open.fda.gov).
 
