@@ -20,6 +20,7 @@ Related: [prd.md](prd.md), [roadmap.md](roadmap.md), [architecture.md](architect
 | D12 | Build the request pipeline in five layered phases | Proposed |
 | D13 | Split the PoC: US medicines first, then Indian medicines | Accepted |
 | D14 | RxNorm and openFDA drug labels as the PoC 1 data sources | Accepted |
+| D15 | Where the server looks up medicine names: NLM's public services or a local RxNorm | Open |
 
 ---
 
@@ -143,3 +144,20 @@ Related: [prd.md](prd.md), [roadmap.md](roadmap.md), [architecture.md](architect
   - Get a free openFDA API key and cache chosen labels, which the terms allow. RxNav asks for at most 20 requests per second.
   - Labels mention medicines in passages that are not warnings, so the D4 limit applies: a real quote can still fail to support the claim.
 - **Open:** DailyMed's terms page and the ONC high-priority interaction list were not checked. `[NEEDS INPUT]`
+
+## D15: Where the server looks up medicine names: NLM's public services or a local RxNorm
+
+- **Status:** Open. Roadmap step P7 in [roadmap.md](roadmap.md). `[NEEDS INPUT]`
+- **Question:** Since P2, the API finds each medicine's ingredients by sending the name to NLM's public RxNav service, and to RxTerms when RxNav doesn't know it. Should it keep doing that, or look names up in a local copy of RxNorm?
+- **Current behaviour:**
+  - Each name is sent on its own. NLM never receives the list, the strengths or anything about the user.
+  - Nothing is stored, cached or logged on our side, and errors never carry medicine names (D8).
+  - The user can't switch this off. The page's RxNorm switch controls only the suggestions the browser fetches while typing.
+- **Options:**
+  - **Keep NLM's public services.** Nothing to run or update, and always current. But a third party sees medicine names from our server, NLM's retention terms for these services are not confirmed, a rate limit applies (20 requests per second per IP), and an NLM outage stops every check.
+  - **Run RxNorm locally** (NLM's RxNav-in-a-Box, or the monthly RxNorm files in our own database). No medicine name leaves our server, and there is no outside rate limit or outage. But it is a large service to host, it needs a monthly update, and RxTerms names (for example "Toprol Xr") need a local equivalent.
+  - **Public services for the PoC, local before real patients.** Fast to demo now. It moves the work to Version 1, where the privacy audit (V1.5) would need it.
+- **To decide:**
+  - Does sending single medicine names to NLM fit the "no data stored" promise and what the UI tells users?
+  - What do NLM's terms say about retaining requests to these services?
+  - Is RxNav-in-a-Box practical to host for the PoC demo?

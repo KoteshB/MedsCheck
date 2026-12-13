@@ -32,8 +32,8 @@ Results page (nothing stored, nothing logged)
 
 | Component | Job | Roadmap step |
 |---|---|---|
-| Name matcher | Brand name to active ingredient; flags unmatched names | P2, P8 |
-| Retriever | Finds passages for each medicine and each pair | P1, P3, P7 |
+| Name matcher | Brand name to active ingredient; flags unmatched names | P2, P9 |
+| Retriever | Finds passages for each medicine and each pair | P1, P3, P8 |
 | Prompt + model call | Produces the structured answer from retrieved passages only | P4 |
 | Verifier | Enforces "no source, no answer" | P5 |
 | Result builder | Merges verified output, looks up titles and URLs, adds the disclaimer | P5, P6 |
@@ -132,6 +132,6 @@ Name matcher        -> joins the normal flow above (steps 1-5)
 ## Not decided yet
 
 - Programming language, framework and hosting.
-- Which data source(s) and their licences (roadmap P1 for US sources, P7 for Indian sources).
+- Which data source(s) and their licences (roadmap P1 for US sources, P8 for Indian sources).
 - How the test set is stored and kept free of real patient data.
 - Rate limiting and abuse protection for a public endpoint.

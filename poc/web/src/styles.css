@@ -118,3 +118,8 @@ footer p { margin: 0 0 6px; }
 #results ul { margin: 8px 0 0; padding-left: 20px; white-space: normal; }
 #results p { margin: 0; white-space: normal; }
 #results.error { background: #fdf0ee; color: #8a2a1b; }
+#results h2 { margin: 12px 0 0; font-size: 15px; white-space: normal; }
+#results h2:first-child { margin-top: 0; }
+#results li + li { margin-top: 6px; }
+#results .not-checked, #results .scope { margin-top: 12px; }
+#results .scope { color: var(--muted); font-size: 13px; }

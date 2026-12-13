@@ -33,6 +33,58 @@ async function nlmSearch(text) {
   return [...new Set((data[1] || []).map(tidy))];
 }
 
+// "A", "A and B", "A, B and C"
+const listNames = (names) =>
+  names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+
+// All wording here is fixed in code. Ingredient links come from our RxNorm IDs.
+function Results({ data }) {
+  const checked = data.medicines.filter((m) => m.found);
+  return (
+    <>
+      {data.duplicates.length > 0 ? (
+        <>
+          <h2>Same ingredient in more than one medicine</h2>
+          <ul>
+            {data.duplicates.map((d) => (
+              <li key={d.ingredient.rxcui}>
+                <strong>{listNames(d.medicines)}</strong> {d.medicines.length > 2 ? "all" : "both"} contain <strong>{d.ingredient.name}</strong>. Taking them
+                together can mean taking more {d.ingredient.name} than intended. Check with a doctor or pharmacist.{" "}
+                <a href={d.source_url} target="_blank" rel="noreferrer">Source: RxNorm</a>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : (
+        checked.length > 0 && <p>No shared ingredients were found in the medicines we could check.</p>
+      )}
+
+      {data.not_checked.length > 0 && (
+        <p className="not-checked">
+          <strong>Not checked:</strong> {listNames(data.not_checked)}. We couldn't find{" "}
+          {data.not_checked.length > 1 ? "these" : "this"} in RxNorm, the US medicine list. Ask a pharmacist about{" "}
+          {data.not_checked.length > 1 ? "them" : "it"}.
+        </p>
+      )}
+
+      {checked.length > 0 && (
+        <>
+          <h2>Ingredients we checked</h2>
+          <ul>
+            {checked.map((m) => (
+              <li key={m.name}>
+                {m.name}: {m.ingredients.map((i) => i.name).join(", ")}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+
+      <p className="scope">This prototype checks only for shared ingredients. It does not check interactions yet.</p>
+    </>
+  );
+}
+
 function Highlight({ name, text }) {
   const t = text.trim();
   const i = key(name).indexOf(key(t));
@@ -207,7 +259,10 @@ export default function App() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ medicines: [...selected].sort(byName).map((name) => ({ name })) }),
       });
-      if (!res.ok) throw new Error(`Request failed (${res.status}).`);
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        throw new Error(typeof body.detail === "string" ? body.detail : `Request failed (${res.status}).`);
+      }
       setResult({ data: await res.json() });
     } catch (err) {
       setResult({ error: err instanceof TypeError ? "Could not reach the API." : err.message });
@@ -360,17 +415,7 @@ export default function App() {
           <div id="results" className={result?.error ? "error" : ""} role="status" aria-live="polite">
             {busy && <p>Evaluating…</p>}
             {result?.error && <p>Unable to evaluate. {result.error}</p>}
-            {result?.data && (
-              <>
-                <p><strong>{result.data.count} medicines received.</strong></p>
-                <p>This is a demo: no risk evaluation has been performed.</p>
-                <ul>
-                  {result.data.medicines.map((m) => (
-                    <li key={m.name}>{m.name}</li>
-                  ))}
-                </ul>
-              </>
-            )}
+            {result?.data && <Results data={result.data} />}
           </div>
         )}
       </main>
@@ -380,6 +425,11 @@ export default function App() {
         <p>Medicine names alone may not be enough: strength, formulation, age and medical conditions can change the assessment.</p>
         <p>General information only, not a substitute for professional medical advice. Always ask a doctor or pharmacist.</p>
         <p>Your medicine list is not stored.</p>
+        <p>
+          Uses US drug information. This product uses publicly available data from the U.S. National Library of Medicine
+          (NLM), National Institutes of Health, Department of Health and Human Services; NLM is not responsible for the
+          product and does not endorse or recommend this or any other product.
+        </p>
       </footer>
     </div>
   );

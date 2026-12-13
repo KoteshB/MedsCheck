@@ -27,11 +27,11 @@ Targets in this file are drafts. `[NEEDS INPUT]`
 
 | Item | Evals |
 |---|---|
-| P7 Indian data source | **Coverage:** the share of about 30 common Indian medicines (labelled set) whose brand maps to ingredients. |
-| P8 Brand and name matching | **Match accuracy** on a labelled set of Indian brands, including fixed-dose combinations and name differences (paracetamol/acetaminophen). |
-| P9 Duplicate check | **Precision and recall** on labelled lists of Indian brands, including duplicates hidden inside combinations. |
-| P10 Gaps | **Unanswerable set** of Indian-only ingredients: 100% must return "unable to find". |
-| P11 UI | Functional tests, plus a check that results say which medicines were checked and against which source. |
+| P8 Indian data source | **Coverage:** the share of about 30 common Indian medicines (labelled set) whose brand maps to ingredients. |
+| P9 Brand and name matching | **Match accuracy** on a labelled set of Indian brands, including fixed-dose combinations and name differences (paracetamol/acetaminophen). |
+| P10 Duplicate check | **Precision and recall** on labelled lists of Indian brands, including duplicates hidden inside combinations. |
+| P11 Gaps | **Unanswerable set** of Indian-only ingredients: 100% must return "unable to find". |
+| P12 UI | Functional tests, plus a check that results say which medicines were checked and against which source. |
 | End to end | Re-run the PoC 1 refusal, fabrication, prompt-injection and banned-output evals on the Indian test set. |
 
 ## Version 1

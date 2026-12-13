@@ -36,11 +36,12 @@ Scope and exit criteria below are drafts. `[ASSUMPTION]`
 
 **Increments**
 1. **P1: Data source spike.** Confirm licensing and retrievability of RxNorm and openFDA/DailyMed, and load a small set (about 30 common US medicines, by generic name). Check how often a label names the other medicine and how often it names only a drug class (for example "NSAIDs"). Done 2026-12-13: see [research/p1-data-source-spike.md](research/p1-data-source-spike.md).
-2. **P2: Duplicate ingredient check.** Use RxNorm to map US brand names to active ingredients for the small set and flag duplicates. No LLM needed yet.
+2. **P2: Duplicate ingredient check.** Use RxNorm to map US brand names to active ingredients for the small set and flag duplicates. No LLM needed yet. Built 2026-12-13 in `poc/api/ingredients.py`, with the eval in `poc/api/eval_duplicates.py`.
 3. **P3: Sourced interaction lookup.** For a medicine pair, retrieve the matching source passage and its link.
 4. **P4: Grounded explanation.** Use the LLM to explain only what the retrieved passage says, in plain language, with the link attached.
 5. **P5: Refusal path.** Return "I am unable to find the answer" when retrieval finds nothing. Add an automated check that rejects any explanation not traceable to a retrieved passage.
 6. **P6: Bare-bones UI.** Use the existing mockup layout: medicine list, "Evaluate medicines" button and a results view.
+7. **P7: Name lookup privacy.** Decide where the server looks up medicine names. Since P2, it sends each name, one at a time, to NLM's public RxNav and RxTerms services, and the user can't switch this off. The alternative is a local copy of RxNorm (NLM's RxNav-in-a-Box). Open decision: see D15 in [design-decisions.md](design-decisions.md). `[NEEDS INPUT]`
 
 **Pipeline phases** (see "Pipeline phases" in [architecture.md](architecture.md) and D12 in [design-decisions.md](design-decisions.md)) `[ASSUMPTION]`
 
@@ -71,11 +72,11 @@ The exit criteria below must still pass after each phase.
 **Approach:** Keep the PoC 1 pipeline and add an Indian brand-to-ingredient layer in front of it. Indian brands whose ingredients are in RxNorm reuse the US interaction sources. Ingredients with no source are reported as "I am unable to find the answer" until an Indian source covers them. `[ASSUMPTION]`
 
 **Increments**
-1. **P7: Indian data source spike.** Find sources for Indian brand names and their ingredients (for example CDSCO; see [Reference-CDSCO-India.html](Reference-CDSCO-India.html)), confirm licensing, and load about 30 common Indian medicines.
-2. **P8: Brand and name matching.** Map Indian brands to ingredients, including fixed-dose combinations, and handle name differences such as paracetamol/acetaminophen and salbutamol/albuterol.
-3. **P9: Duplicate check for Indian brands.** Flag the same ingredient across brands, including inside combinations (for example two products that both contain paracetamol).
-4. **P10: Gaps.** Ingredients with no source (for example nimesulide, which is not sold in the US) return "I am unable to find the answer". Record which gaps an Indian source could fill.
-5. **P11: UI.** Suggestions include Indian brand names. Results say which medicines were checked and against which source.
+1. **P8: Indian data source spike.** Find sources for Indian brand names and their ingredients (for example CDSCO; see [Reference-CDSCO-India.html](Reference-CDSCO-India.html)), confirm licensing, and load about 30 common Indian medicines.
+2. **P9: Brand and name matching.** Map Indian brands to ingredients, including fixed-dose combinations, and handle name differences such as paracetamol/acetaminophen and salbutamol/albuterol.
+3. **P10: Duplicate check for Indian brands.** Flag the same ingredient across brands, including inside combinations (for example two products that both contain paracetamol).
+4. **P11: Gaps.** Ingredients with no source (for example nimesulide, which is not sold in the US) return "I am unable to find the answer". Record which gaps an Indian source could fill.
+5. **P12: UI.** Suggestions include Indian brand names. Results say which medicines were checked and against which source.
 
 **Out of scope:** Ayurvedic and herbal products (V5.3), languages other than English (V5.2), full coverage of Indian brands (V1.2).
 

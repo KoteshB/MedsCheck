@@ -1,8 +1,10 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
-app = FastAPI(title="MedsCheck pre-PoC API")
+import ingredients
+
+app = FastAPI(title="MedsCheck PoC 1 API")
 
 # Local dev origins for the Vite server.
 app.add_middleware(
@@ -23,18 +25,58 @@ class Medicine(BaseModel):
 class EvaluateRequest(BaseModel):
     medicines: list[Medicine] = Field(min_length=2, max_length=15)
 
+    @field_validator("medicines")
+    @classmethod
+    def unique_names(cls, meds: list[Medicine]) -> list[Medicine]:
+        names = [m.name.lower() for m in meds]
+        if len(set(names)) != len(names):
+            raise ValueError("each medicine may appear only once")
+        return meds
+
+
+class Ingredient(BaseModel):
+    name: str
+    rxcui: str
+
+
+class CheckedMedicine(Medicine):
+    found: bool  # False: RxNorm doesn't know this name, so it was not checked
+    ingredients: list[Ingredient]
+
+
+class Duplicate(BaseModel):
+    ingredient: Ingredient
+    medicines: list[str]
+    source_url: str  # built from our RxNorm ID, never from model output
+
 
 class EvaluateResponse(BaseModel):
     status: str
     count: int
-    medicines: list[Medicine]
+    medicines: list[CheckedMedicine]
+    duplicates: list[Duplicate]
+    not_checked: list[str]
 
 
 # Nothing is stored or logged here: the list lives only for this request.
 @app.post("/api/evaluate", response_model=EvaluateResponse)
 def evaluate(req: EvaluateRequest) -> EvaluateResponse:
+    names = [m.name for m in req.medicines]
+    try:
+        result = ingredients.check(names)
+    except ingredients.SourceUnavailable:
+        # No partial results: if any lookup fails, nothing is shown.
+        raise HTTPException(status_code=503, detail="Could not reach RxNorm. No results are shown. Please try again.") from None
+
+    found = result["ingredients"]
     return EvaluateResponse(
-        status="received",
+        status="checked",
         count=len(req.medicines),
-        medicines=req.medicines,
+        medicines=[
+            CheckedMedicine(name=m.name, strength=m.strength, found=found[m.name] is not None,
+                            ingredients=found[m.name] or [])
+            for m in req.medicines
+        ],
+        duplicates=result["duplicates"],
+        not_checked=result["not_checked"],
     )
