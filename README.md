@@ -35,6 +35,7 @@ These are product promises, and the design enforces them.
 
 | Increment | What it delivers |
 |---|---|
+| Pre-PoC demo | A [runnable skeleton](poc/README.md): the web page sends a medicine list to the API, which echoes it back. No drug data or AI model yet |
 | PoC | Prove we can give sourced answers, or an honest "unable to find", for a small set of medicines |
 | Version 1 | Safe, usable launch for real users |
 | Version 2 | Add medicines by photographing a medicine strip (agent-based extraction) |
@@ -66,7 +67,7 @@ Details, steps and exit criteria are in [docs/roadmap.md](docs/roadmap.md).
 | [docs/Reference-CDSCO-India.html](docs/Reference-CDSCO-India.html) | CDSCO (India) reference source |
 | [docs/Reference-RxNorm.html](docs/Reference-RxNorm.html) | Notes on RxNorm |
 | [docs/MedsCheck-Overview-Deck.html](docs/MedsCheck-Overview-Deck.html) | Overview slides |
-| [poc/README.md](poc/README.md) | Demo requirements and run steps |
+| [poc/README.md](poc/README.md) | Demo run steps, scope and done-when checks |
 | [CLAUDE.md](CLAUDE.md) | Guidance for Claude Code when working in this repository |
 
 ## Open decisions
