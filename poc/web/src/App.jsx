@@ -33,6 +33,33 @@ async function nlmSearch(text) {
   return [...new Set((data[1] || []).map(tidy))];
 }
 
+// RxTerms lists only medicines sold in the US now. When it finds nothing, ask RxNav's
+// approximate search, which also knows older brand names (Coumadin) and near spellings.
+// Only plain names are offered: brand names and ingredients, not "Coumadin Pill".
+const RXNAV = "https://rxnav.nlm.nih.gov/REST";
+const NAME_TYPES = new Set(["BN", "IN", "MIN", "PIN"]);
+const FALLBACK_MIN = 4;
+const FALLBACK_NOTE = "Not on the current US list. These close matches from RxNorm may be older or discontinued names.";
+
+async function rxnavSearch(text) {
+  const res = await fetch(`${RXNAV}/approximateTerm.json?maxEntries=10&option=1&term=` + encodeURIComponent(text));
+  if (!res.ok) throw new Error(`Lookup failed (${res.status})`);
+  const data = await res.json();
+  const ids = [];
+  for (const c of data.approximateGroup?.candidate || []) {
+    if (c.source === "RXNORM" && c.name && !ids.includes(c.rxcui)) ids.push(c.rxcui);
+  }
+  const props = await Promise.all(
+    ids.slice(0, 5).map((id) =>
+      fetch(`${RXNAV}/rxcui/${encodeURIComponent(id)}/properties.json`)
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null),
+    ),
+  );
+  const names = props.map((p) => p?.properties).filter((p) => p && NAME_TYPES.has(p.tty));
+  return [...new Set(names.map((p) => (p.tty === "BN" ? p.name : tidy(p.name))))];
+}
+
 // "A", "A and B", "A, B and C"
 const listNames = (names) =>
   names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
@@ -62,11 +89,47 @@ function Pair({ pair }) {
   );
 }
 
-// All wording here is fixed in code. Ingredient links come from our RxNorm IDs.
+// A verified model explanation. Every quote was checked word for word against the label passage
+// in code; titles and links come from our label records.
+function Finding({ f }) {
+  return (
+    <li>
+      <strong>{f.medicines.join(" + ")}</strong>
+      <p>{f.explanation}</p>
+      {f.severity && <p className="note">The label itself uses the word "{f.severity}".</p>}
+      {f.evidence.map((e, i) => (
+        <figure key={i}>
+          <blockquote>{e.quote}</blockquote>
+          <figcaption>
+            {e.title}, {e.section}. <a href={e.url} target="_blank" rel="noreferrer">Source: DailyMed</a>
+            {e.updated && <>, label updated {labelDate(e.updated)}</>}
+          </figcaption>
+        </figure>
+      ))}
+      {f.questions.length > 0 && (
+        <>
+          <p className="q-title">Questions to ask your doctor or pharmacist</p>
+          <ul>
+            {f.questions.map((q, i) => (
+              <li key={i}>{q}</li>
+            ))}
+          </ul>
+        </>
+      )}
+    </li>
+  );
+}
+
+// All wording outside Finding is fixed in code. Ingredient links come from our RxNorm IDs.
 function Results({ data }) {
   const checked = data.medicines.filter((m) => m.found);
   const withText = data.interactions.filter((p) => p.passages.length);
   const without = data.interactions.filter((p) => !p.passages.length);
+  const ex = data.explanations || [];
+  const findings = ex.filter((e) => e.status === "finding");
+  const unable = ex.filter((e) => e.status === "unable");
+  const noRisk = ex.filter((e) => e.status === "no_risk_described");
+  const pairNames = (list) => listNames(list.map((e) => e.medicines.join(" + ")));
   return (
     <>
       {data.duplicates.length > 0 ? (
@@ -94,19 +157,51 @@ function Results({ data }) {
         </p>
       )}
 
-      {withText.length > 0 && (
+      {findings.length > 0 && (
         <>
-          <h2>What the drug labels say about these pairs</h2>
+          <h2>What the drug labels warn about</h2>
           <p className="note">
-            These passages from official US drug labels mention both medicines. They are shown as written and have not
-            been explained or reviewed. A mention is not always a warning. Ask a doctor or pharmacist what they mean for you.
+            Written by an AI model from the label passages only. Every quote below was checked word for word against the
+            label. No clinician has reviewed these explanations.
+          </p>
+          <ul className="pairs">
+            {findings.map((f) => (
+              <Finding key={f.medicines.join("+")} f={f} />
+            ))}
+          </ul>
+        </>
+      )}
+
+      {unable.length > 0 && (
+        <p className="not-checked">
+          <strong>Unable to find the answer:</strong> {pairNames(unable)}. We couldn't produce an explanation backed by
+          the label text. Ask a pharmacist about {unable.length > 1 ? "these pairs" : "this pair"}.
+        </p>
+      )}
+
+      {noRisk.length > 0 && (
+        <p className="not-checked">
+          <strong>No risk described:</strong> {pairNames(noRisk)}. The labels mention{" "}
+          {noRisk.length > 1 ? "these medicines" : "both medicines"} but don't describe a risk of taking them together.
+          That doesn't rule out an interaction.
+        </p>
+      )}
+
+      {data.explanations_error && <p className="not-checked">{data.explanations_error}</p>}
+
+      {withText.length > 0 && (
+        <details open={!data.explanations}>
+          <summary>All label passages we found</summary>
+          <p className="note">
+            These passages from official US drug labels mention both medicines. They are shown as written. A mention is
+            not always a warning. Ask a doctor or pharmacist what they mean for you.
           </p>
           <ul className="pairs">
             {withText.map((p) => (
               <Pair key={p.medicines.join("+")} pair={p} />
             ))}
           </ul>
-        </>
+        </details>
       )}
 
       {without.length > 0 && (
@@ -131,8 +226,8 @@ function Results({ data }) {
       )}
 
       <p className="scope">
-        This prototype checks for shared ingredients and finds drug label text about each pair. It doesn't explain the
-        results yet.
+        This prototype checks for shared ingredients, finds US drug label text about each pair, and explains it with an
+        AI model that may use only that text.
       </p>
     </>
   );
@@ -243,8 +338,13 @@ export default function App() {
     if (text.length < (nlm ? 3 : 1)) return closeSuggest();
     const mine = ++seq.current;
     let found;
+    let fallback = false;
     try {
       found = nlm ? await nlmSearch(text) : localSearch(text);
+      if (nlm && !found.length && text.length >= FALLBACK_MIN && mine === seq.current) {
+        found = await rxnavSearch(text);
+        fallback = found.length > 0;
+      }
     } catch {
       if (mine !== seq.current) return;
       setOptions([]);
@@ -256,7 +356,7 @@ export default function App() {
     const next = found.slice(0, MAX_SUGGESTIONS);
     setOptions(next);
     setActive(next.length ? 0 : -1);
-    setNote(next.length ? "" : "No matching medicine found. Check the spelling.");
+    setNote(next.length ? (fallback ? FALLBACK_NOTE : "") : "No matching medicine found. Check the spelling.");
   }
 
   function changeList(next) {
@@ -456,7 +556,7 @@ export default function App() {
                 <strong>RxNorm</strong>
                 <small>
                   {useNlm
-                    ? "Medicine suggestions come from the US National Library of Medicine. What you type (3+ letters) is sent to them."
+                    ? "Medicine suggestions come from the US National Library of Medicine. What you type (3+ letters) is sent to their RxTerms and RxNav services."
                     : "Using the built-in list of common medicines. Nothing you type is sent for suggestions."}
                 </small>
               </span>

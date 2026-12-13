@@ -8,6 +8,7 @@ Run from poc/api:  .venv/bin/python eval_duplicates.py
 
 import sys
 
+import local_env  # noqa: F401  loads api/.env first; the modules below read settings on import
 from ingredients import check
 
 # (medicine list, expected shared ingredients, expected not-checked names)

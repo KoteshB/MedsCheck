@@ -4,3 +4,7 @@ dist/
 .venv/
 __pycache__/
 poc/spike/.cache/
+# Local secrets (D17). Only the example file is tracked.
+.env
+.env.*
+!.env.example

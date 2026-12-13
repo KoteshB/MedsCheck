@@ -34,8 +34,8 @@ Results page (nothing stored, nothing logged)
 |---|---|---|---|
 | Name matcher | Brand name to active ingredient; flags unmatched names and shared ingredients | P2, P9 | `poc/api/ingredients.py` |
 | Retriever | Finds passages for each medicine and each pair | P1, P3, P8 | `poc/api/interactions.py` |
-| Prompt + model call | Produces the structured answer from retrieved passages only | P4 | Not built |
-| Verifier | Enforces "no source, no answer" | P5 | Not built |
+| Prompt + model call | Produces the structured answer from retrieved passages only | P4 | `poc/api/explain.py` (`build_request`, `call_model`) |
+| Verifier | Enforces "no source, no answer" | P5 | `poc/api/explain.py` (`verify`); built with P4 so no unverified model output is ever shown. P5 adds its evals |
 | Result builder | Merges verified output, looks up titles and URLs, adds the disclaimer | P5, P6 | `poc/api/main.py` (response); `poc/web/src/App.jsx` (wording) |
 | UI | Medicine list editor, "Evaluate medicines" button, results view | P6 | `poc/web/src/App.jsx` |
 
@@ -46,10 +46,11 @@ Every outside service the demo calls. The reasons for choosing them are in D14 o
 | Service | Run by | Used for | Called from | Receives |
 |---|---|---|---|---|
 | openFDA drug labels | FDA | The interaction text: label sections such as Drug Interactions, Warnings and Contraindications | API | One ingredient name per request, taken from RxNorm |
-| RxNorm (RxNav API) | NLM | Medicine name to active ingredients | API | One medicine name per request, as the user picked it |
+| RxNorm (RxNav API) | NLM | Medicine name to active ingredients. Also the browser's backup suggestions when RxTerms finds nothing, for older or discontinued names (for example "Coumadin") and near spellings: approximate search, then the properties of up to 5 matches, keeping only brand and ingredient names | API; browser (backup suggestions) | API: one medicine name per request, as the user picked it. Browser: the typed text, 4 or more letters, only when RxTerms found nothing, then up to 5 RxNorm IDs |
 | RxClass (RxNav API) | NLM | Each ingredient's drug classes (for example "Nonsteroidal Anti-inflammatory Drug"), so class-level warnings are found | API | One RxNorm ingredient ID per request |
 | RxTerms (Clinical Tables) | NLM | Suggestions while the user types, when the page's RxNorm switch is on. Also the API's backup name lookup when RxNav doesn't know a name (for example "Toprol Xr") | Browser (suggestions); API (backup lookup) | Browser: the typed text, 3 or more letters. API: one medicine name |
 | DailyMed | NLM | The "Source: DailyMed" link for each passage, built from the label's set ID | Neither: it's only a link the user can open | Nothing |
+| Claude API (`claude-opus-5-5`) | Anthropic | Plain-language explanations of the label passages (P4) | API | One request per evaluation: the medicine names, their ingredients and the retrieved passages. Sent only when at least one pair has passages. Retention terms not yet confirmed (D8) |
 
 **How interactions are found:** there is no interaction database. For each pair, the retriever (P3) searches each medicine's openFDA label for the other medicine's ingredient name or one of its drug classes, and returns the matching passages word for word. A match proves that a passage mentions both medicines, not that it describes a risk. Explaining and checking that is P4 and P5. NLM's RxNav interaction API, the free alternative, was discontinued on 2 January 2024. DrugBank's interaction data is non-commercial only, and First Databank and Micromedex need paid licences.
 
@@ -61,6 +62,7 @@ Every outside service the demo calls. The reasons for choosing them are in D14 o
 | RxNorm, RxClass (RxNav) | Public domain; the APIs need no licence | NLM's attribution and no-endorsement statement, shown in the page footer | 20 requests a second per IP |
 | RxTerms (Clinical Tables) | Free to use | Appreciated, not required. Covered by the NLM statement | About 25 requests a second. Don't send personal data |
 | DailyMed | Terms page not read | None needed for links | None |
+| Claude API | Commercial terms of the account holder's Anthropic Console organization | None | The organization's rate limits; billed per token |
 
 Neither NLM's nor FDA's name or logo may be used to suggest endorsement.
 
@@ -144,7 +146,7 @@ Name matcher        -> joins the normal flow above (steps 1-5)
 
 - **Data source unavailable:** show an error. Do not call the model without passages.
 - **Nothing retrieved for a medicine:** list it under "unable to answer". Do not call the model for it.
-- **Model call fails or returns a response that doesn't match the schema:** show an error. Do not show partial output.
+- **Model call fails or returns a response that doesn't match the schema:** show no model output at all, and say the explanations are unavailable. The code-sourced results (shared ingredients, label passages) are still shown, because they don't depend on the model.
 - **All findings fail verification:** show only the "unable to answer" items and the disclaimer.
 - **Model declines to answer (refusal stop reason):** treat as "unable to answer" and show the standard message.
 

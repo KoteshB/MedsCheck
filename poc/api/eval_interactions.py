@@ -11,6 +11,7 @@ Calls NLM and openFDA with these synthetic generic names. Run from poc/api:
 
 import sys
 
+import local_env  # noqa: F401  loads api/.env first; the modules below read settings on import
 import ingredients
 import interactions
 

@@ -52,7 +52,14 @@ start() {
   trap cleanup EXIT
   trap 'exit 0' INT TERM HUP
 
-  (cd api && exec .venv/bin/uvicorn main:app --port 8000 --no-access-log) &
+  # Keys come from api/.env when it exists (D17); variables set in the shell win.
+  ENV_ARGS=""
+  if [ -f api/.env ]; then
+    ENV_ARGS="--env-file .env"
+    echo "Loading settings from api/.env"
+  fi
+  # shellcheck disable=SC2086
+  (cd api && exec .venv/bin/uvicorn main:app --port 8000 --no-access-log $ENV_ARGS) &
   API_PID=$!
   (cd web && exec node_modules/.bin/vite --port 5173 --strictPort) &
   WEB_PID=$!

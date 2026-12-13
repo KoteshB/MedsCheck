@@ -2,6 +2,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, field_validator
 
+import explain
 import ingredients
 import interactions
 
@@ -69,12 +70,34 @@ class PairResult(BaseModel):
     labels_checked: list[str]
 
 
+class Evidence(BaseModel):
+    quote: str  # verified word for word against the passage we sent
+    title: str  # from our label record, never from model output
+    url: str
+    section: str
+    updated: str | None
+
+
+class Explanation(BaseModel):
+    medicines: list[str]
+    # "finding": a verified explanation; "no_risk_described": the passages mention both but
+    # describe no risk; "unable": no verified answer, shown as "unable to find"
+    status: str
+    explanation: str | None = None
+    severity: str | None = None  # only a word a verified quote uses
+    questions: list[str] = []
+    evidence: list[Evidence] = []
+    reason: str | None = None
+
+
 class EvaluateResponse(BaseModel):
     status: str
     count: int
     medicines: list[CheckedMedicine]
     duplicates: list[Duplicate]
     interactions: list[PairResult]
+    explanations: list[Explanation] | None  # None when the model step failed
+    explanations_error: str | None
     not_checked: list[str]
 
 
@@ -93,6 +116,16 @@ def evaluate(req: EvaluateRequest) -> EvaluateResponse:
             detail="Could not reach the drug information sources. No results are shown. Please try again.",
         ) from None
 
+    # The model sees only the passages above. Its answer is verified in code before it is
+    # returned (D4). If the call fails, the code-sourced results are still returned, but no
+    # model output at all.
+    meds = [{"name": n, "ingredients": found[n]} for n in names if found[n]]
+    try:
+        explained, explain_error = explain.explain(meds, pairs)["pairs"], None
+    except explain.ModelUnavailable:
+        explained = None
+        explain_error = "Plain-language explanations are unavailable right now. The label passages below are shown as written."
+
     return EvaluateResponse(
         status="checked",
         count=len(req.medicines),
@@ -103,5 +136,7 @@ def evaluate(req: EvaluateRequest) -> EvaluateResponse:
         ],
         duplicates=result["duplicates"],
         interactions=pairs,
+        explanations=explained,
+        explanations_error=explain_error,
         not_checked=result["not_checked"],
     )

@@ -21,6 +21,8 @@ Related: [prd.md](prd.md), [roadmap.md](roadmap.md), [architecture.md](architect
 | D13 | Split the PoC: US medicines first, then Indian medicines | Accepted |
 | D14 | RxNorm and openFDA drug labels as the PoC 1 data sources | Accepted |
 | D15 | Where the server looks up medicine names: NLM's public services or a local RxNorm | Open |
+| D16 | Hosting for public use: invite-only pilot first, on Google Cloud Run in Mumbai | Proposed |
+| D17 | Local keys in a git-ignored `.env` file; a secret store when hosted | Accepted |
 
 ---
 
@@ -161,3 +163,50 @@ Related: [prd.md](prd.md), [roadmap.md](roadmap.md), [architecture.md](architect
   - Does sending single medicine names to NLM fit the "no data stored" promise and what the UI tells users?
   - What do NLM's terms say about retaining requests to these services?
   - Is RxNav-in-a-Box practical to host for the PoC demo?
+
+## D16: Hosting for public use: invite-only pilot first, on Google Cloud Run in Mumbai
+
+- **Status:** Proposed. `[NEEDS INPUT]`
+- **Decision:** Don't open the site to the public yet. Once PoC 1 is finished, run a small invite-only pilot, as roadmap V1.8 plans. Host it as a single container on Google Cloud Run in the Mumbai region (`asia-south1`), with FastAPI serving both the API and the built React page, and at least one instance always running.
+- **Why not public yet:**
+  - **Medical information that nobody has reviewed.** No clinician has checked the explanations (V1.7), and no lawyer has checked the disclaimer (V1.8). Software that gives medicine information may fall under medical device or clinical decision support rules, in India (CDSCO) and elsewhere.
+  - **US medicines only.** Indian patients would mostly see "Not checked" until PoC 2.
+  - **Privacy promises aren't settled.** D15 (names sent to NLM and FDA) and D8 (Anthropic's data retention) are open, there is no privacy policy, and India's DPDP Act sets rules for health data.
+  - **Cost and abuse.** Each evaluation makes a paid model call, and the API has no rate limit, so anyone could run up the bill.
+- **Why Cloud Run in Mumbai:**
+  - Close to users in India.
+  - Allows long request times. A first evaluation can take 20 to 60 seconds, mostly the label downloads and the model call.
+  - One container keeps the stack as it is: no separate frontend host and no cross-site requests.
+  - An instance that stays running keeps the in-memory label cache and avoids cold starts.
+- **Alternatives considered:**
+  - Fly.io or Render: would work the same way; pick one if preferred.
+  - Serverless functions such as Vercel's: rejected for the API, because their time limits are too short for this request. Vercel is fine for the static page alone.
+- **Before any pilot:**
+  - **Spending:** set a monthly spend limit in the Anthropic Console. Use an API key held in the host's secret store, never a personal `ant auth login` sign-in.
+  - **Abuse:** limit requests per IP, and put bot protection in front of the site (for example Cloudflare with Turnstile).
+  - **Rate limits of the sources:** get an openFDA API key. All users share the server's IP, and without a key openFDA allows 1,000 requests a day in total. RxNav allows 20 requests a second per IP.
+  - **Logs:** check that the host's request logs, and any error tracker, never record request bodies (D8).
+  - **Origins and HTTPS:** change the API's allowed origins from `localhost` to the real domain, and serve the site over HTTPS only.
+  - **Waiting time:** show progress while an evaluation runs, or run it in the background and poll for the result.
+  - **Pilot access:** an invite link or a simple password, so the pilot stays small.
+- **Before public launch, in addition:** clinical review (V1.7), legal review and a regulatory view on medical device rules (V1.8), a privacy policy and a DPDP review, D8 and D15 closed, and PoC 2 (Indian medicines) or a clear "US medicines only" notice.
+- **Consequences:**
+  - [architecture.md](architecture.md) gets a deployment section once this is accepted, replacing "Hosting" under "Not decided yet".
+  - Running costs: model calls per evaluation, plus one always-on Cloud Run instance.
+
+## D17: Local keys in a git-ignored `.env` file; a secret store when hosted
+
+- **Decision:** For local development, keys such as `ANTHROPIC_API_KEY` and `OPENFDA_API_KEY` go in `poc/api/.env`. That file is git-ignored, and a tracked `poc/api/.env.example` lists the variable names with empty values. `./demo.sh start` passes the file to uvicorn with `--env-file` when it exists. A hosted server never uses a `.env` file: its keys go in the host's secret store (D16).
+- **Why:** One file holds every local setting, it survives new terminals, and keys stay out of shell history and out of git. The code doesn't change: the Anthropic SDK and the openFDA lookup read environment variables, whether they come from the shell, the file or a secret store.
+- **Rules:**
+  - `.gitignore` ignores `.env` and `.env.*` but tracks `.env.example`, so copies such as `.env.local` are covered too.
+  - Variables already set in the shell win over the file.
+  - Use an Anthropic key you can revoke, with a spend limit set in the Claude Console. `ant auth login` remains an alternative that keeps no key in the project.
+  - Never paste a key into an issue, a chat or a log.
+- **Alternatives considered:**
+  - Shell exports only: no file, but they must be repeated in each terminal and can end up in shell history.
+  - `ant auth login` only: no key on disk in the project, but it covers only Anthropic, not openFDA.
+- **Consequences:**
+  - The key is plain text inside the project folder, where editor extensions, backup tools and AI coding tools can read it.
+  - The eval scripts load the file themselves, through `poc/api/local_env.py`, so they see the same settings as the API.
+  - The same file can override the explanation step's model and effort (`MEDSCHECK_MODEL`, `MEDSCHECK_EFFORT`), for comparing settings on the eval. The defaults stay `claude-opus-5-5` at `high` (D1), and the eval prints the settings it ran with. `MEDSCHECK_ANTHROPIC_TIMEOUT` sets the wait for one model request in seconds (default 180), and `MEDSCHECK_ANTHROPIC_MAX_RETRIES` how many times a failed request is retried (default 2).

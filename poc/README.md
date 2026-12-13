@@ -3,13 +3,14 @@
 A small, runnable demo for PoC 1, US medicines (see [roadmap.md](../docs/roadmap.md)): React front end, FastAPI API, Uvicorn server. The API:
 
 - looks up each medicine's active ingredients in RxNorm and flags medicines that share an ingredient (roadmap step P2);
-- for each pair of medicines, finds passages in the US drug labels (openFDA) that name the other medicine or one of its drug classes, with a DailyMed link (P3).
+- for each pair of medicines, finds passages in the US drug labels (openFDA) that name the other medicine or one of its drug classes, with a DailyMed link (P3);
+- sends those passages to Claude (`claude-opus-5-5`), which explains them in plain language and must quote the label word for word for every claim. Code checks every quote and source before anything is shown; anything that fails becomes "unable to find the answer" (P4).
 
-The passages are shown word for word. There is no LLM step yet, so nothing explains them or checks that a passage is really a warning. Nothing is stored or logged.
+The raw passages are also shown, word for word. Nothing is stored or logged.
+
+The explanation step needs Anthropic credentials (see "Settings" below). Without them, the page still shows shared ingredients and label passages, and says explanations are unavailable.
 
 The API sends each medicine name, one at a time, to NLM's public RxNav and RxTerms services, and each ingredient name to openFDA and RxClass. Names RxNorm doesn't know are reported as not checked. Chosen labels and drug classes, which are public data, are kept in memory for a day, keyed by RxNorm ingredient ID. Every outside service, with what it receives and its licence, is listed under "External services" in [architecture.md](../docs/architecture.md).
-
-Optional: set `OPENFDA_API_KEY` before starting the API to raise openFDA's limit from 1,000 to 120,000 requests a day (free key from open.fda.gov).
 
 `medscheck.html` is the original static mockup, kept for reference.
 
@@ -57,20 +58,48 @@ Each passage has the label text, the section it's from, what it matched (`named`
 
 `strength` is optional and comes back as `null` when omitted. The list must have 2 to 15 medicines, each named once. Anything else, or a medicine with a missing or empty `name`, is rejected with a validation error. If RxNorm can't be reached, the API returns 503 and no partial results.
 
-## Evals
+## Settings
 
-These call NLM's and openFDA's services with the synthetic names in each script (see [evals.md](../docs/evals.md)):
+Settings and keys go in `api/.env` (D17 in [design-decisions.md](../docs/design-decisions.md)). Create it once:
 
     cd api
-    .venv/bin/python eval_duplicates.py      # P2: precision and recall on labelled lists
-    .venv/bin/python eval_interactions.py    # P3: retrieval recall on known pairs; -v prints passages
+    cp .env.example .env
+
+Then fill in what you need. Empty values use the defaults. The file is git-ignored; never commit it.
+
+| Setting | Default | What it does |
+|---|---|---|
+| `ANTHROPIC_API_KEY` | none | Key for the explanation step. Billed to your Claude Console organization. Alternative: leave it empty and run `ant auth login` once (install with `brew install anthropics/tap/ant`) |
+| `OPENFDA_API_KEY` | none | Optional. Raises openFDA's limit from 1,000 to 120,000 requests a day (free key from open.fda.gov) |
+| `MEDSCHECK_MODEL` | `claude-opus-5-5` | Model for the explanation step. Change it only to compare settings on the eval |
+| `MEDSCHECK_EFFORT` | `high` | Effort: `low`, `medium`, `high`, `xhigh` or `max` |
+| `MEDSCHECK_ANTHROPIC_TIMEOUT` | `180` | Seconds to wait for one model request (1 to 3600) |
+| `MEDSCHECK_ANTHROPIC_MAX_RETRIES` | `2` | Retries for a failed model request (0 to 10). The longest wait is about timeout × (retries + 1) |
+
+Both `./demo.sh start` and the eval scripts read `api/.env`. A variable already set in your shell wins over the file. A setting with an invalid value stops the API or eval at startup with an error that names it.
+
+## Evals
+
+The evals don't need the website: no server has to be running. Each one is a Python script that calls the API's code directly. Run them from the `api` folder, after installing the packages (see "Run"):
+
+    cd api
+
+| Command | What it checks | Needs | Cost |
+|---|---|---|---|
+| `.venv/bin/python eval_duplicates.py` | P2: shared ingredients, on 18 labelled lists | Internet | Free |
+| `.venv/bin/python eval_interactions.py` | P3: label passages found for known pairs. Add `-v` to print the passages | Internet | Free |
+| `.venv/bin/python eval_explanations.py --offline` | P4: the verifier catches fabricated quotes, wrong sources, banned wording and refusals | Nothing | Free |
+| `.venv/bin/python eval_explanations.py` | P4: the offline checks, then the model explains every eval pair. Add `-v` to print the explanations | Internet and Anthropic credentials | About $1 to $3 at the default settings |
+| `.venv/bin/python show_request.py Coumadin Advil` | Not an eval: prints exactly what the website would send to the model for that list (settings, system prompt, user message) without sending it. Add `--no-system` to skip the system prompt | Internet | Free |
+
+The scripts send only the synthetic medicine names written in them to NLM, openFDA and (for the last one) Anthropic, never patient data. Each prints a summary at the end and exits with an error code if a check fails. The live P4 run also prints the model, effort and tokens used. If it says the model call failed, check `ANTHROPIC_API_KEY` in `api/.env` or your `ant auth login` sign-in (see [evals.md](../docs/evals.md)).
 
 ## Links <personal>
 https://claude.ai/share/7c016ff6-0fc2-4878-a898-5a7f010f2237
 
 ## Out of scope
 
-Explaining the passages and checking they support a risk (P4, P5), Indian brand names (PoC 2), authentication, hosting and polish.
+The P5 eval set (unanswerable lists, prompt injection, the 50-query exit test), Indian brand names (PoC 2), authentication, hosting and polish.
 
 ## Done when
 
@@ -84,6 +113,12 @@ P3, interaction lookup:
 
 - The eval finds a passage for every known pair and nothing for the no-interaction pairs.
 - The page shows each pair's passages word for word, with the label title, section, DailyMed link and date, and lists the pairs with no label text without calling them safe.
+
+P4, grounded explanation:
+
+- The offline verifier checks pass: fabricated quotes, sources from another pair, unknown IDs, banned wording and refusals are all caught.
+- On the live eval, every finding shown has at least one verified quote, and no finding uses banned wording.
+- Without credentials or when the model fails, no model output is shown and the code-sourced results still are.
 
 Pre-PoC demo (still holds):
 

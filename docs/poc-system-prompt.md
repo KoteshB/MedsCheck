@@ -2,6 +2,16 @@
 
 Companion to [prd.md](prd.md) and [roadmap.md](roadmap.md) (PoC steps P3-P5). The reasons behind these choices are in [design-decisions.md](design-decisions.md); the overall flow is in [architecture.md](architecture.md).
 
+**As built in P4 (2026-12-13):** the live prompt, schema and checks are in `poc/api/explain.py`. They follow this design with these changes:
+
+- **Interactions only.** Duplicate ingredients are found in code from RxNorm (P2), so the model is not asked to resolve ingredients or report duplicates. The `medicines` part of the schema is dropped.
+- **Pairs have IDs.** The input has a `<pairs>` block (`P1`, `P2`, ...) listing each pair's source IDs. Findings and `unable_to_answer` refer to a `pair_id`, and a quote must come from a source listed for that pair.
+- **Class matches are stated.** Each source says what our code matched in it. When it matched a drug class (for example "NSAIDs"), the source says RxClass puts the ingredient in that class, so the model doesn't need its own knowledge for that step.
+- **No risk is a third outcome.** A pair whose passages mention both medicines but describe no risk is left out of both lists, and the page says "No risk described", never "safe".
+- **Stricter checks in code:** quotes of at least 12 characters, HTML escapes undone before matching, a severity kept only if a verified quote uses it, banned wording ("safe", "you should", "stop taking", ...) dropping the finding (or just the question it's in), and the model's `unable_to_answer` reasons replaced with a fixed message because they have no source.
+
+The design below is kept as the reference it was built from.
+
 ## How it fits together
 
 1. Your code looks up the user's medicines in the trusted data source and retrieves passages (roadmap P1-P3).
