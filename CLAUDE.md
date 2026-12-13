@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Current state
 
-PoC 1 (US medicines), step P2 built. The only application code is in `poc/`: `poc/api` (FastAPI, `POST /api/evaluate`) and `poc/web` (Vite + React). The API looks up each medicine's ingredients in RxNorm (`poc/api/ingredients.py`), sending each name to NLM's RxNav and RxTerms services, and flags shared ingredients. There are no interaction checks or LLM step yet. Run commands, the P2 eval and the done-when checks are in `poc/README.md`. There are no lint commands. The field is `strength`, not `dosage`.
+PoC 1 (US medicines), steps P2 and P3 built. The only application code is in `poc/`: `poc/api` (FastAPI, `POST /api/evaluate`) and `poc/web` (Vite + React). The API looks up each medicine's ingredients in RxNorm (`poc/api/ingredients.py`), sending each name to NLM's RxNav and RxTerms services, and flags shared ingredients. For each pair it retrieves openFDA drug label passages that name the other medicine or its drug class (`poc/api/interactions.py`). There is no LLM step yet: passages are shown word for word. Run commands, the P2 eval and the done-when checks are in `poc/README.md`. There are no lint commands. The field is `strength`, not `dosage`.
 
 `poc/*.html` are static mockups kept for reference. The React app follows the latest design, `poc/medscheck-minimal-circle.html`: names only (no strength field), picked from suggestions, 2 to 15 medicines. Suggestions come from the NLM RxTerms service by default, which receives the typed text. `samples/` holds the prescription photo and analysis that started the project.
 

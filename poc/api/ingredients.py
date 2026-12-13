@@ -10,6 +10,7 @@ carry medicine names.
 
 import json
 import re
+import urllib.error
 import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -17,7 +18,7 @@ from concurrent.futures import ThreadPoolExecutor
 RXNAV = "https://rxnav.nlm.nih.gov/REST"
 RXTERMS = "https://clinicaltables.nlm.nih.gov/api/rxterms/v3/search"
 HEADERS = {"User-Agent": "medscheck-poc/0.1"}
-TIMEOUT = 15
+TIMEOUT = 30  # openFDA searches can take several seconds
 WORKERS = 5  # RxNav allows 20 requests per second per IP
 
 
@@ -29,10 +30,15 @@ class SourceUnavailable(Exception):
     """RxNorm could not be reached or gave an unexpected answer."""
 
 
-def _get(url: str) -> dict:
+def _get(url: str, missing_ok: bool = False) -> dict | None:
+    """GET a JSON URL. With missing_ok, a 404 (openFDA's "no matches") returns None."""
     try:
         with urllib.request.urlopen(urllib.request.Request(url, headers=HEADERS), timeout=TIMEOUT) as r:
             return json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        if missing_ok and e.code == 404:
+            return None
+        raise SourceUnavailable() from None
     except Exception:
         # Drop the original error: its URL would contain the medicine name.
         raise SourceUnavailable() from None

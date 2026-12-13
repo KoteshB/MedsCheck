@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, field_validator
 
 import ingredients
+import interactions
 
 app = FastAPI(title="MedsCheck PoC 1 API")
 
@@ -50,11 +51,30 @@ class Duplicate(BaseModel):
     source_url: str  # built from our RxNorm ID, never from model output
 
 
+class Passage(BaseModel):
+    label_of: str  # ingredient whose label this passage is from
+    mentions: str  # ingredient of the other medicine that the passage names
+    match: str  # "named": names that ingredient; "class": names one of its drug classes
+    term: str  # the words matched in the passage
+    section: str
+    text: str
+    title: str  # from our label record, never from model output
+    url: str
+    updated: str | None
+
+
+class PairResult(BaseModel):
+    medicines: list[str]
+    passages: list[Passage]
+    labels_checked: list[str]
+
+
 class EvaluateResponse(BaseModel):
     status: str
     count: int
     medicines: list[CheckedMedicine]
     duplicates: list[Duplicate]
+    interactions: list[PairResult]
     not_checked: list[str]
 
 
@@ -64,11 +84,15 @@ def evaluate(req: EvaluateRequest) -> EvaluateResponse:
     names = [m.name for m in req.medicines]
     try:
         result = ingredients.check(names)
+        found = result["ingredients"]
+        pairs = interactions.check([{"name": n, "ingredients": found[n]} for n in names if found[n]])
     except ingredients.SourceUnavailable:
         # No partial results: if any lookup fails, nothing is shown.
-        raise HTTPException(status_code=503, detail="Could not reach RxNorm. No results are shown. Please try again.") from None
+        raise HTTPException(
+            status_code=503,
+            detail="Could not reach the drug information sources. No results are shown. Please try again.",
+        ) from None
 
-    found = result["ingredients"]
     return EvaluateResponse(
         status="checked",
         count=len(req.medicines),
@@ -78,5 +102,6 @@ def evaluate(req: EvaluateRequest) -> EvaluateResponse:
             for m in req.medicines
         ],
         duplicates=result["duplicates"],
+        interactions=pairs,
         not_checked=result["not_checked"],
     )

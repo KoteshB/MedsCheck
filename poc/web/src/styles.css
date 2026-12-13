@@ -123,3 +123,10 @@ footer p { margin: 0 0 6px; }
 #results li + li { margin-top: 6px; }
 #results .not-checked, #results .scope { margin-top: 12px; }
 #results .scope { color: var(--muted); font-size: 13px; }
+#results .note { margin-top: 4px; color: var(--muted); font-size: 13px; }
+#results .pairs { list-style: none; padding-left: 0; }
+#results .pairs > li + li { margin-top: 14px; }
+#results figure { margin: 8px 0 0; }
+#results blockquote { margin: 0; padding: 8px 12px; border-left: 3px solid var(--primary); background: #fff; border-radius: 0 8px 8px 0; font-size: 14px; }
+#results blockquote mark { background: #d7efe8; color: inherit; padding: 0 2px; border-radius: 3px; }
+#results figcaption { margin-top: 4px; color: var(--muted); font-size: 12.5px; }

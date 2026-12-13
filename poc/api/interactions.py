@@ -1,0 +1,278 @@
+"""P3: for each pair of medicines, retrieve drug label passages that mention the other one.
+
+Sources (D14 in docs/design-decisions.md):
+  - openFDA drug labels (CC0) for the passage text; the link shown is the label's DailyMed page.
+  - RxClass (NLM) for each ingredient's drug classes, so class-only warnings are found too.
+
+No model is involved. A passage is returned only because it names the other medicine's
+ingredient ("named") or one of its drug classes ("class"). It is not yet checked whether the
+passage describes a risk; that is the model's and the verifier's job (P4, P5).
+
+Privacy: openFDA receives ingredient names from RxNorm and RxClass receives RxNorm IDs, one at
+a time, never the user's list or typed text. The only thing kept between requests is an
+in-memory cache of public label data keyed by ingredient ID. No medicine list is stored or
+logged.
+"""
+
+import os
+import re
+import threading
+import time
+import urllib.parse
+from concurrent.futures import ThreadPoolExecutor
+from itertools import combinations
+
+from ingredients import RXNAV, SourceUnavailable, _get
+
+OPENFDA = "https://api.fda.gov/drug/label.json"
+OPENFDA_KEY = os.environ.get("OPENFDA_API_KEY")  # optional: raises the daily limit from 1,000
+WORKERS = 4  # openFDA allows 240 requests per minute
+CACHE_SECONDS = 24 * 3600
+MAX_PASSAGE = 700  # characters
+MAX_PASSAGES_PER_PAIR = 4
+
+# Label sections searched, in the order passages are preferred.
+SECTIONS = {
+    "boxed_warning": "Boxed Warning",
+    "contraindications": "Contraindications",
+    "warnings_and_cautions": "Warnings and Precautions",
+    "warnings": "Warnings",
+    "drug_interactions": "Drug Interactions",
+    "precautions": "Precautions",
+    "do_not_use": "Do not use",
+    "ask_doctor_or_pharmacist": "Ask a doctor or pharmacist",
+    "stop_use": "Stop use",
+}
+
+# How labels usually write a class that RxClass names differently. Hand-made for the PoC.
+CLASS_ALIASES = {
+    "Nonsteroidal Anti-inflammatory Drug": ["NSAIDs?"],
+    "Serotonin Reuptake Inhibitor": ["SSRIs?", "selective serotonin reuptake inhibitors?", "serotonergic drugs"],
+    "Serotonin and Norepinephrine Reuptake Inhibitor": ["SNRIs?", "serotonergic drugs"],
+    "Angiotensin Converting Enzyme Inhibitor": ["ACE inhibitors?"],
+    "Angiotensin 2 Receptor Blocker": ["ARBs?", "angiotensin (II )?receptor blockers?"],
+    "Proton Pump Inhibitor": ["PPIs?"],
+    "HMG-CoA Reductase Inhibitor": ["statins?"],
+    "Platelet Aggregation Inhibitor": ["antiplatelet (agents?|drugs?)"],
+    "Aldosterone Antagonist": ["potassium[- ]sparing diuretics?", "mineralocorticoid receptor antagonists?"],
+    "Thiazide Diuretic": ["thiazides?", "diuretics?"],
+    "Loop Diuretic": ["diuretics?"],
+    "Opioid Agonist": ["opioids?"],
+    "Benzodiazepine": ["benzodiazepines?", "CNS depressants?"],
+    "Vitamin K Antagonist": ["anticoagulants?", "coumarins?"],
+    "Nitrate Vasodilator": ["nitrates?", "nitric oxide donors?"],
+    "Phosphodiesterase 5 Inhibitor": ["PDE-?5 inhibitors?"],
+    "Cardiac Glycoside": ["digitalis glycosides?", "cardiac glycosides?"],
+    "Fluoroquinolone Antibacterial": ["fluoroquinolones?", "quinolones?"],
+    "Azole Antifungal": ["azole antifungals?", "azoles?"],
+    "Beta Adrenergic Blocker": ["beta[- ]?(adrenergic )?blockers?", "beta[- ]blocking agents?"],
+}
+# Ingredients that RxClass gives no useful class for. Hand-made for the PoC.
+INGREDIENT_TERMS = {
+    "potassium chloride": ["potassium supplements?", "potassium[- ]containing", "salt substitutes?",
+                           "potassium supplementation"],
+    "calcium carbonate": ["antacids?", "calcium supplements?", "multivalent cations?"],
+}
+
+_cache: dict[str, tuple[float, object]] = {}
+_lock = threading.Lock()
+
+
+def _cached(key: str, fetch):
+    with _lock:
+        hit = _cache.get(key)
+    if hit and time.time() - hit[0] < CACHE_SECONDS:
+        return hit[1]
+    value = fetch()
+    with _lock:
+        _cache[key] = (time.time(), value)
+    return value
+
+
+# ---------- drug classes ----------
+
+def _plural(word_pattern: str) -> str:
+    return word_pattern + "s?" if not word_pattern.endswith("s?") else word_pattern
+
+
+def _class_patterns(class_name: str) -> list[str]:
+    words = [re.escape(w) for w in class_name.split()]
+    base = r"[- ]".join(words).replace(r"\-", "[- ]")
+    pats = [_plural(base)]
+    pats += CLASS_ALIASES.get(class_name, [])
+    return pats
+
+
+def classes(ing: dict) -> dict:
+    """{'names': [...], 'patterns': [...]} for one ingredient, from RxClass plus the tables above."""
+    def fetch():
+        q = f"{RXNAV}/rxclass/class/byRxcui.json?rxcui={ing['rxcui']}&relaSource=FDASPL"
+        data = _get(q) or {}
+        names = sorted({c["rxclassMinConceptItem"]["className"]
+                        for c in data.get("rxclassDrugInfoList", {}).get("rxclassDrugInfo", [])
+                        if c["rxclassMinConceptItem"]["classType"] in ("EPC", "CHEM")})
+        return names
+    names = _cached("class:" + ing["rxcui"], fetch)
+    pats = [p for n in names for p in _class_patterns(n)] + INGREDIENT_TERMS.get(ing["name"].lower(), [])
+    return {"names": names, "patterns": pats}
+
+
+# ---------- labels ----------
+
+def _single(label: dict, ingredient: str) -> bool:
+    of = label.get("openfda", {})
+    subs = of.get("substance_name", [])
+    gens = [g.lower() for g in of.get("generic_name", [])]
+    first = ingredient.split()[0].lower()
+    return (len(subs) == 1 and bool(gens)
+            and all(first in g and " and " not in g and "," not in g and "/" not in g for g in gens))
+
+
+def _search(query: str) -> list[dict]:
+    url = f"{OPENFDA}?search={urllib.parse.quote(query)}&limit=50"
+    if OPENFDA_KEY:
+        url += "&api_key=" + urllib.parse.quote(OPENFDA_KEY)
+    data = _get(url, missing_ok=True)
+    return (data or {}).get("results", [])
+
+
+def choose_label(ingredient: str) -> dict | None:
+    """One label per ingredient (rule from the P1 spike, D14), for this ingredient alone:
+    1. prescription, original-brand (NDA), taken by mouth;
+    2. prescription, taken by mouth, with a Drug Interactions section;
+    3. steps 1 and 2 for any route (for medicines with no oral form);
+    4. over the counter.
+    Within a step, prefer a Drug Interactions section, then the newest label.
+    """
+    g = f'openfda.generic_name:"{ingredient}"'
+    rx = 'openfda.product_type:"HUMAN PRESCRIPTION DRUG"'
+    oral = 'openfda.route:"ORAL"'
+    nda = "openfda.application_number:NDA*"
+    ddi = "_exists_:drug_interactions"
+    steps = [
+        f"{g} AND {rx} AND {oral} AND {nda}",
+        f"{g} AND {rx} AND {oral} AND {ddi}",
+        f"{g} AND {rx} AND {nda}",
+        f"{g} AND {rx} AND {ddi}",
+        f'{g} AND openfda.product_type:"HUMAN OTC DRUG"',
+    ]
+    for q in steps:
+        pool = [l for l in _search(q) if _single(l, ingredient)]
+        if pool:
+            return max(pool, key=lambda l: ("drug_interactions" in l, l.get("effective_time", "")))
+    return None
+
+
+def _split(text: str) -> list[str]:
+    """Split a section into passages: by numbered subsection, then whole sentences up to
+    MAX_PASSAGE characters. Run-on text (flattened tables) is cut at spaces as a last resort."""
+    text = re.sub(r"\s+", " ", text).strip()
+    parts = re.split(r"(?=\b\d{1,2}\.\d{1,2} [A-Z][a-z])", text)
+    out = []
+    for part in parts:
+        sentences = re.split(r"(?<=[.!?])\s+(?=[A-Z(\[])", part.strip())
+        chunk = ""
+        for s in sentences:
+            while len(s) > MAX_PASSAGE:  # no sentence break: cut at a space
+                cut = s.rfind(" ", 0, MAX_PASSAGE)
+                cut = cut if cut > 0 else MAX_PASSAGE
+                if chunk:
+                    out.append(chunk)
+                    chunk = ""
+                out.append(s[:cut])
+                s = s[cut:].strip()
+            if chunk and len(chunk) + 1 + len(s) > MAX_PASSAGE:
+                out.append(chunk)
+                chunk = s
+            else:
+                chunk = f"{chunk} {s}".strip()
+        if chunk:
+            out.append(chunk)
+    return [p for p in out if len(p) > 20]
+
+
+def label_record(ing: dict) -> dict | None:
+    """Our source record for one ingredient: title, link and passages. Cached for a day."""
+    def fetch():
+        label = choose_label(ing["name"])
+        if label is None:
+            return None
+        of = label.get("openfda", {})
+        brand = (of.get("brand_name") or [ing["name"]])[0]
+        set_id = label.get("set_id")
+        passages = [{"section": SECTIONS[k], "text": p}
+                    for k in SECTIONS if k in label
+                    for p in _split(" ".join(label[k]))]
+        return {
+            "ingredient": ing["name"],
+            "title": f"{brand} ({ing['name']}) drug label",
+            "url": f"https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid={set_id}",
+            "updated": label.get("effective_time"),
+            "passages": passages,
+        }
+    return _cached("label:" + ing["rxcui"], fetch)
+
+
+# ---------- pairs ----------
+
+def _terms(ing: dict, cls: dict) -> list[tuple[str, str]]:
+    """(match kind, regex) for finding this ingredient in another label."""
+    named = [("named", re.escape(ing["name"]))]
+    return named + [("class", p) for p in cls["patterns"]]
+
+
+def _find(record: dict, terms: list[tuple[str, str]]) -> list[dict]:
+    hits = []
+    for p in record["passages"]:
+        for kind, pat in terms:
+            m = re.search(rf"\b{pat}\b", p["text"], re.I)
+            if m:
+                hits.append({**p, "match": kind, "term": m.group(0)})
+                break
+    return hits
+
+
+def check(medicines: list[dict]) -> list[dict]:
+    """medicines: [{'name': ..., 'ingredients': [{'name', 'rxcui'}, ...]}] for found medicines.
+
+    Returns one entry per pair of medicines with the passages found, best first. Raises
+    SourceUnavailable if a source can't be reached, so no partial result is shown.
+    """
+    ings = {i["rxcui"]: i for m in medicines for i in m["ingredients"]}
+    with ThreadPoolExecutor(max_workers=WORKERS) as pool:
+        records = dict(zip(ings, pool.map(label_record, ings.values())))
+        cls = dict(zip(ings, pool.map(classes, ings.values())))
+
+    results = []
+    for a, b in combinations(medicines, 2):
+        a_ids = {i["rxcui"] for i in a["ingredients"]}
+        b_ids = {i["rxcui"] for i in b["ingredients"]}
+        passages, seen = [], set()
+        for x_ids, y_ids in ((a_ids, b_ids), (b_ids, a_ids)):
+            for x in x_ids:
+                rec = records.get(x)
+                if rec is None:
+                    continue
+                for y in y_ids - x_ids:  # a shared ingredient is P2's job, not an interaction
+                    for hit in _find(rec, _terms(ings[y], cls[y])):
+                        key = (rec["url"], hit["text"])
+                        if key in seen:
+                            continue
+                        seen.add(key)
+                        passages.append({
+                            "label_of": rec["ingredient"], "mentions": ings[y]["name"],
+                            "title": rec["title"], "url": rec["url"], "updated": rec["updated"],
+                            **hit,
+                        })
+        order = list(SECTIONS.values())
+        passages.sort(key=lambda p: (p["match"] != "named", order.index(p["section"])))
+        labels_checked = sorted({records[x]["title"] for x in a_ids | b_ids if records.get(x)})
+        results.append({
+            "medicines": [a["name"], b["name"]],
+            "passages": passages[:MAX_PASSAGES_PER_PAIR],
+            "labels_checked": labels_checked,
+        })
+    return results
+
+
+__all__ = ["check", "SourceUnavailable"]

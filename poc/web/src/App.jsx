@@ -37,9 +37,36 @@ async function nlmSearch(text) {
 const listNames = (names) =>
   names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
 
+// "20261110" -> "2026-11-10"
+const labelDate = (d) => (d && d.length === 8 ? `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6)}` : d);
+
+// Label passages are shown word for word. Titles and links come from our label records.
+function Pair({ pair }) {
+  return (
+    <li>
+      <strong>{pair.medicines.join(" + ")}</strong>
+      {pair.passages.map((p, i) => (
+        <figure key={i}>
+          <blockquote>
+            <Highlight name={p.text} text={p.term} />
+          </blockquote>
+          <figcaption>
+            {p.title}, {p.section}.{" "}
+            {p.match === "class" && <>Names {p.term}, a group that includes {p.mentions}. </>}
+            <a href={p.url} target="_blank" rel="noreferrer">Source: DailyMed</a>
+            {p.updated && <>, label updated {labelDate(p.updated)}</>}
+          </figcaption>
+        </figure>
+      ))}
+    </li>
+  );
+}
+
 // All wording here is fixed in code. Ingredient links come from our RxNorm IDs.
 function Results({ data }) {
   const checked = data.medicines.filter((m) => m.found);
+  const withText = data.interactions.filter((p) => p.passages.length);
+  const without = data.interactions.filter((p) => !p.passages.length);
   return (
     <>
       {data.duplicates.length > 0 ? (
@@ -67,6 +94,29 @@ function Results({ data }) {
         </p>
       )}
 
+      {withText.length > 0 && (
+        <>
+          <h2>What the drug labels say about these pairs</h2>
+          <p className="note">
+            These passages from official US drug labels mention both medicines. They are shown as written and have not
+            been explained or reviewed. A mention is not always a warning. Ask a doctor or pharmacist what they mean for you.
+          </p>
+          <ul className="pairs">
+            {withText.map((p) => (
+              <Pair key={p.medicines.join("+")} pair={p} />
+            ))}
+          </ul>
+        </>
+      )}
+
+      {without.length > 0 && (
+        <p className="not-checked">
+          <strong>No label text found:</strong> {listNames(without.map((p) => p.medicines.join(" + ")))}. The labels we
+          checked don't mention {without.length > 1 ? "these pairs" : "this pair"} together. That doesn't rule out an
+          interaction.
+        </p>
+      )}
+
       {checked.length > 0 && (
         <>
           <h2>Ingredients we checked</h2>
@@ -80,7 +130,10 @@ function Results({ data }) {
         </>
       )}
 
-      <p className="scope">This prototype checks only for shared ingredients. It does not check interactions yet.</p>
+      <p className="scope">
+        This prototype checks for shared ingredients and finds drug label text about each pair. It doesn't explain the
+        results yet.
+      </p>
     </>
   );
 }
@@ -428,7 +481,8 @@ export default function App() {
         <p>
           Uses US drug information. This product uses publicly available data from the U.S. National Library of Medicine
           (NLM), National Institutes of Health, Department of Health and Human Services; NLM is not responsible for the
-          product and does not endorse or recommend this or any other product.
+          product and does not endorse or recommend this or any other product. Drug label data provided by the U.S. Food
+          and Drug Administration.
         </p>
       </footer>
     </div>

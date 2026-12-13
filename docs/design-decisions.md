@@ -148,10 +148,10 @@ Related: [prd.md](prd.md), [roadmap.md](roadmap.md), [architecture.md](architect
 ## D15: Where the server looks up medicine names: NLM's public services or a local RxNorm
 
 - **Status:** Open. Roadmap step P7 in [roadmap.md](roadmap.md). `[NEEDS INPUT]`
-- **Question:** Since P2, the API finds each medicine's ingredients by sending the name to NLM's public RxNav service, and to RxTerms when RxNav doesn't know it. Should it keep doing that, or look names up in a local copy of RxNorm?
+- **Question:** Since P2, the API finds each medicine's ingredients by sending the name to NLM's public RxNav service, and to RxTerms when RxNav doesn't know it. Since P3, it also sends each ingredient name to openFDA for its label and each ingredient ID to RxClass for its drug classes. Should it keep doing that, or look names up in a local copy of RxNorm and a local store of labels?
 - **Current behaviour:**
   - Each name is sent on its own. NLM never receives the list, the strengths or anything about the user.
-  - Nothing is stored, cached or logged on our side, and errors never carry medicine names (D8).
+  - No medicine list is stored or logged on our side, and errors never carry medicine names (D8). Chosen labels and drug classes, which are public data, are kept in memory for a day, keyed by ingredient ID. That cache shows which ingredients were looked up recently, but not by whom or in which list.
   - The user can't switch this off. The page's RxNorm switch controls only the suggestions the browser fetches while typing.
 - **Options:**
   - **Keep NLM's public services.** Nothing to run or update, and always current. But a third party sees medicine names from our server, NLM's retention terms for these services are not confirmed, a rate limit applies (20 requests per second per IP), and an NLM outage stops every check.
