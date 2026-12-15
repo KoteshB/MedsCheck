@@ -32,6 +32,7 @@ Two rules:
 Calls NLM and openFDA with these synthetic generic names. Run from poc/api:
     .venv/bin/python eval_hard_pairs.py                 (add -v to print the passages)
     .venv/bin/python eval_hard_pairs.py --save FILE     (also write the results as JSON)
+    .venv/bin/python eval_hard_pairs.py --deep          (also search all labels, D19)
 """
 
 import json
@@ -145,7 +146,7 @@ def run(verbose: bool) -> list[dict]:
         ps = result["passages"]
         match = "named" if any(p["match"] == "named" for p in ps) else "class" if ps else "nothing"
         row = {"pair": [a, b], "kind": kind, "risk": risk, "match": match, "grade": grade(ps, words),
-               "passages": ps, "labels_checked": result["labels_checked"]}
+               "route": result["route"], "passages": ps, "labels_checked": result["labels_checked"]}
         rows.append(row)
         print(f"  {'ok  ' if correct(row) else 'MISS'} {n:2} {a + ' + ' + b:36} {kind:12} {match:8} "
               f"{row['grade']:11} expects: {'nothing' if kind == 'unsupported' else risk}")
@@ -162,6 +163,8 @@ def main() -> int:
     data = interactions._get(f"{interactions.OPENFDA}?limit=1")  # labels are updated weekly
     updated = data["meta"]["last_updated"]
     print(f"Hard pairs (openFDA labels of {updated})")
+    interactions.DEEP_SEARCH = interactions.DEEP_SEARCH or "--deep" in sys.argv
+    print(f"Search all labels when the chosen ones say nothing: {'on' if interactions.DEEP_SEARCH else 'off'}")
     rows = run("-v" in sys.argv)
 
     match = Counter(r["match"] for r in rows)

@@ -3,3 +3,5 @@ dist/
 .venv/
 __pycache__/
 .demo.pid
+# Built by label_index.py from public labels; too large for git
+label_index.db*

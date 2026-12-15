@@ -24,6 +24,7 @@ Related: [prd.md](prd.md), [roadmap.md](roadmap.md), [architecture.md](architect
 | D16 | Hosting for public use: invite-only pilot first, on Google Cloud Run in Mumbai | Proposed |
 | D17 | Local keys in a git-ignored `.env` file; a secret store when hosted | Accepted |
 | D18 | Wider label selection: Precautions sections count, homeopathic products do not, iron salts are searched as "iron" | Accepted (extends D14) |
+| D19 | When the chosen labels say nothing about a pair, search all labels of both medicines in a prebuilt index | Accepted for the PoC, off by default (extends D14) |
 
 ---
 
@@ -223,3 +224,16 @@ Related: [prd.md](prd.md), [roadmap.md](roadmap.md), [architecture.md](architect
 - **Effect:** Of the 80 ingredients in the evals, only hydroxyzine and ferrous sulfate get a different label. Ciprofloxacin + ferrous sulfate now returns the right passage. The 23 known pairs and 5 no-interaction pairs are unchanged.
 - **Known limit:** Gabapentin + hydroxyzine still returns nothing. Hydroxyzine's label now loads, but each label warns only about "CNS depressants" and neither names the other medicine. We did not add a word for this pair by hand, because that would fit the code to the test.
 - **Also seen:** The rule picks the newest label, and openFDA is updated often, so a chosen label can change from one day to the next. Compare evals only when they ran on the same openFDA date, which `eval_hard_pairs.py` prints.
+
+## D19: Search all labels of a medicine when the chosen one says nothing
+
+- **Decision:** Keep the one-label search (D14, D18) as the first step. When it finds nothing for a pair, search every US label of both medicines in an index built in advance (`poc/api/label_index.py`). A passage still has to name the other medicine or its drug class, and code decides that with the same terms as before. The step is off unless `MEDSCHECK_DEEP_SEARCH=1`.
+- **Why:** Labels of the same medicine differ. Metoprolol has 352 labels. The chosen one doesn't mention diphenhydramine, and two metoprolol tartrate labels do.
+- **How it is stored:** one SQLite file, built once from a list of medicines and refreshed now and then, never at search time. Labels copy each other, so each distinct passage is kept once, with the title, link and date of the newest label that has it. For the 80 medicines in the evals, 464,969 passages become about 44,000. A medicine missing from the file is fetched from openFDA and kept in memory for a day.
+- **Ranking:** by words (BM25). Merging it with embeddings put a passage with the right risk first more often (27 against 20 of 34 cases) but into the four passages we show slightly less often (27 against 29). Words alone also send nothing to another company during a search. The embeddings are stored for the investigator step.
+- **Privacy:** the file holds public label text and is never written from what users enter. Building it sends label text to OpenAI. A search sends nothing to OpenAI.
+- **Alternatives considered:**
+  - Qdrant: rejected, because its local mode lets only one process open the data.
+  - Searching all labels for every pair: rejected, because the chosen label is the better source when it has an answer.
+- **Result:** on the hard pairs, 31 of 39 show the right risk with the index and 30 without it, on the same openFDA data (2026-12-15). The gain is metoprolol + diphenhydramine. The pairs expected to return nothing still return nothing (1 of 1, and 5 of 5 in `eval_interactions.py`).
+- **Known limit:** a match is a mention, not a risk. Among other pairs of the 80 medicines, the index found a passage for 118 pairs that one label leaves empty. Read by hand (one reader, not a clinician), about half state or suggest an interaction. The rest say there is no effect, or mention the medicine for another reason, such as "aspirin hypersensitivity" in a warning about a dye. The explanation step has to tell these apart, and that has not been measured yet.

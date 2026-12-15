@@ -26,6 +26,9 @@ from ingredients import RXNAV, SourceUnavailable, _get
 
 OPENFDA = "https://api.fda.gov/drug/label.json"
 OPENFDA_KEY = os.environ.get("OPENFDA_API_KEY")  # optional: raises the daily limit from 1,000
+# Also search all labels of both ingredients when their chosen labels say nothing (D19). Off by
+# default: it needs the packages in requirements-agent.txt.
+DEEP_SEARCH = os.environ.get("MEDSCHECK_DEEP_SEARCH") == "1"
 WORKERS = 4  # openFDA allows 240 requests per minute
 CACHE_SECONDS = 24 * 3600
 MAX_PASSAGE = 700  # characters
@@ -209,25 +212,27 @@ def _split(text: str) -> list[str]:
     return [p for p in out if len(p) > 20]
 
 
+def source_record(label: dict, ingredient: str, sections: dict = SECTIONS) -> dict:
+    """Title, link and passages of one label. What users see as the source comes from here."""
+    brand = (label.get("openfda", {}).get("brand_name") or [ingredient])[0]
+    return {
+        "ingredient": ingredient,
+        "title": f"{brand} ({ingredient}) drug label",
+        "url": f"https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid={label.get('set_id')}",
+        "updated": label.get("effective_time"),
+        "passages": [{"section": sections[k], "text": p}
+                     for k in sections if k in label
+                     for p in _split(" ".join(label[k]))],
+    }
+
+
 def label_record(ing: dict) -> dict | None:
     """Our source record for one ingredient: title, link and passages. Cached for a day."""
     def fetch():
         label = choose_label(ing["name"])
         if label is None:
             return None
-        of = label.get("openfda", {})
-        brand = (of.get("brand_name") or [ing["name"]])[0]
-        set_id = label.get("set_id")
-        passages = [{"section": SECTIONS[k], "text": p}
-                    for k in SECTIONS if k in label
-                    for p in _split(" ".join(label[k]))]
-        return {
-            "ingredient": ing["name"],
-            "title": f"{brand} ({ing['name']}) drug label",
-            "url": f"https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid={set_id}",
-            "updated": label.get("effective_time"),
-            "passages": passages,
-        }
+        return source_record(label, ing["name"])
     return _cached("label:" + ing["rxcui"], fetch)
 
 
@@ -248,6 +253,24 @@ def _find(record: dict, terms: list[tuple[str, str]]) -> list[dict]:
                 hits.append({**p, "match": kind, "term": m.group(0)})
                 break
     return hits
+
+
+def _passage(x: dict, y: dict, source: dict, hit: dict) -> dict:
+    """One result: a passage from a label of x that mentions y. source has the label's title and link."""
+    return {"label_of": x["name"], "mentions": y["name"], "title": source["title"], "url": source["url"],
+            "updated": source["updated"], "section": hit["section"], "text": hit["text"],
+            "match": hit["match"], "term": hit["term"]}
+
+
+def _search_all_labels(ings: dict, cls: dict, a_ids: set, b_ids: set) -> list[dict]:
+    import label_index  # here, so the API runs without requirements-agent.txt
+    found = []
+    for x_ids, y_ids in ((a_ids, b_ids), (b_ids, a_ids)):
+        for x in x_ids:
+            for y in y_ids - x_ids:
+                hits = label_index.find_pair(ings[x], ings[y], _terms(ings[y], cls[y]))
+                found += [_passage(ings[x], ings[y], hit, hit) for hit in hits]
+    return found
 
 
 def check(medicines: list[dict]) -> list[dict]:
@@ -277,17 +300,20 @@ def check(medicines: list[dict]) -> list[dict]:
                         if key in seen:
                             continue
                         seen.add(key)
-                        passages.append({
-                            "label_of": rec["ingredient"], "mentions": ings[y]["name"],
-                            "title": rec["title"], "url": rec["url"], "updated": rec["updated"],
-                            **hit,
-                        })
+                        passages.append(_passage(ings[x], ings[y], rec, hit))
+        route = "one label" if passages else None
+        if not passages and DEEP_SEARCH:
+            passages = _search_all_labels(ings, cls, a_ids, b_ids)
+            route = "all labels" if passages else None
         order = list(SECTIONS.values())
         passages.sort(key=lambda p: (p["match"] != "named", order.index(p["section"])))
-        labels_checked = sorted({records[x]["title"] for x in a_ids | b_ids if records.get(x)})
+        passages = passages[:MAX_PASSAGES_PER_PAIR]
+        labels_checked = sorted({records[x]["title"] for x in a_ids | b_ids if records.get(x)}
+                                | {p["title"] for p in passages})
         results.append({
             "medicines": [a["name"], b["name"]],
-            "passages": passages[:MAX_PASSAGES_PER_PAIR],
+            "passages": passages,
+            "route": route,  # which search found them
             "labels_checked": labels_checked,
         })
     return results

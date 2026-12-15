@@ -68,6 +68,7 @@ class PairResult(BaseModel):
     medicines: list[str]
     passages: list[Passage]
     labels_checked: list[str]
+    route: str | None = None  # the search that found the passages: "one label" or "all labels"
 
 
 class Evidence(BaseModel):
