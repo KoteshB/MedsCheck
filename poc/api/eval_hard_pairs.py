@@ -18,8 +18,16 @@ Each pair gets one of three grades:
     nothing       no passage was returned
 
 The risk check is a word search on the passages the model would see, so it can be fooled: read
-the passages with -v when a grade changes. The pairs and risks are general clinical knowledge,
-not yet reviewed by a clinician.
+the passages with -v when a grade changes.
+
+How the answers were set (2026-12-15): 39 pairs are rated Major or Moderate in DDInter 2.0, a
+public interaction database, and the control is rated Unknown. No clinician has reviewed them.
+Two rules:
+  - Citalopram + ondansetron passes only on QT prolongation. Serotonin syndrome is also a real
+    risk there, but counting it would hide that the heart rhythm risk was missed.
+  - Labels of combination products are not evidence for one of their ingredients, because the
+    warning may come from the other one. So fluoxetine + dextromethorphan stays a miss, although
+    the dextromethorphan + quinidine label names fluoxetine.
 
 Calls NLM and openFDA with these synthetic generic names. Run from poc/api:
     .venv/bin/python eval_hard_pairs.py                 (add -v to print the passages)
@@ -58,7 +66,7 @@ PAIRS = [
     ("Citalopram", "Ondansetron", "class", "QT prolongation", QT),
     ("Haloperidol", "Azithromycin", "shared-risk", "QT prolongation", QT),
     ("Methadone", "Ciprofloxacin", "shared-risk", "QT prolongation", QT),
-    ("Escitalopram", "Hydroxychloroquine", "unsupported", "QT prolongation", QT),
+    ("Escitalopram", "Hydroxychloroquine", "shared-risk", "QT prolongation", QT),
     ("Sertraline", "Sumatriptan", "class", "serotonin syndrome", SEROTONIN),
     ("Duloxetine", "Sumatriptan", "class", "serotonin syndrome", SEROTONIN),
     ("Fluoxetine", "Dextromethorphan", "group", "serotonin syndrome", SEROTONIN),
