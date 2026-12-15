@@ -128,6 +128,12 @@ def _single(label: dict, ingredient: str) -> bool:
             and all(first in g and " and " not in g and "," not in g and "/" not in g for g in gens))
 
 
+def _homeopathic(label: dict) -> bool:
+    """openFDA files homeopathic products under "HUMAN OTC DRUG", with the same ingredient name."""
+    return any("homeopath" in text.lower() for value in label.values() if isinstance(value, list)
+               for text in value if isinstance(text, str))
+
+
 def _search(query: str) -> list[dict]:
     url = f"{OPENFDA}?search={urllib.parse.quote(query)}&limit=50"
     if OPENFDA_KEY:
@@ -144,7 +150,8 @@ def choose_label(ingredient: str) -> dict | None:
     4. prescription, by mouth and then any route, with a Precautions section: older labels put
        interactions there instead of in a section of their own (D18);
     5. over the counter.
-    Within a step, prefer a Drug Interactions section, then the newest label.
+    Within a step, prefer a Drug Interactions section, then the newest label. Homeopathic
+    products are skipped: their labels say nothing about the medicine at a normal dose (D18).
     """
     g = f'openfda.generic_name:"{ingredient}"'
     rx = 'openfda.product_type:"HUMAN PRESCRIPTION DRUG"'
@@ -161,7 +168,7 @@ def choose_label(ingredient: str) -> dict | None:
         f'{g} AND openfda.product_type:"HUMAN OTC DRUG"',
     ]
     for q in steps:
-        pool = [l for l in _search(q) if _single(l, ingredient)]
+        pool = [l for l in _search(q) if _single(l, ingredient) and not _homeopathic(l)]
         if pool:
             return max(pool, key=lambda l: ("drug_interactions" in l, l.get("effective_time", "")))
     return None
