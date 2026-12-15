@@ -141,7 +141,9 @@ def choose_label(ingredient: str) -> dict | None:
     1. prescription, original-brand (NDA), taken by mouth;
     2. prescription, taken by mouth, with a Drug Interactions section;
     3. steps 1 and 2 for any route (for medicines with no oral form);
-    4. over the counter.
+    4. prescription, by mouth and then any route, with a Precautions section: older labels put
+       interactions there instead of in a section of their own (D18);
+    5. over the counter.
     Within a step, prefer a Drug Interactions section, then the newest label.
     """
     g = f'openfda.generic_name:"{ingredient}"'
@@ -154,6 +156,8 @@ def choose_label(ingredient: str) -> dict | None:
         f"{g} AND {rx} AND {oral} AND {ddi}",
         f"{g} AND {rx} AND {nda}",
         f"{g} AND {rx} AND {ddi}",
+        f"{g} AND {rx} AND {oral} AND _exists_:precautions",
+        f"{g} AND {rx} AND _exists_:precautions",
         f'{g} AND openfda.product_type:"HUMAN OTC DRUG"',
     ]
     for q in steps:
