@@ -65,7 +65,7 @@ CLASS_ALIASES = {
     "Cardiac Glycoside": ["digitalis glycosides?", "cardiac glycosides?"],
     "Fluoroquinolone Antibacterial": ["fluoroquinolones?", "quinolones?"],
     "Azole Antifungal": ["azole antifungals?", "azoles?"],
-    "Beta Adrenergic Blocker": ["beta[- ]?(adrenergic )?blockers?", "beta[- ]blocking agents?"],
+    "beta-Adrenergic Blocker": ["beta[- ]?(adrenergic[- ])?block(er|ing (agent|drug|medication))s?"],
 }
 # Ingredients that RxClass gives no useful class for. Hand-made for the PoC.
 # Labels name the mineral, not the salt: "products containing calcium, iron, or zinc". The second
