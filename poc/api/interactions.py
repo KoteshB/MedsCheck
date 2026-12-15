@@ -130,11 +130,14 @@ def classes(ing: dict) -> dict:
 # ---------- labels ----------
 
 def _single(label: dict, ingredient: str) -> bool:
+    """Is this a label of this ingredient alone? The substance or the generic name must start with
+    it: "esomeprazole magnesium" is a label of esomeprazole, not of magnesium (D18)."""
     of = label.get("openfda", {})
     subs = of.get("substance_name", [])
     gens = [g.lower() for g in of.get("generic_name", [])]
     first = ingredient.split()[0].lower()
     return (len(subs) == 1 and bool(gens)
+            and (subs[0].lower().startswith(first) or all(g.startswith(first) for g in gens))
             and all(first in g and " and " not in g and "," not in g and "/" not in g for g in gens))
 
 
