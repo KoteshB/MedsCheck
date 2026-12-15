@@ -23,6 +23,7 @@ Related: [prd.md](prd.md), [roadmap.md](roadmap.md), [architecture.md](architect
 | D15 | Where the server looks up medicine names: NLM's public services or a local RxNorm | Open |
 | D16 | Hosting for public use: invite-only pilot first, on Google Cloud Run in Mumbai | Proposed |
 | D17 | Local keys in a git-ignored `.env` file; a secret store when hosted | Accepted |
+| D18 | Wider label selection: Precautions sections count, homeopathic products do not, iron salts are searched as "iron" | Accepted (extends D14) |
 
 ---
 
@@ -210,3 +211,15 @@ Related: [prd.md](prd.md), [roadmap.md](roadmap.md), [architecture.md](architect
   - The key is plain text inside the project folder, where editor extensions, backup tools and AI coding tools can read it.
   - The eval scripts load the file themselves, through `poc/api/local_env.py`, so they see the same settings as the API.
   - The same file can override the explanation step's model and effort (`MEDSCHECK_MODEL`, `MEDSCHECK_EFFORT`), for comparing settings on the eval. The defaults stay `claude-opus-5-5` at `high` (D1), and the eval prints the settings it ran with. `MEDSCHECK_ANTHROPIC_TIMEOUT` sets the wait for one model request in seconds (default 180), and `MEDSCHECK_ANTHROPIC_MAX_RETRIES` how many times a failed request is retried (default 2).
+
+## D18: Wider label selection: Precautions, homeopathic products and iron salts
+
+- **Status:** Accepted. Extends the label rule in D14. Kotesh agreed to these fixes on 2026-12-14.
+- **Decision:**
+  - When no label has an original-brand (NDA) number or a Drug Interactions section, accept a prescription label with a Precautions section, before falling back to over-the-counter labels.
+  - Never choose a homeopathic product. A label counts as homeopathic when its text says so.
+  - Search for iron salts (ferrous sulfate, gluconate and fumarate) as "iron" and "multivalent cations", because labels name the mineral and not the salt. These are class matches, like the existing calcium carbonate terms.
+- **Why:** Hydroxyzine has over 200 US labels, and the D14 rule selected none of them: they are older generics that keep interactions under Precautions. For ferrous sulfate, the rule selected "FERRUM SULPHURICUM", a homeopathic product. Ciprofloxacin labels warn about "products containing calcium, iron, or zinc" and never say "ferrous sulfate".
+- **Effect:** Of the 80 ingredients in the evals, only hydroxyzine and ferrous sulfate get a different label. Ciprofloxacin + ferrous sulfate now returns the right passage. The 23 known pairs and 5 no-interaction pairs are unchanged.
+- **Known limit:** Gabapentin + hydroxyzine still returns nothing. Hydroxyzine's label now loads, but each label warns only about "CNS depressants" and neither names the other medicine. We did not add a word for this pair by hand, because that would fit the code to the test.
+- **Also seen:** The rule picks the newest label, and openFDA is updated often, so a chosen label can change from one day to the next. Compare evals only when they ran on the same openFDA date, which `eval_hard_pairs.py` prints.
