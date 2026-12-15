@@ -68,7 +68,14 @@ CLASS_ALIASES = {
     "Beta Adrenergic Blocker": ["beta[- ]?(adrenergic )?blockers?", "beta[- ]blocking agents?"],
 }
 # Ingredients that RxClass gives no useful class for. Hand-made for the PoC.
+# Labels name the mineral, not the salt: "products containing calcium, iron, or zinc". The second
+# half of the first pattern skips the body's own iron ("iron deficiency", "iron overload").
+_IRON = [r"iron(?![- ](deficien|overload|stores?|metabolism|poisoning|toxicity|binding))",
+         "multivalent cations?"]
 INGREDIENT_TERMS = {
+    "ferrous sulfate": _IRON,
+    "ferrous gluconate": _IRON,
+    "ferrous fumarate": _IRON,
     "potassium chloride": ["potassium supplements?", "potassium[- ]containing", "salt substitutes?",
                            "potassium supplementation"],
     "calcium carbonate": ["antacids?", "calcium supplements?", "multivalent cations?"],
