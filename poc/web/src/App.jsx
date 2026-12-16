@@ -80,7 +80,9 @@ function Pair({ pair }) {
           <figcaption>
             {p.title}, {p.section}.{" "}
             {p.match === "class" && <>Names {p.term}, a group that includes {p.mentions}. </>}
-            {p.match === "shared risk" && <>Doesn't name {p.mentions}. The labels of both medicines mention this risk: {p.risk}. </>}
+            {p.match === "shared risk" && (p.about && p.about !== p.label_of
+              ? <>This is the label of another medicine, {p.label_of}. It names {p.about} where it states this risk: {p.risk}. It doesn't name {p.mentions}. </>
+              : <>Doesn't name {p.mentions}. The labels of both medicines mention this risk: {p.risk}. </>)}
             <a href={p.url} target="_blank" rel="noreferrer">Source: DailyMed</a>
             {p.updated && <>, label updated {labelDate(p.updated)}</>}
           </figcaption>

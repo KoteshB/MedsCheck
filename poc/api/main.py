@@ -65,6 +65,9 @@ class Passage(BaseModel):
     url: str
     updated: str | None
     risk: str | None = None  # for "shared risk"
+    # For "shared risk": the medicine this passage is evidence about. When it differs from
+    # label_of, the passage comes from a third medicine's label that names it (D23).
+    about: str | None = None
 
 
 class PairResult(BaseModel):

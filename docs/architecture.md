@@ -52,7 +52,7 @@ passages for step 3
 | Retriever | Finds passages for each medicine and each pair | P1, P3, P8 | `poc/api/interactions.py` |
 | Router | Decides in code what a pair needs next, and records why (D19, D20) | Branch `agentic-retrieval` | `poc/api/router.py` |
 | Label index | Every distinct passage of all US labels, searchable by words and by meaning (D19) | Same | `poc/api/label_index.py` |
-| Investigator | Two agents that look for a serious risk both labels share (D20) | Same | `poc/api/investigator.py` |
+| Investigator | Two agents that look for a serious risk both labels share (D20). The finder may use one passage from a third medicine's label that names one of the two (D23) | Same | `poc/api/investigator.py` |
 | Prompt + model call | Produces the structured answer from retrieved passages only | P4 | `poc/api/explain.py` (`build_request`, `call_model`) |
 | Verifier | Enforces "no source, no answer" | P5 | `poc/api/explain.py` (`verify`); built with P4 so no unverified model output is ever shown. P5 adds its evals |
 | Result builder | Merges verified output, looks up titles and URLs, adds the disclaimer | P5, P6 | `poc/api/main.py` (response); `poc/web/src/App.jsx` (wording) |

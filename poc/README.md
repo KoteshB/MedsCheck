@@ -74,6 +74,7 @@ Then fill in what you need. Empty values use the defaults. The file is git-ignor
 | `MEDSCHECK_DEEP_SEARCH` | off | `1` searches all labels of both medicines when the chosen ones say nothing (D19). Needs `.venv/bin/pip install -r requirements-agent.txt` |
 | `MEDSCHECK_AGENT` | off | `1` also lets two agents look for serious risks that both labels share (D20). Turn on `MEDSCHECK_DEEP_SEARCH` too |
 | `MEDSCHECK_LOCAL_RXNORM` | off | `1` looks names up in a local copy of RxNorm first, and asks NLM only for names it doesn't have (D22). Build it once: download `RxNorm_full_prescribe_*.zip` ("Current Prescribable Content", no licence needed) from [NLM](https://www.nlm.nih.gov/research/umls/rxnorm/docs/rxnormfiles.html), then run `.venv/bin/python rxnorm_db.py build FILE.zip` |
+| `MEDSCHECK_OUTSIDE_LABELS` | on with the agents | `0` stops the finder from using a passage from a third medicine's label that names one of the two medicines (D23), for before-and-after runs |
 | `MEDSCHECK_AGENT_RXNORM` | off | `1` gives the finder agent two RxNorm lookups over MCP (D22). Needs the local copy. It made no difference in our evals |
 | `MEDSCHECK_AGENT_MODEL` | `claude-haiku-5-5` | Model for those agents |
 | `OPENAI_API_KEY` | none | Only for the vectors of the label index (`label_index.py`). The account needs credits |
