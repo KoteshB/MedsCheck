@@ -11,6 +11,7 @@ Companion to [prd.md](prd.md) and [roadmap.md](roadmap.md) (PoC steps P3-P5). Th
 - **Stricter checks in code:** quotes of at least 12 characters, HTML escapes undone before matching, a severity kept only if a verified quote uses it, banned wording ("safe", "you should", "stop taking", ...) dropping the finding (or just the question it's in), and the model's `unable_to_answer` reasons replaced with a fixed message because they have no source.
 
 - **Shared risks (D20, 2026-12-16).** Passages with `match="shared risk"` come in twos, one from each medicine's label, and neither names the other medicine. The model may report one only if both labels support it, must quote both, and must say that the labels do not name each other. Code drops the evidence unless a verified quote from each label remains.
+- **"May enhance the effects of" wording (D20, 2026-12-16).** For the shared risks "sedation or slowed breathing" and "low blood pressure", a label that says its medicine may enhance, potentiate or add to the effects of the whole group ("other CNS depressants", "other antihypertensive drugs") counts as adding to the risk. The explanation must not say that the label calls the medicine itself the cause.
 - **One finding per pair**, covering every risk its passages support.
 
 The design below is kept as the reference it was built from.

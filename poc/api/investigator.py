@@ -20,6 +20,8 @@ that has one right answer:
 The rule: one label must warn about combining the medicine with others because of the risk. For
 sedation and bleeding both must, because many labels mention drowsiness or some kind of bleeding.
 For QT prolongation and high potassium, the other label may state the risk as a side effect.
+For sedation and low blood pressure, "may enhance the effects of other CNS depressants" (or of
+blood pressure medicines) counts too: the label says that the medicine adds to that effect.
 
 The passages go to the explanation step like any others, and its quotes are verified there.
 
@@ -51,7 +53,11 @@ TOP = 5  # passages a search returns, plus up to 2 from the list of side effects
 #   meaning: the same in a sentence, for the search by meaning (its embedding is in the index).
 #   both: both labels must warn about combining, not only one.
 #   side_effect: one label may state the risk only in its list of side effects.
+#   group: the group of medicines the warning must name, checked in code. Without it, any words that
+#     show the medicine is taken with others (TOGETHER) will do.
 #   not_this: what the agent must not mistake for it.
+#   also: wording that counts although it does not say that the medicine itself causes the risk.
+#     Not for bleeding: "may enhance anticoagulants" often means only a higher warfarin level.
 RISKS = {
     "QT prolongation": {
         "words": r"\bQTc?\b|torsade",
@@ -70,6 +76,19 @@ RISKS = {
         "meaning": "Causes drowsiness and sedation. Use with alcohol or other CNS depressants adds to sedation and respiratory depression.",
         "both": True, "side_effect": False,
         "not_this": "drowsiness only reported as a side effect, or sedation of a breastfed baby or newborn",
+        "also": 'a statement that the labelled medicine may enhance, potentiate or add to the effects of CNS depressants as a group, such as "may enhance the effects of alcohol, barbiturates and other CNS depressants"',
+    },
+    "low blood pressure": {
+        "words": r"hypotensi(on|ve)|\b(other|certain|additive|potentiat\w*|enhanc\w*)\b[^.]{0,60}antihypertensive"
+                 r"|\b(lower\w*|(fall|drop|decrease|reduction)s? in)( (the|standing|supine|systolic|systemic|arterial))* blood pressure",
+        "meaning": "Can cause low blood pressure (hypotension), with dizziness or fainting, in particular when used with other drugs that lower blood pressure, such as antihypertensives.",
+        "both": False, "side_effect": False,
+        "group": r"antihypertensive(s\b| (drug|agent|medic|therap|treat))"
+                 r"|(hypotensive|blood[- ]pressure([- ]lowering)?) (drug|agent|medic)"
+                 r"|(drugs|agents|medicines|medications|products) (that|which|known to)( \w+){0,2} "
+                 r"((lower|decrease|reduce)( \w+)? blood pressure|(cause|induce|produce|potentiate)( \w+)? hypotension)",
+        "not_this": "low blood pressure from an injection or an infusion into a vein, low blood pressure only as a sign of an allergic reaction, an infection, an overdose, lactic acidosis or another illness, low blood pressure of a newborn, low blood pressure caused by another medicine only, or a weaker effect of blood pressure medicines. A warning about one class only, such as PDE-5 inhibitors or CNS depressants, is not a warning about the group: the group is medicines that lower blood pressure",
+        "also": 'a statement that the labelled medicine may enhance, potentiate or add to the effects of blood pressure medicines as a group, such as "may add to or potentiate the action of other antihypertensive drugs"',
     },
     "high potassium": {
         "words": r"hyperkal|(increas|elevat|rais)\w*( in)?( serum)? potassium",
@@ -159,7 +178,9 @@ def _states(risk: str, passage: dict) -> bool:
 
 def _warns(risk: str, passage: dict) -> bool:
     """Does a warning or interaction section tie the risk to taking the medicine with others?"""
-    return passage["section"] in ix.SECTIONS.values() and _near(passage["text"], _words(risk), TOGETHER, 1)
+    group = RISKS[risk].get("group")
+    others = re.compile(group, re.I) if group else TOGETHER
+    return passage["section"] in ix.SECTIONS.values() and _near(passage["text"], _words(risk), others, 1)
 
 
 def covers(risk: str, passage: dict) -> bool:
@@ -219,6 +240,14 @@ def check_review(risk: str, form: dict) -> str | None:
     return None
 
 
+def _also(risk: str) -> str:
+    """The line for both agents about wording that counts too, or nothing."""
+    also = RISKS[risk].get("also")
+    return (f"This counts too, because it means that the labelled medicine itself adds to the risk: {also}. "
+            "It does not count if the passage says that this happens only because the level of the other medicine rises.\n"
+            if also else "")
+
+
 def _escape(text: str) -> str:
     return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
@@ -243,7 +272,11 @@ def _tools(x: dict, y: dict, risk: str, run: dict) -> list:
         if medicine not in meds:
             return {"error": 'medicine must be "A" or "B".'}
         hits = label_index.search(meds[medicine], RISKS[risk]["meaning"], only=lambda p: _states(risk, p))
-        warnings = [p for p in hits if p["section"] != SIDE_EFFECTS][:TOP]
+        warnings = [p for p in hits if p["section"] != SIDE_EFFECTS]
+        if "group" in RISKS[risk]:  # few passages name the group, so up to 3 of them come first
+            first = [p for p in warnings if _warns(risk, p)][:3]
+            warnings = first + [p for p in warnings if p not in first]
+        warnings = warnings[:TOP]
         return show(medicine, warnings + [p for p in hits if p["section"] == SIDE_EFFECTS][:2])
 
     def search_label(medicine: str, words: str) -> dict:
@@ -301,7 +334,7 @@ def _workflow(x: dict, y: dict, risk: str, task: str, run: dict, model):
         a, b = (run["seen"][k][pid] for k, pid in zip("AB", run["ids"]))
         rule = RISKS[risk]
         return Event(route="review", output=(
-            f"Risk: {risk}\nThis is another kind of event, so it does not show the risk: {rule['not_this']}.\n\n"
+            f"Risk: {risk}\nThis is another kind of event, so it does not show the risk: {rule['not_this']}.\n{_also(risk)}\n"
             f'<passage id="A" medicine="{x["name"]}" section="{a["section"]}">\n{_escape(a["text"])}\n</passage>\n'
             f'<passage id="B" medicine="{y["name"]}" section="{b["section"]}">\n{_escape(b["text"])}\n</passage>'))
 
@@ -362,9 +395,10 @@ async def _run(x: dict, y: dict, risk: str) -> dict:
            "rejections": [], "corrected": False, "seen": {"A": {}, "B": {}}, "tool_calls": 0, "tokens_in": 0, "tokens_out": 0, "trace": []}
     rule = RISKS[risk]
     task = (f"Medicine A: {x['name']}\nMedicine B: {y['name']}\nRisk: {risk}\n"
-            f"{'Both passages' if rule['both'] else 'At least one passage'} must warn about combining.\n"
-            f"Does not count: {rule['not_this']}."
-            + (f" One passage may come from the {SIDE_EFFECTS} section." if rule["side_effect"] else ""))
+            + ("Both passages must warn about combining.\n" if rule["both"] else
+               "One passage must warn about combining. The other only has to say that its medicine can cause or raise the risk.\n") +
+            f"Does not count: {rule['not_this']}.\n{_also(risk)}"
+            + (f"One passage may come from the {SIDE_EFFECTS} section." if rule["side_effect"] else ""))
     model = AnthropicLlm(model=MODEL)
     runner = InMemoryRunner(node=_workflow(x, y, risk, task, run, model), app_name="medscheck")
     session = await runner.session_service.create_session(app_name="medscheck", user_id="local")

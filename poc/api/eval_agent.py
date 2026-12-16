@@ -52,6 +52,23 @@ FORM = [  # name, form, accepted?
 ]
 
 
+PRESSURE, SLEEPY = "low blood pressure", "sedation or slowed breathing"
+WORDING = [  # name, risk, passage of alpha, passage of beta, accepted by the gate?
+    ("'may add to other antihypertensive drugs' counts for low blood pressure", PRESSURE,
+     "Medicine alpha may add to or potentiate the action of other antihypertensive drugs.", "Medicine beta can cause symptomatic hypotension.", True),
+    ("a weaker blood pressure effect is refused", PRESSURE,
+     "Medicine alpha may diminish the antihypertensive effect of ACE inhibitors and other drugs.", "Medicine beta can cause symptomatic hypotension.", False),
+    ("a warning about one other class only is refused for low blood pressure", PRESSURE,
+     "Use of medicine alpha with other PDE-5 inhibitors can cause hypotension.", "Medicine beta can cause symptomatic hypotension.", False),
+    ("low blood pressure without any warning about combining is refused", PRESSURE,
+     "Medicine alpha can cause hypotension.", "Medicine beta can cause symptomatic hypotension.", False),
+    ("'may enhance other CNS depressants' in both counts for sedation", SLEEPY,
+     "Medicine alpha may enhance the effects of other CNS depressants.", "Medicine beta may potentiate the effects of alcohol and other CNS depressants.", True),
+    ("sedation with a warning in one label only is refused", SLEEPY,
+     "Medicine alpha may enhance the effects of other CNS depressants.", "Medicine beta may cause drowsiness.", False),
+]
+
+
 def scripted(calls: dict):
     """A model class that plays the two agents from a list of calls, and keeps what it was sent."""
     from google.adk.models.base_llm import BaseLlm
@@ -92,6 +109,11 @@ def say(a, b, found=True):
 def offline() -> int:
     checks = [(n, (iv.check_answer(RISK, SEEN, *ids) is None) == ok) for n, ids, ok in GATE]
     checks += [(n, (iv.check_review(RISK, f) is None) == ok) for n, f, ok in FORM]
+
+    checks += [(n, (iv.check_answer(r, {"A": {"A1": passage(1, a)}, "B": {"B1": passage(2, b)}}, "A1", "B1") is None) == ok)
+               for n, r, a, b, ok in WORDING]
+    checks.append(("only sedation and low blood pressure accept 'may enhance the effects of'",
+                   {r for r in iv.RISKS if iv._also(r)} == {PRESSURE, SLEEPY}))
 
     run, req = play([*LOOK, say("A1", "B2")], [("review", YES)])
     sent = [text for who, text in req if who == "reviewer"]

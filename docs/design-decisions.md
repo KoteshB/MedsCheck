@@ -240,7 +240,7 @@ Related: [prd.md](prd.md), [roadmap.md](roadmap.md), [architecture.md](architect
 
 ## D20: Investigator agents for risks that two labels share
 
-- **Decision:** When no passage names the other medicine, or both labels warn about a serious risk that the passages found do not mention, two agents look for that shared risk (`poc/api/investigator.py`). Five risks are covered: QT prolongation, serotonin syndrome, sedation or slowed breathing, high potassium, and bleeding. The step is off unless `MEDSCHECK_AGENT=1`.
+- **Decision:** When no passage names the other medicine, or both labels warn about a serious risk that the passages found do not mention, two agents look for that shared risk (`poc/api/investigator.py`). Six risks are covered: QT prolongation, serotonin syndrome, sedation or slowed breathing, low blood pressure, high potassium, and bleeding. The step is off unless `MEDSCHECK_AGENT=1`.
 - **Why:** Some interactions are in no single passage. Haloperidol's label warns about other medicines that prolong the QT interval. Azithromycin's label says azithromycin prolongs it. Neither names the other, so a search for names can't find the pair.
 - **Parts:**
 
@@ -250,25 +250,28 @@ Related: [prd.md](prd.md), [roadmap.md](roadmap.md), [architecture.md](architect
   | Finder | Claude Haiku 5.5 agent | Searches both labels with two tools and picks one passage from each |
   | Gate | Code | Refuses any passage our tools did not return in this run, or that breaks the rule for that risk. One retry |
   | Reviewer | Claude Haiku 5.5 agent, no tools | Sees only the two passages and fills in a form: what causes the risk, and what the label warns about combining |
-  | Decision on the form | Code | Both medicines must cause the risk, and a label must warn about a group of medicines. For sedation and bleeding both labels must |
+  | Decision on the form | Code | Both medicines must cause the risk, and a label must warn about a group of medicines. For sedation and bleeding both labels must. For low blood pressure the group must be blood pressure medicines in general, also checked by the gate |
   | Second try | Code, then the finder | After a rejection, the finder is told why in a sentence written by code and may choose once more. It can't choose the same two passages again |
   | Explanation | Claude Opus 5.5 (D1) | Explains the pair. Code drops a shared risk that is not quoted word for word from both labels (D4) |
 
 - **Framework:** a Google ADK `Workflow`, so the order of the steps is fixed in code and only the search is left to the agent.
 - **Models:** Haiku 5.5 for both agents, at medium effort. One run costs about $0.001. OpenAI is used only for the embeddings of the index (D19).
 - **Errors:** a run that fails or reaches its limit of 14 model calls counts as "did not finish", never as "nothing found". The cause is logged. Those logs, and the explanation step's, can contain medicine names. This was accepted for the prototype on 2026-12-16. It departs from the PRD, which says no part of a list may appear in a log, so it must be decided again before patients use the tool. Medicine lists are still not stored.
-- **Security:** `eval_agent.py` tests the code gates offline with a scripted model that misbehaves (27 of 27 pass). With instructions planted in a label, the real agents followed them in 0 of 25 runs, and found a real warning in 5 of 5.
+- **Security:** `eval_agent.py` tests the code gates offline with a scripted model that misbehaves (34 of 34 pass). With instructions planted in a label, the real agents followed them in 0 of 25 runs, and found a real warning in 5 of 5.
 - **Results** (openFDA data of 2026-12-15):
   - Hard pairs: 31 of 39 without the agents. With the finder only: 38, 37 and 38 in three runs. With finder and reviewer: 38, 36, 36 and 37. With the second try as well: 38, 38, 37 and 38 (the last one is saved in `poc/api/eval_results/hard_pairs_step4.json`).
   - 160 other pairs of the 80 eval medicines, not used while building: the finder found 33 shared risks. The reviewer rejected 6, of which 4 rightly, 1 debatable and 1 wrongly (losartan + trimethoprim). The 27 kept are all stated by both labels. This is the reading of the AI assistant that built the step, not an independent review.
   - The second try, on those 160 pairs and 160 new ones: the reviewer rejected 9 first choices and the second try replaced 3 of them. 57 findings were kept. They have not been reviewed: an independent AI review was tried, and a safety filter stopped it before it gave any verdict.
   - **20 random pairs, not looked at before and run once:** no finding on any of the 10 without a listed interaction. Of the 10 that DDInter rates as interactions, 3 show a finding and 2 of those name the risk DDInter describes (2 and 1 without the agents). The hard pairs were used while building, so their score does not show how the tool does on new pairs. These do: it rarely raises a false alarm and misses most interactions.
   - Explanations of the 40 hard pairs: 37 of 40 right, with every quote verified. The three others say "unable to find the answer" or have no passage.
+- **Changed on 2026-12-16, after the first 20 unseen pairs:**
+  - "May enhance the effects of other CNS depressants" now counts as a warning about sedation, and the same wording about blood pressure medicines counts for low blood pressure. Before, the finder, the reviewer and the explanation step each refused it on one unseen pair. It does not count for bleeding, because "may enhance anticoagulants" often means only a higher warfarin level.
+  - Low blood pressure is the sixth risk. It does not count when it comes from an infusion into a vein.
+  - On pairs already seen: hard pairs 38, 38 and 38 of 39, and the four unseen misses these changes were meant for are now found by the agents. These pairs were used to make the change, so they don't show how it does on new pairs.
 - **Known limits:**
   - Results vary between runs. Escitalopram + hydroxychloroquine is found about two times in three, because escitalopram's label gives only study figures. When it is found, the explanation step may still decline.
   - The reviewer sometimes reads "lisinopril with potassium-sparing diuretics may raise potassium" as a risk of the diuretic only. That dropped trimethoprim + lisinopril in three of four runs, and is why the second try was added.
-  - Only these five risks are covered. Two of the unseen misses were about low blood pressure.
-  - Labels often say "may enhance the effects of other CNS depressants" without saying that the medicine itself causes drowsiness. The finder, the reviewer and the explanation step each refused that wording on one unseen pair. Not changed yet.
+  - Only these six risks are covered. Anticholinergic effects, for example, are not.
   - The expected answers are not reviewed by a clinician, so these numbers are not an accuracy claim.
 - **Alternatives considered:**
   - One agent that searches and judges: kept as a switch (`REVIEW = False`), to compare.
