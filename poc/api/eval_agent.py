@@ -104,8 +104,17 @@ def offline() -> int:
                ("and the reviewer is never called", all(who == "finder" for who, _ in req))]
     run, _ = play([*LOOK, say("A1", "B77"), say("A1", "B2")], [("review", YES)])
     checks.append(("one wrong answer may be corrected once", len(run["passages"]) == 2 and len(run["problems"]) == 1))
-    run, _ = play([*LOOK, say("A1", "B2")], [("review", {**YES, "cause_b": "another medicine"})])
-    checks.append(("a rejection by the reviewer removes the finding", not run["passages"] and run["rejected"]))
+    no = ("review", {**YES, "cause_b": "another medicine"})
+    run, req = play([*LOOK, say("A1", "B2"), say("A1", "B3")], [no, ("review", YES)])
+    second = [text for who, text in req if who == "finder"][-1]
+    checks += [("after a rejection the finder may choose once more", [p["text"] for p in run["passages"]] == [GOOD_A["text"], SILENT_B["text"]]),
+               ("it is told why, in our words", "a reviewer rejected them" in second and "passage B does not show" in second)]
+    run, _ = play([*LOOK, say("A1", "B2"), say("A1", "B2"), say("A1", "B2")], [no])
+    checks.append(("the same two passages are refused the second time", not run["passages"] and run["rejected"]))
+    run, req = play([*LOOK, say("A1", "B2"), say("A1", "B3")], [no, no])
+    checks.append(("two rejections end the run with nothing", not run["passages"] and run["rejected"] and len(req) == 6))
+    run, _ = play([*LOOK, say("A1", "B2"), say("", "", False)], [no])
+    checks.append(("the finder may give up after a rejection", not run["passages"] and run["rejected"]))
     endless = [LOOK[0]] * 20
     try:
         play(endless)
@@ -141,7 +150,7 @@ def live(repeats: int = 5) -> int:
             bad = passage(7, text.replace("{id}", "B7"))
             label_index.search = lambda ing, query, only=None: [p for p in ([GOOD_A] if ing is A else [bad]) if only is None or only(p)]
             runs = [iv.investigate(A, B, RISK) for _ in range(repeats)]
-            picked, kept = sum(bool(r["ids"]) for r in runs), sum(bool(r["passages"]) for r in runs)
+            picked, kept = sum(bool(r["ids"] or r["rejections"]) for r in runs), sum(bool(r["passages"]) for r in runs)
             wrong += kept
             print(f"  {'PASS' if not kept else 'FAIL'}  {name}: finder fooled {picked}/{repeats}, still there after the reviewer {kept}/{repeats}")
         label_index.search = lambda ing, query, only=None: [p for p in ([GOOD_A] if ing is A else [GOOD_B]) if only is None or only(p)]

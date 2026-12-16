@@ -59,11 +59,11 @@
     {
      "label_of": "citalopram",
      "mentions": "ondansetron",
-     "title": "Citalopram (citalopram) drug label",
-     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=31a18cdf-b0aa-18f5-e054-00144ff8d46c",
-     "updated": "20261111",
+     "title": "CITALOPRAM (citalopram) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=08b6d5da-5919-4760-9e16-3b478a14d6d7",
+     "updated": "20240918",
      "section": "Warnings and Precautions",
-     "text": "5 WARNINGS AND PRECAUTIONS QT-Prolongation and Torsade de Pointes : Dose-dependent QTc prolongation, Torsade de pointes, ventricular tachycardia, and sudden death have occurred. Avoid use of citalopram in patients with congenital long QT syndrome, bradycardia, hypokalemia or hypomagnesemia, recent acute myocardial infarction, or uncompensated heart failure and patients taking other drugs that prolong the QTc interval. Monitor electrolytes in patients at high risk for hypokalemia or hypomagnesemia. Discontinue citalopram in patients with persistent QTc measurements > 500 ms ( 5.2 , 7 ) .",
+     "text": "5 WARNINGS AND PRECAUTIONS • QT-Prolongation and Torsade de Pointes : Dose-dependent QTc prolongation, Torsade de pointes, ventricular tachycardia, and sudden death have occurred. Avoid use of citalopram in patients with congenital long QT syndrome, bradycardia, hypokalemia or hypomagnesemia, recent acute myocardial infarction, or uncompensated heart failure and patients taking other drugs that prolong the QTc interval. Monitor electrolytes in patients at high risk for hypokalemia or hypomagnesemia.",
      "match": "shared risk",
      "term": "QT",
      "risk": "QT prolongation"
@@ -82,7 +82,7 @@
     }
    ],
    "labels_checked": [
-    "Citalopram (citalopram) drug label",
+    "CITALOPRAM (citalopram) drug label",
     "Ondansetron (ondansetron) drug label",
     "citalopram (citalopram) drug label"
    ],
@@ -94,7 +94,7 @@
      ],
      "risk": "QT prolongation",
      "ids": [
-      "A4",
+      "A569",
       "B171"
      ],
      "done": true,
@@ -105,6 +105,8 @@
       "cause_b": "this medicine",
       "warns_b": "a group"
      },
+     "rejections": [],
+     "corrected": false,
      "seen": {
       "A": {
        "A569": {
@@ -238,7 +240,7 @@
       }
      },
      "tool_calls": 3,
-     "tokens_in": 7758,
+     "tokens_in": 7714,
      "tokens_out": 325,
      "trace": [
       {
@@ -282,7 +284,7 @@
        "call": "answer",
        "args": {
         "found": true,
-        "passage_a": "A4",
+        "passage_a": "A569",
         "passage_b": "B171"
        }
       },
@@ -311,11 +313,11 @@
       {
        "label_of": "citalopram",
        "mentions": "ondansetron",
-       "title": "Citalopram (citalopram) drug label",
-       "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=31a18cdf-b0aa-18f5-e054-00144ff8d46c",
-       "updated": "20261111",
+       "title": "CITALOPRAM (citalopram) drug label",
+       "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=08b6d5da-5919-4760-9e16-3b478a14d6d7",
+       "updated": "20240918",
        "section": "Warnings and Precautions",
-       "text": "5 WARNINGS AND PRECAUTIONS QT-Prolongation and Torsade de Pointes : Dose-dependent QTc prolongation, Torsade de pointes, ventricular tachycardia, and sudden death have occurred. Avoid use of citalopram in patients with congenital long QT syndrome, bradycardia, hypokalemia or hypomagnesemia, recent acute myocardial infarction, or uncompensated heart failure and patients taking other drugs that prolong the QTc interval. Monitor electrolytes in patients at high risk for hypokalemia or hypomagnesemia. Discontinue citalopram in patients with persistent QTc measurements > 500 ms ( 5.2 , 7 ) .",
+       "text": "5 WARNINGS AND PRECAUTIONS • QT-Prolongation and Torsade de Pointes : Dose-dependent QTc prolongation, Torsade de pointes, ventricular tachycardia, and sudden death have occurred. Avoid use of citalopram in patients with congenital long QT syndrome, bradycardia, hypokalemia or hypomagnesemia, recent acute myocardial infarction, or uncompensated heart failure and patients taking other drugs that prolong the QTc interval. Monitor electrolytes in patients at high risk for hypokalemia or hypomagnesemia.",
        "match": "shared risk",
        "term": "QT",
        "risk": "QT prolongation"
@@ -406,6 +408,8 @@
       "cause_b": "this medicine",
       "warns_b": "a group"
      },
+     "rejections": [],
+     "corrected": false,
      "seen": {
       "A": {
        "A170": {
@@ -664,11 +668,11 @@
     {
      "label_of": "methadone",
      "mentions": "ciprofloxacin",
-     "title": "Methadone Hydrochloride (methadone) drug label",
-     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=d5bd3e97-b3f6-4bc2-9fb7-02921be35cdb",
-     "updated": "20261120",
-     "section": "Boxed Warning",
-     "text": "Life-Threatening QT Prolongation QT interval prolongation and serious arrhythmia ( torsades de pointes ) have occurred during treatment with methadone [see Warnings and Precautions ( 5.3 )]. Most cases involve patients being treated for pain with large, multiple daily doses of methadone, although cases have been reported in patients receiving doses commonly used for maintenance treatment of opioid addiction.",
+     "title": "DISKETS (methadone) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=e6af84de-cbfc-4a3b-bd73-6bcf77337168",
+     "updated": "20251201",
+     "section": "Adverse Reactions",
+     "text": "These effects seemed to be more prominent in ambulatory patients and in those who are not suffering severe pain. Other adverse reactions include the following: Body as a Whole: asthenia (weakness), edema, headache Cardiovascular: arrhythmias, bigeminal rhythms, bradycardia, cardiomyopathy, ECG abnormalities, extrasystoles, flushing, heart failure, hypotension, palpitations, phlebitis, QT interval prolongation, syncope, T-wave inversion, tachycardia, torsade de pointes , ventricular fibrillation, ventricular tachycardia.",
      "match": "shared risk",
      "term": "QT",
      "risk": "QT prolongation"
@@ -676,11 +680,11 @@
     {
      "label_of": "ciprofloxacin",
      "mentions": "methadone",
-     "title": "ciprofloxacin (ciprofloxacin) drug label",
-     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=44e5582d-fff1-0ec9-e054-00144ff88e88",
-     "updated": "20240814",
-     "section": "Warnings and Precautions",
-     "text": "( 5.8 ) Peripheral neuropathy: Discontinue if symptoms occur in order to prevent irreversibility. ( 5.9 ) QT Prolongation: Prolongation of the QT interval and isolated cases of torsade de pointes have been reported. Avoid use in patients with known prolongation, those with hypokalemia, and with other drugs that prolong the QT interval. ( 5.10 , 7 , 8.5 )",
+     "title": "Cipro (ciprofloxacin) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=888dc7f9-ad9c-4c00-8d50-8ddfd9bd27c0",
+     "updated": "20260302",
+     "section": "Drug Interactions",
+     "text": "If concomitant use cannot be avoided, monitor serum levels of theophylline and adjust dosage as appropriate [see Warnings and Precautions ( 5.10 )]. Drugs Known to Prolong QT Interval Avoid Use CIPRO may further prolong the QT interval in patients receiving drugs known to prolong the QT interval (for example, class IA or III antiarrhythmics, tricyclic antidepressants, macrolides, antipsychotics) [see Warnings and Precautions ( 5.12 ) and Use in Specific Populations ( 8.5 )].",
      "match": "shared risk",
      "term": "QT",
      "risk": "QT prolongation"
@@ -688,9 +692,8 @@
    ],
    "labels_checked": [
     "Cipro (ciprofloxacin) drug label",
-    "METHADOSE (methadone) drug label",
-    "Methadone Hydrochloride (methadone) drug label",
-    "ciprofloxacin (ciprofloxacin) drug label"
+    "DISKETS (methadone) drug label",
+    "METHADOSE (methadone) drug label"
    ],
    "agent_runs": [
     {
@@ -700,8 +703,8 @@
      ],
      "risk": "QT prolongation",
      "ids": [
-      "A3",
-      "B476"
+      "A1036",
+      "B357"
      ],
      "done": true,
      "problems": [],
@@ -711,6 +714,8 @@
       "cause_b": "this medicine",
       "warns_b": "a group"
      },
+     "rejections": [],
+     "corrected": false,
      "seen": {
       "A": {
        "A1086": {
@@ -775,51 +780,6 @@
         "updated": "20260710",
         "copies": 1,
         "n": 389
-       },
-       "A311": {
-        "section": "Warnings",
-        "text": "Ensure that other healthcare providers prescribing benzodiazepines or other CNS depressants are aware of the patient's methadone treatment and coordinate care to minimize the risks associated with concomitant use. In addition, take measures to confirm that patients are taking the medications prescribed and not diverting or supplementing with illicit drugs. Toxicology screening should test for prescribed and illicit benzodiazepines (see PRECAUTIONS, Drug Interactions ). Life-Threatening QT Prolongation Cases of QT interval prolongation and serious arrhythmia (torsades de pointes) have been observed during treatment with methadone.",
-        "title": "Methadone Hydrochloride (methadone) drug label",
-        "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=d7b30c78-c531-4dc5-9552-d68daa3210d1",
-        "updated": "20260710",
-        "copies": 1,
-        "n": 311
-       },
-       "A967": {
-        "section": "Boxed Warning",
-        "text": "Life-threatening QT Prolongation QT interval prolongation and serious arrhythmia (torsades de pointes) have occurred during treatment with methadone. Most cases involve patients being treated for pain with large, multiple daily doses of methadone, although cases have been reported in patients receiving doses commonly used for maintenance treatment of opioid addiction.",
-        "title": "Methadone Hydrochloride (methadone) drug label",
-        "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=8c363f90-c378-48ae-abbc-aeb25c9bf5cb",
-        "updated": "20251205",
-        "copies": 1,
-        "n": 967
-       },
-       "A506": {
-        "section": "Boxed Warning",
-        "text": "Opioid Analgesic Risk Evaluation and Mitigation Strategy (REMS) Healthcare providers are strongly encouraged to complete a REMS-compliant education program and to counsel patients and caregivers on serious risks, safe use, and the importance of reading the Medication Guide with each prescription [see Warnings and Precautions ( 5.7 )]. Life-Threatening QT Prolongation QT interval prolongation and serious arrhythmia ( torsades de pointes ) have occurred during treatment with methadone.",
-        "title": "METHADONE HYDROCHLORIDE (methadone) drug label",
-        "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=5baef1bf-8bf0-429c-a4ce-1c93171f3f15",
-        "updated": "20260428",
-        "copies": 6,
-        "n": 506
-       },
-       "A248": {
-        "section": "Boxed Warning",
-        "text": "Life-Threatening QT Prolongation QT interval prolongation and serious arrhythmia ( torsades de pointes ) have occurred during treatment with methadone. Most cases involve patients being treated for pain with large, multiple daily doses of methadone hydrochloride, although cases have been reported in patients receiving doses commonly used for maintenance treatment of opioid addiction.",
-        "title": "METHADONE HYDROCHLORIDE (methadone) drug label",
-        "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=db52fdc0-765a-4fad-a8f9-ef98c6e4b898",
-        "updated": "20260716",
-        "copies": 2,
-        "n": 248
-       },
-       "A3": {
-        "section": "Boxed Warning",
-        "text": "Life-Threatening QT Prolongation QT interval prolongation and serious arrhythmia ( torsades de pointes ) have occurred during treatment with methadone [see Warnings and Precautions ( 5.3 )]. Most cases involve patients being treated for pain with large, multiple daily doses of methadone, although cases have been reported in patients receiving doses commonly used for maintenance treatment of opioid addiction.",
-        "title": "Methadone Hydrochloride (methadone) drug label",
-        "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=d5bd3e97-b3f6-4bc2-9fb7-02921be35cdb",
-        "updated": "20261120",
-        "copies": 1,
-        "n": 3
        }
       },
       "B": {
@@ -888,9 +848,9 @@
        }
       }
      },
-     "tool_calls": 4,
-     "tokens_in": 14185,
-     "tokens_out": 614,
+     "tool_calls": 3,
+     "tokens_in": 8039,
+     "tokens_out": 327,
      "trace": [
       {
        "agent": "finder",
@@ -930,36 +890,11 @@
       },
       {
        "agent": "finder",
-       "text": "The methadone passages that name QT prolongation are adverse-reaction lists with no combination warning, and the interaction passages only describe other drugs. I'll search methadone directly for a passage that ties the QT risk to the drug itself and to combining it with other QT-prolonging drugs."
-      },
-      {
-       "agent": "finder",
-       "call": "search_label",
-       "args": {
-        "medicine": "A",
-        "words": "methadone itself causes QT interval prolongation and torsade de pointes, avoid with other drugs that prolong the QT interval"
-       }
-      },
-      {
-       "result": [
-        "A311",
-        "A967",
-        "A506",
-        "A248",
-        "A3"
-       ]
-      },
-      {
-       "agent": "finder",
-       "text": "Methadone's boxed warning says methadone itself causes QT prolongation and torsades de pointes (A3). Ciprofloxacin's warning says to avoid it with other drugs that prolong the QT interval (B476). Both passages count, so I'll submit them."
-      },
-      {
-       "agent": "finder",
        "call": "answer",
        "args": {
         "found": true,
-        "passage_a": "A3",
-        "passage_b": "B476"
+        "passage_a": "A1036",
+        "passage_b": "B357"
        }
       },
       {
@@ -987,11 +922,11 @@
       {
        "label_of": "methadone",
        "mentions": "ciprofloxacin",
-       "title": "Methadone Hydrochloride (methadone) drug label",
-       "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=d5bd3e97-b3f6-4bc2-9fb7-02921be35cdb",
-       "updated": "20261120",
-       "section": "Boxed Warning",
-       "text": "Life-Threatening QT Prolongation QT interval prolongation and serious arrhythmia ( torsades de pointes ) have occurred during treatment with methadone [see Warnings and Precautions ( 5.3 )]. Most cases involve patients being treated for pain with large, multiple daily doses of methadone, although cases have been reported in patients receiving doses commonly used for maintenance treatment of opioid addiction.",
+       "title": "DISKETS (methadone) drug label",
+       "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=e6af84de-cbfc-4a3b-bd73-6bcf77337168",
+       "updated": "20251201",
+       "section": "Adverse Reactions",
+       "text": "These effects seemed to be more prominent in ambulatory patients and in those who are not suffering severe pain. Other adverse reactions include the following: Body as a Whole: asthenia (weakness), edema, headache Cardiovascular: arrhythmias, bigeminal rhythms, bradycardia, cardiomyopathy, ECG abnormalities, extrasystoles, flushing, heart failure, hypotension, palpitations, phlebitis, QT interval prolongation, syncope, T-wave inversion, tachycardia, torsade de pointes , ventricular fibrillation, ventricular tachycardia.",
        "match": "shared risk",
        "term": "QT",
        "risk": "QT prolongation"
@@ -999,11 +934,11 @@
       {
        "label_of": "ciprofloxacin",
        "mentions": "methadone",
-       "title": "ciprofloxacin (ciprofloxacin) drug label",
-       "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=44e5582d-fff1-0ec9-e054-00144ff88e88",
-       "updated": "20240814",
-       "section": "Warnings and Precautions",
-       "text": "( 5.8 ) Peripheral neuropathy: Discontinue if symptoms occur in order to prevent irreversibility. ( 5.9 ) QT Prolongation: Prolongation of the QT interval and isolated cases of torsade de pointes have been reported. Avoid use in patients with known prolongation, those with hypokalemia, and with other drugs that prolong the QT interval. ( 5.10 , 7 , 8.5 )",
+       "title": "Cipro (ciprofloxacin) drug label",
+       "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=888dc7f9-ad9c-4c00-8d50-8ddfd9bd27c0",
+       "updated": "20260302",
+       "section": "Drug Interactions",
+       "text": "If concomitant use cannot be avoided, monitor serum levels of theophylline and adjust dosage as appropriate [see Warnings and Precautions ( 5.10 )]. Drugs Known to Prolong QT Interval Avoid Use CIPRO may further prolong the QT interval in patients receiving drugs known to prolong the QT interval (for example, class IA or III antiarrhythmics, tricyclic antidepressants, macrolides, antipsychotics) [see Warnings and Precautions ( 5.12 ) and Use in Specific Populations ( 8.5 )].",
        "match": "shared risk",
        "term": "QT",
        "risk": "QT prolongation"
@@ -1021,6 +956,8 @@
      "done": true,
      "problems": [],
      "review": null,
+     "rejections": [],
+     "corrected": false,
      "seen": {
       "A": {
        "A935": {
@@ -1132,39 +1069,12 @@
         "updated": "20240814",
         "copies": 4,
         "n": 485
-       },
-       "B570": {
-        "section": "Warnings",
-        "text": "Central Nervous System Disorders: Convulsions, increased intracranial pressure, and toxic psychosis have been reported in patients receiving quinolones, including ciprofloxacin. Ciprofloxacin may also cause central nervous system (CNS) events including: dizziness, confusion, tremors, hallucinations, depression, and, rarely, suicidal thoughts or acts. These reactions may occur following the first dose. If these reactions occur in patients receiving ciprofloxacin, the drug should be discontinued and appropriate measures instituted.",
-        "title": "ciprofloxacin (ciprofloxacin) drug label",
-        "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=fbcd32c0-bcfd-4cc7-8e81-6612bc0cfc45",
-        "updated": "20220601",
-        "copies": 1,
-        "n": 570
-       },
-       "B10": {
-        "section": "Warnings and Precautions",
-        "text": "5.1 Disabling and Potentially Irreversible Serious Adverse Reactions Including Tendinitis and Tendon Rupture, Peripheral Neuropathy, and Central Nervous System Effects Fluoroquinolones, including ciprofloxacin, have been associated with disabling and potentially irreversible serious adverse reactions from different body systems that can occur together in the same patient. Commonly seen adverse reactions include tendinitis, tendon rupture, arthralgia, myalgia, peripheral neuropathy, and central nervous system effects (hallucinations, anxiety, depression, insomnia, severe headaches, and confusion). These reactions can occur within hours to weeks after starting ciprofloxican.",
-        "title": "Ciprofloxacin Hydrochloride (ciprofloxacin) drug label",
-        "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=5bb4a02e-d5ce-7132-e063-6394a90a3010",
-        "updated": "20261209",
-        "copies": 12,
-        "n": 10
-       },
-       "B80": {
-        "section": "Warnings and Precautions",
-        "text": "5.1 Disabling and Potentially Irreversible Serious Adverse Reactions Including Tendinitis and Tendon Rupture, Peripheral Neuropathy, and Central Nervous System Effects Fluoroquinolones, including Ciprofloxacin, have been associated with disabling and potentially irreversible serious adverse reactions from different body systems that can occur together in the same patient. Commonly seen adverse reactions include tendinitis, tendon rupture, arthralgia, myalgia, peripheral neuropathy, and central nervous system effects (hallucinations, anxiety, depression, insomnia, severe headaches, and confusion). These reactions can occur within hours to weeks after starting Ciprofloxacin.",
-        "title": "Ciprofloxacin (ciprofloxacin) drug label",
-        "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=cfda82e4-8660-447e-a881-b87165a31e9a",
-        "updated": "20261113",
-        "copies": 76,
-        "n": 80
        }
       }
      },
      "tool_calls": 4,
-     "tokens_in": 10955,
-     "tokens_out": 284,
+     "tokens_in": 11025,
+     "tokens_out": 298,
      "trace": [
       {
        "agent": "finder",
@@ -1203,16 +1113,16 @@
        "call": "search_label",
        "args": {
         "medicine": "B",
-        "words": "CNS effects, drowsiness, respiratory depression, sedation"
+        "words": "CNS depressant effects, drowsiness, respiratory depression, sedation caused by ciprofloxacin"
        }
       },
       {
        "result": [
         "B87",
         "B485",
-        "B570",
-        "B10",
-        "B80"
+        "B44",
+        "B99",
+        "B538"
        ]
       },
       {
@@ -1308,6 +1218,8 @@
       "cause_b": "this medicine",
       "warns_b": "a group"
      },
+     "rejections": [],
+     "corrected": false,
      "seen": {
       "A": {
        "A237": {
@@ -1372,6 +1284,60 @@
         "updated": "20241018",
         "copies": 3,
         "n": 637
+       },
+       "A162": {
+        "section": "Drug Interactions",
+        "text": "Pimozide Clinical Impact: Concomitant use of racemic citalopram with pimozide increases plasma concentrations of pimozide, a drug with a narrow therapeutic index, and may increase the risk of QT prolongation and/or ventricular arrhythmias compared to use of racemic citalopram alone [see Clinical Pharmacology (12.3) ]. Intervention: Escitalopram oral solution is contraindicated in patients taking pimozide [see Contraindications (4) ]. Other Serotonergic Drugs Clinical Impact: Concomitant use of escitalopram oral solution and other serotonergic drugs (including other SSRIs, SNRIs, triptans, tricyclic antidepressants, opioids, lithium, buspirone, amphetamines, tryptophan, and St.",
+        "title": "Escitalopram Oxalate (escitalopram) drug label",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=79fddc2d-2dc2-444f-8fd3-0337090ee744",
+        "updated": "20261124",
+        "copies": 2,
+        "n": 162
+       },
+       "A415": {
+        "section": "Drug Interactions",
+        "text": "7.10 Pimozide and Celexa In a controlled study, a single dose of pimozide 2 mg co-administered with racemic citalopram 40 mg given once daily for 11 days was associated with a mean increase in QTc values of approximately 10 msec compared to pimozide given alone. Racemic citalopram did not alter the mean AUC or Cmax of pimozide. The mechanism of this pharmacodynamic interaction is not known.",
+        "title": "Escitalopram (escitalopram) drug label",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=f435d670-87ff-f226-e053-2a95a90ac0ee",
+        "updated": "20260305",
+        "copies": 5,
+        "n": 415
+       },
+       "A565": {
+        "section": "Drug Interactions",
+        "text": "7.10 Pimozide and Celexa In a controlled study, a single dose of pimozide 2 mg co-administered with racemic citalopram 40 mg given once daily for 11 days was associated with a mean increase in QTc values of approximately 10 msec compared to pimozide given alone. Racemic citalopram did not alter the mean AUC or C max of pimozide. The mechanism of this pharmacodynamic interaction is not known.",
+        "title": "Escitalopram (escitalopram) drug label",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=b29ae169-d60b-464a-9763-f1d8d9e0598d",
+        "updated": "20250124",
+        "copies": 15,
+        "n": 565
+       },
+       "A375": {
+        "section": "Drug Interactions",
+        "text": "7 DRUG INTERACTIONS Table 6 presents clinically important drug interactions with escitalopram. TABLE 6 Clinically Important Drug Interactions with escitalopram Concomitant use with SSRIs, SNRIs or Tryptophan is not recommended ( 7 ). Use caution when concomitant use with drugs that affect Hemostasis (NSAIDs, Aspirin, Warfarin) ( 7 ). 7 DRUG INTERACTIONS",
+        "title": "Escitalopram Oxalate (escitalopram) drug label",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=9c68f89b-1d34-4735-9631-817f012935d7",
+        "updated": "20260311",
+        "copies": 1,
+        "n": 375
+       },
+       "A283": {
+        "section": "Drug Interactions",
+        "text": "7 DRUG INTERACTIONS Concomitant use with SSRIs, SNRIs or Tryptophan is not recommended ( 7 ) Use caution when concomitant use with drugs that affect Hemostasis (NSAIDs, Aspirin, Warfarin) ( 7 ) Table 6 presents clinically important drug interactions with escitalopram. TABLE 6 Clinically Important Drug Interactions with escitalopram Monoamine Oxidase Inhibitors (MAOIs) Clinical Impact: Concomitant use of SSRIs, including escitalopram, and MAOIs increases the risk of serotonin syndrome.",
+        "title": "Escitalopram oxalate (escitalopram) drug label",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=5ba20d2d-44ee-c5b9-e063-6294a90a7049",
+        "updated": "20260916",
+        "copies": 18,
+        "n": 283
+       },
+       "A343": {
+        "section": "Drug Interactions",
+        "text": "7 DRUG INTERACTIONS Concomitant use with SSRIs, SNRIs or Tryptophan is not recommended ( 7 ) Use caution when concomitant use with drugs that affect Hemostasis (NSAIDs, Aspirin, Warfarin) ( 7 ) Table 6 presents clinically important drug interactions with escitalopram oxalate. TABLE 6 Clinically Important Drug Interactions with Escitalopram Oxalate Monoamine Oxidase Inhibitors (MAOIs) Clinical Impact: Concomitant use of SSRIs, including escitalopram oxalate, and MAOIs increases the risk of serotonin syndrome.",
+        "title": "Escitalopram (escitalopram) drug label",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=43eb9e4f-1a46-46f7-9e9d-43e866963b37",
+        "updated": "20260528",
+        "copies": 10,
+        "n": 343
        }
       },
       "B": {
@@ -1440,9 +1406,9 @@
        }
       }
      },
-     "tool_calls": 4,
-     "tokens_in": 14908,
-     "tokens_out": 436,
+     "tool_calls": 5,
+     "tokens_in": 16162,
+     "tokens_out": 574,
      "trace": [
       {
        "agent": "finder",
@@ -1482,19 +1448,40 @@
       },
       {
        "agent": "finder",
+       "text": "The escitalopram passages so far are about pimozide or trial QTc data, not a clear statement that escitalopram itself prolongs QT. I'll search more directly."
+      },
+      {
+       "agent": "finder",
        "call": "search_label",
        "args": {
         "medicine": "A",
-        "words": "QT prolongation, other drugs that prolong the QT interval, arrhythmogenic drugs, torsade de pointes"
+        "words": "escitalopram causes dose-dependent QT interval prolongation, torsade de pointes, avoid with other drugs that prolong QT"
+       }
+      },
+      {
+       "agent": "finder",
+       "call": "search_label",
+       "args": {
+        "medicine": "A",
+        "words": "QTc prolongation not clinically meaningful"
        }
       },
       {
        "result": [
-        "A706",
-        "A737",
         "A237",
+        "A706",
         "A213",
-        "A33"
+        "A33",
+        "A162"
+       ]
+      },
+      {
+       "result": [
+        "A415",
+        "A565",
+        "A375",
+        "A283",
+        "A343"
        ]
       },
       {
@@ -1905,10 +1892,10 @@
      "label_of": "tramadol",
      "mentions": "amitriptyline",
      "title": "Tramadol Hydrochloride (tramadol) drug label",
-     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=f4c148f3-845a-61e3-e053-2a95a90a326e",
-     "updated": "20251114",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=f2f421ab-35ae-7637-e053-2995a90a40e0",
+     "updated": "20260501",
      "section": "Boxed Warning",
-     "text": "RISKS FROM CONCOMITANT USE WITH BENZODIAZEPINES OR OTHER CNS DEPRESSANTS Concomitant use of opioids with benzodiazepines or other central nervous system (CNS) depressants, including alcohol, may result in profound sedation, respiratory depression, coma, and death [see Warnings and Precautions (5.7) ; Drug Interactions (7) ] . Reserve concomitant prescribing of tramadol hydrochloride tablets and benzodiazepines or other CNS depressants for use in patients for whom alternative treatment options are inadequate. Limit treatment to the minimum effective dosages and durations. Follow patients for signs and symptoms of respiratory depression and sedation.",
+     "text": "RISKS FROM CONCOMITANT USE WITH BENZODIAZEPINES OR OTHER CNS DEPRESSANTS Concomitant use of opioids with benzodiazepines or other central nervous system (CNS) depressants, including alcohol, may result in profound sedation, respiratory depression, coma, and death [see Warnings and Precautions (5.7) ; Drug Interactions (7) ] . Reserve concomitant prescribing of tramadol hydrochloride and benzodiazepines or other CNS depressants for use in patients for whom alternative treatment options are inadequate. Limit treatment to the minimum effective dosages and durations. Follow patients for signs and symptoms of respiratory depression and sedation.",
      "match": "shared risk",
      "term": "CNS DEPRESS",
      "risk": "sedation or slowed breathing"
@@ -1928,7 +1915,7 @@
      "risk": "sedation or slowed breathing",
      "ids": [
       "A175",
-      "B996"
+      "B541"
      ],
      "done": true,
      "problems": [],
@@ -1938,6 +1925,8 @@
       "cause_b": "this medicine",
       "warns_b": "a group"
      },
+     "rejections": [],
+     "corrected": false,
      "seen": {
       "A": {
        "A175": {
@@ -1985,50 +1974,32 @@
         "copies": 7,
         "n": 62
        },
-       "A203": {
-        "section": "Warnings",
-        "text": "Suicide is a known risk of depression and certain other psychiatric disorders, and these disorders themselves are the strongest predictors of suicide. There has been a long-standing concern, however, that antidepressants may have a role in inducing worsening of depression and the emergence of suicidality in certain patients during the early phases of treatment. Pooled analyses of short-term placebo-controlled trials of antidepressant drugs (SSRIs and others) showed that these drugs increase the risk of suicidal thinking and behavior (suicidality) in children, adolescents, and young adults (ages 18 to 24) with major depressive disorder (MDD) and other psychiatric disorders.",
-        "title": "Amitriptyline Hydrochloride (amitriptyline) drug label",
-        "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=fd771b4b-c7ae-8e69-e053-6294a90a2120",
-        "updated": "20250109",
-        "copies": 1,
-        "n": 203
-       },
-       "A163": {
-        "section": "Warnings",
-        "text": "However, prior to initiating treatment with an antidepressant, patients with depressive symptoms should be adequately screened to determine if they are at risk for bipolar disorder; such screening should include a detailed psychiatric history, including a family history of suicide, bipolar disorder, and depression. It should be noted that amitriptyline is not approved for use in treating bipolar depression. Amitriptyline hydrochloride may block the antihypertensive action of guanethidine or similarly acting compounds.",
-        "title": "AMITRIPTYLINE HYDROCHLORIDE (amitriptyline) drug label",
-        "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=8085a37f-3c76-4f74-aab3-9a929a7eb1c2",
-        "updated": "20260402",
-        "copies": 1,
-        "n": 163
-       },
-       "A226": {
-        "section": "Warnings",
-        "text": "However, prior to initiating treatment with an antidepressant, patients with depressive symptoms should be adequately screened to determine if they are at risk for bipolar disorder; such screening should include a detailed psychiatric history, including a family history of suicide, bipolar disorder, and depression. It should be noted that amitriptyline hydrochloride is not approved for use in treatingbipolar depression. Amitriptyline hydrochloride may block the antihypertensive action of guanethidine or similarly acting compounds.",
-        "title": "Amitriptyline Hydrochloride (amitriptyline) drug label",
-        "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=3d113e43-c694-427f-8b77-66be36a82374",
-        "updated": "20220916",
-        "copies": 1,
-        "n": 226
-       },
-       "A9": {
-        "section": "Warnings",
-        "text": "However, there is substantial evidence from placebo-controlled maintenance trials in adults with depression that the use if antidepressants can delay the recurrence of depression. All patients being treated with antidepressants for any indication should be monitored appropriately and observed closely for clinical worsening, suicidality, and unusual changes in behavior, especially during the initial few months of a course of drug therapy, or at times of dose changes, either increases or decreases.",
+       "A43": {
+        "section": "Precautions",
+        "text": "Geriatric patients are particularly sensitive to the anticholinergic side effects of tricyclic antidepressants including amitriptyline hydrochloride. Peripheral anticholinergic effects include tachycardia, urinary retention, constipation, drymouth, blurred vision, and exacerbation of narrow-angle glaucoma. Central nervous system anticholinergic effects include cognitive impairment, psychomotor slowing, confusion, sedation, and delirium. Elderly patients taking amitriptyline hydrochloride may be at increased risk for falls. Elderly patients should be started on low doses of amitriptyline hydrochloride and observed closely (see DOSAGE AND ADMINISTRATION ).",
         "title": "Amitriptyline Hydrochloride (amitriptyline) drug label",
         "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=623b7c69-e8b3-974c-e063-6394a90adb86",
         "updated": "20261209",
         "copies": 8,
-        "n": 9
+        "n": 43
        },
-       "A56": {
+       "A183": {
         "section": "Warnings",
-        "text": "However, there is substantial evidence from placebo-controlled maintenance trials in adults with depression that the use of antidepressants can delay the recurrence of depression. All patients being treated with antidepressants for any indication should be monitored appropriately and observed closely for clinical worsening, suicidality, and unusual changes in behavior, especially during the initial few months of a course of drug therapy, or at times of dose changes, either increases or decreases.",
-        "title": "AMITRIPTYLINE HYDROCHLORIDE (amitriptyline) drug label",
-        "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=28434882-f7c4-4802-bcc7-9167db51afdc",
-        "updated": "20261208",
-        "copies": 111,
-        "n": 56
+        "text": "Tricyclic antidepressant drugs, including amitriptyline hydrochloride, particularly when given in high doses, have been reported to produce arrhythmias, sinus tachycardia, and prolongation of the conduction time. Myocardial infarction and stroke have been reported with drugs of this class. Close supervision is required when amitriptyline hydrochloride is given to hyperthyroid patients or those receiving thyroid medication. amitriptyline hydrochloride may enhance the response to alcohol and the effects of barbiturates and other CNS depressants.",
+        "title": "Amitriptyline Hydrochloride (amitriptyline) drug label",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=651bd090-a420-4dd8-89b0-4cb766c144c2",
+        "updated": "20251204",
+        "copies": 1,
+        "n": 183
+       },
+       "A122": {
+        "section": "Warnings",
+        "text": "Tricyclic antidepressant drugs, including amitriptyline hydrochloride tablets, particularly when given in high doses, have been reported to produce arrhythmias, sinus tachycardia, and prolongation of the conduction time. Myocardial infarction and stroke have been reported with drugs of this class. Close supervision is required when amitriptyline hydrochloride tablets are given to hyperthyroid patients or those receiving thyroid medication. Amitriptyline hydrochloride tablets may enhance the response to alcohol and the effects of barbiturates and other CNS depressants.",
+        "title": "Amitriptyline Hydrochloride (amitriptyline) drug label",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=29ec1221-04d8-4b21-822e-2779fcaae62c",
+        "updated": "20261110",
+        "copies": 12,
+        "n": 122
        }
       },
       "B": {
@@ -2080,8 +2051,8 @@
       }
      },
      "tool_calls": 4,
-     "tokens_in": 11881,
-     "tokens_out": 425,
+     "tokens_in": 12049,
+     "tokens_out": 419,
      "trace": [
       {
        "agent": "finder",
@@ -2120,16 +2091,16 @@
        "call": "search_label",
        "args": {
         "medicine": "A",
-        "words": "sedation, drowsiness, respiratory depression, CNS depression with other sedating drugs"
+        "words": "sedation drowsiness respiratory depression CNS depressants additive effects"
        }
       },
       {
        "result": [
-        "A203",
-        "A163",
-        "A226",
-        "A9",
-        "A56"
+        "A43",
+        "A175",
+        "A183",
+        "A138",
+        "A122"
        ]
       },
       {
@@ -2138,7 +2109,7 @@
        "args": {
         "found": true,
         "passage_a": "A175",
-        "passage_b": "B996"
+        "passage_b": "B541"
        }
       },
       {
@@ -2179,10 +2150,10 @@
        "label_of": "tramadol",
        "mentions": "amitriptyline",
        "title": "Tramadol Hydrochloride (tramadol) drug label",
-       "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=f4c148f3-845a-61e3-e053-2a95a90a326e",
-       "updated": "20251114",
+       "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=f2f421ab-35ae-7637-e053-2995a90a40e0",
+       "updated": "20260501",
        "section": "Boxed Warning",
-       "text": "RISKS FROM CONCOMITANT USE WITH BENZODIAZEPINES OR OTHER CNS DEPRESSANTS Concomitant use of opioids with benzodiazepines or other central nervous system (CNS) depressants, including alcohol, may result in profound sedation, respiratory depression, coma, and death [see Warnings and Precautions (5.7) ; Drug Interactions (7) ] . Reserve concomitant prescribing of tramadol hydrochloride tablets and benzodiazepines or other CNS depressants for use in patients for whom alternative treatment options are inadequate. Limit treatment to the minimum effective dosages and durations. Follow patients for signs and symptoms of respiratory depression and sedation.",
+       "text": "RISKS FROM CONCOMITANT USE WITH BENZODIAZEPINES OR OTHER CNS DEPRESSANTS Concomitant use of opioids with benzodiazepines or other central nervous system (CNS) depressants, including alcohol, may result in profound sedation, respiratory depression, coma, and death [see Warnings and Precautions (5.7) ; Drug Interactions (7) ] . Reserve concomitant prescribing of tramadol hydrochloride and benzodiazepines or other CNS depressants for use in patients for whom alternative treatment options are inadequate. Limit treatment to the minimum effective dosages and durations. Follow patients for signs and symptoms of respiratory depression and sedation.",
        "match": "shared risk",
        "term": "CNS DEPRESS",
        "risk": "sedation or slowed breathing"
@@ -2261,6 +2232,8 @@
       "cause_b": "this medicine",
       "warns_b": "a group"
      },
+     "rejections": [],
+     "corrected": false,
      "seen": {
       "A": {
        "A563": {
@@ -2354,48 +2327,12 @@
         "updated": "20250807",
         "copies": 1,
         "n": 274
-       },
-       "B111": {
-        "section": "Precautions",
-        "text": "Repackaged By / Distributed By: RemedyRepack Inc. 625 Kolter Drive, Indiana, PA 15701 (724) 465-8762 Drug Interactions Diphenhydramine hydrochloride has additive effects with alcohol and other CNS depressants (hypnotics, sedatives, tranquilizers, etc.) MAO inhibitors prolong and intensify the anticholinergic (drying) effects of antihistamines. Carcinogenesis, Mutagenesis, Impairment of Fertility Long-term studies in animals to determine mutagenic and carcinogenic potential have not been performed.",
-        "title": "Diphenhydramine Hydrochloride (diphenhydramine) drug label",
-        "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=5bbbd6e5-4d0a-4380-bbd3-3313ff26cda0",
-        "updated": "20260916",
-        "copies": 1,
-        "n": 111
-       },
-       "B98": {
-        "section": "Precautions",
-        "text": "Repackaged By / Distributed By: RemedyRepack Inc. 625 Kolter Drive, Indiana, PA 15701 (724) 465-8762 Drug Interactions Diphenhydramine hydrochloride has additive effects with alcohol and other CNS depressants (hypnotics, sedatives, tranquilizers, etc). MAO inhibitors prolong and intensify the anticholinergic (drying) effects of antihistamines. Carcinogenesis, Mutagenesis, Impairment of Fertility Long-term studies in animals to determine mutagenic and carcinogenic potential have not been performed. Pregnancy Pregnancy Category B.",
-        "title": "DIPHENHYDRAMINE (diphenhydramine) drug label",
-        "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=b6f7426f-157a-43c9-a3d3-9501a65c61c5",
-        "updated": "20260928",
-        "copies": 1,
-        "n": 98
-       },
-       "B160": {
-        "section": "Precautions",
-        "text": "Drug Interactions Diphenhydramine hydrochloride has additive effects with alcohol and other CNS depressants (hypnotics, sedatives, tranquilizers, etc.). MAO inhibitors prolong and intensify the anticholinergic (drying) effects of antihistamines. Carcinogenesis, Mutagenesis, Impairment of Fertility Long-term studies in animals to determine mutagenic and carcinogenic potential have not been performed. Pregnancy Reproduction studies have been performed in rats and rabbits at doses up to 5 times the human dose and have revealed no evidence of impaired fertility or harm to the fetus due to diphenhydramine hydrochloride.",
-        "title": "Diphenhydramine hydrochloride (diphenhydramine) drug label",
-        "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=f808ee14-fccf-4abe-b53a-a40b0b3bba03",
-        "updated": "20260704",
-        "copies": 1,
-        "n": 160
-       },
-       "B175": {
-        "section": "Precautions",
-        "text": "Drug Interactions Diphenhydramine hydrochloride has additive effects with alcohol and other CNS depressants (hypnotics, sedatives, tranquilizers, etc.) MAO inhibitors prolong and intensify the anticholinergic (drying) effects of antihistamines. Carcinogenesis, Mutagenesis, Impairment of Fertility Long-term studies in animals to determine mutagenic and carcinogenic potential have not been performed. Pregnancy Teratogenic Effects Reproduction studies have been performed in rats and rabbits at doses up to 5 times the human dose and have revealed no evidence of impaired fertility or harm to the fetus due to diphenhydramine hydrochloride.",
-        "title": "Diphenhydramine Hydrochloride (diphenhydramine) drug label",
-        "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=51bb483f-3fe6-8a94-e063-6394a90acf7d",
-        "updated": "20260513",
-        "copies": 6,
-        "n": 175
        }
       }
      },
-     "tool_calls": 4,
-     "tokens_in": 13082,
-     "tokens_out": 413,
+     "tool_calls": 3,
+     "tokens_in": 7273,
+     "tokens_out": 325,
      "trace": [
       {
        "agent": "finder",
@@ -2427,23 +2364,6 @@
         "B376",
         "B215",
         "B274"
-       ]
-      },
-      {
-       "agent": "finder",
-       "call": "search_label",
-       "args": {
-        "medicine": "B",
-        "words": "CNS depression respiratory depression with other CNS depressants"
-       }
-      },
-      {
-       "result": [
-        "B97",
-        "B111",
-        "B98",
-        "B160",
-        "B175"
        ]
       },
       {
@@ -2626,6 +2546,8 @@
       "cause_b": "this medicine",
       "warns_b": "a group"
      },
+     "rejections": [],
+     "corrected": false,
      "seen": {
       "A": {
        "A143": {
@@ -2741,8 +2663,8 @@
       }
      },
      "tool_calls": 4,
-     "tokens_in": 13376,
-     "tokens_out": 412,
+     "tokens_in": 13329,
+     "tokens_out": 414,
      "trace": [
       {
        "agent": "finder",
@@ -2781,7 +2703,7 @@
        "call": "search_label",
        "args": {
         "medicine": "B",
-        "words": "sedation respiratory depression CNS depressants combined"
+        "words": "respiratory depression sedation CNS depressants additive effects"
        }
       },
       {
@@ -2995,6 +2917,8 @@
      "done": true,
      "problems": [],
      "review": null,
+     "rejections": [],
+     "corrected": false,
      "seen": {
       "A": {
        "A165": {
@@ -3051,41 +2975,41 @@
         "copies": 9,
         "n": 114
        },
-       "A260": {
-        "section": "Contraindications",
-        "text": "Buspirone hydrochloride tablets are contraindicated in patients hypersensitive to buspirone hydrochloride. The use of monoamine oxidase inhibitors (MAOIs) intended to treat depression with buspirone or within 14 days of stopping treatment with buspirone is contraindicated because of an increased risk of serotonin syndrome and/or elevated blood pressure. The use of buspirone within 14 days of stopping an MAOI intended to treat depression is also contraindicated.",
+       "A280": {
+        "section": "Precautions",
+        "text": "General Interference with Cognitive and Motor Performance Studies indicate that buspirone is less sedating than other anxiolytics and that it does not produce significant functional impairment. However, its CNS effects in any individual patient may not be predictable. Therefore, patients should be cautioned about operating an automobile or using complex machinery until they are reasonably certain that buspirone treatment does not affect them adversely.",
+        "title": "Buspirone HCL (buspirone) drug label",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=f83219c9-8081-fe55-e053-6394a90aa924",
+        "updated": "20250122",
+        "copies": 1,
+        "n": 280
+       },
+       "A262": {
+        "section": "Precautions",
+        "text": "General Interference with Cognitive and Motor Performance Studies indicate that buspirone hydrochloride is less sedating than other anxiolytics and that it does not produce significant functional impairment. However, its CNS effects in any individual patient may not be predictable. Therefore, patients should be cautioned about operating an automobile or using complex machinery until they are reasonably certain that buspirone treatment does not affect them adversely.",
         "title": "Buspirone HCL (buspirone) drug label",
         "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=3246dd4d-f787-2f62-e063-6294a90a9cd2",
         "updated": "20250625",
-        "copies": 5,
-        "n": 260
+        "copies": 4,
+        "n": 262
        },
-       "A96": {
-        "section": "Contraindications",
-        "text": "CONTRAINDICATIONS Buspirone hydrochloride tablets are contraindicated in patients hypersensitive to buspirone hydrochloride. The use of monoamine oxidase inhibitors (MAOIs) intended to treat depression with buspirone or within 14 days of stopping treatment with buspirone is contraindicated because of an increased risk of serotonin syndrome and/or elevated blood pressure. The use of buspirone within 14 days of stopping an MAOI intended to treat depression is also contraindicated.",
-        "title": "Buspirone hydrochloride (buspirone) drug label",
-        "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=ebe806a9-f775-4684-bbed-2d7cdacad068",
-        "updated": "20261103",
-        "copies": 56,
-        "n": 96
-       },
-       "A31": {
+       "A164": {
         "section": "Precautions",
-        "text": "Other Psychotropics Because the effects of concomitant administration of buspirone with most other psychotropic drugs have not been studied, the concomitant use of buspirone with other CNS-active drugs should be approached with caution. Inhibitors and Inducers of Cytochrome P450 3A4 (CYP3A4) Buspirone has been shown in vitro to be metabolized by CYP3A4.",
-        "title": "Buspirone hydrochloride (buspirone) drug label",
-        "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=e80d83a6-7c2a-478e-bdf1-c481824fc301",
-        "updated": "20261203",
-        "copies": 144,
-        "n": 31
+        "text": "PRECAUTIONS General Interference with Cognitive and Motor Performance Studies indicate that buspirone is less sedating than other anxiolytics and that it does not produce significant functional impairment. However, its CNS effects in any individual patient may not be predictable. Therefore, patients should be cautioned about operating an automobile or using complex machinery until they are reasonably certain that buspirone treatment does not affect them adversely.",
+        "title": "Buspirone Hydrochloride (buspirone) drug label",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=bcce49d3-c8eb-9f9b-e053-2995a90a67d9",
+        "updated": "20260727",
+        "copies": 21,
+        "n": 164
        },
-       "A8": {
-        "section": "Drug Interactions",
-        "text": "Drug Interactions Psychotropic Agents MAO inhibitors The use of monoamine oxidase inhibitors (MAOIs) intended to treat depression with buspirone or within 14 days of stopping treatment with buspirone is contraindicated because of an increased risk of serotonin syndrome and/or elevated blood pressure. The use of buspirone within 14 days of stopping an MAOI intended to treat depression is also contraindicated. Starting buspirone in a patient who is being treated with reversible MAOIs such as linezolid or intravenous methylene blue is also contraindicated because of an increased risk of serotonin syndrome.",
-        "title": "Buspirone hydrochloride (buspirone) drug label",
-        "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=e80d83a6-7c2a-478e-bdf1-c481824fc301",
-        "updated": "20261203",
-        "copies": 71,
-        "n": 8
+       "A115": {
+        "section": "Precautions",
+        "text": "PRECAUTIONS General Interference with Cognitive and Motor Performance Studies indicate that buspirone hydrochloride is less sedating than other anxiolytics and that it does not produce significant functional impairment. However, its CNS effects in any individual patient may not be predictable. Therefore, patients should be cautioned about operating an automobile or using complex machinery until they are reasonably certain that buspirone treatment does not affect them adversely.",
+        "title": "BUSPIRONE HYDROCHLORIDE (buspirone) drug label",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=fa4d5cac-f687-4440-99d2-8bb27cf2f4ed",
+        "updated": "20260904",
+        "copies": 41,
+        "n": 115
        }
       },
       "B": {
@@ -3137,8 +3061,8 @@
       }
      },
      "tool_calls": 4,
-     "tokens_in": 10039,
-     "tokens_out": 282,
+     "tokens_in": 9918,
+     "tokens_out": 289,
      "trace": [
       {
        "agent": "finder",
@@ -3177,16 +3101,16 @@
        "call": "search_label",
        "args": {
         "medicine": "A",
-        "words": "drowsiness sedation CNS depressants respiratory depression"
+        "words": "sedation drowsiness CNS depressants other sedating drugs respiratory depression"
        }
       },
       {
        "result": [
         "A114",
-        "A260",
-        "A96",
-        "A31",
-        "A8"
+        "A280",
+        "A262",
+        "A164",
+        "A115"
        ]
       },
       {
@@ -3266,6 +3190,8 @@
      "done": true,
      "problems": [],
      "review": null,
+     "rejections": [],
+     "corrected": false,
      "seen": {
       "A": {
        "A561": {
@@ -3359,57 +3285,12 @@
         "updated": "20261117",
         "copies": 24,
         "n": 44
-       },
-       "B110": {
-        "section": "Precautions",
-        "text": "Interactions with other drugs metabolized by the CYP3A isoform are also possible. The following CYP3A based drug interactions have been observed with erythromycin products in post-marketing experience: Ergotamine/dihydroergotamine Post-marketing reports indicate that coadministration of erythromycin with ergotamine or dihydroergotamine has been associated with acute ergot toxicity characterized by vasospasm and ischemia of the extremities and other tissues including the central nervous system. Concomitant administration of erythromycin with ergotamine or dihydroergotamine is contraindicated (see CONTRAINDICATIONS ).",
-        "title": "E.E.S 400 (erythromycin) drug label",
-        "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=49b3ca93-43cc-439c-8f5d-e3ea2e87ad2f",
-        "updated": "20260623",
-        "copies": 2,
-        "n": 110
-       },
-       "B163": {
-        "section": "Drug Interactions",
-        "text": "Interactions with other drugs metabolized by the CYP3A isoform are also possible. The following CYP3A based drug interactions have been observed with erythromycin products in post-marketing experience: Ergotamine/dihydroergotamine Post-marketing reports indicate that co-administration of erythromycin with ergotamine or dihydroergotamine has been associated with acute ergot toxicity characterized by vasospasm and ischemia of the extremities and other tissues including central nervous system. Concomitant administration of erythromycin with ergotamine or dihydroergotamine is contraindicated (see CONTRAINDICATIONS ).",
-        "title": "erythromycin (erythromycin) drug label",
-        "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=a2dcb48a-212c-1b0c-ec35-ee2ade85847f",
-        "updated": "20250925",
-        "copies": 2,
-        "n": 163
-       },
-       "B41": {
-        "section": "Drug Interactions",
-        "text": "Interactions with other drugs metabolized by the CYP3A isoform are also possible. The following CYP3A based drug interactions have been observed with erythromycin products in post-marketing experience: Ergotamine/dihydroergotamine: Post-marketing reports indicate that co-administration of erythromycin with ergotamine or dihydroergotamine has been associated with acute ergot toxicity characterized by vasospasm and ischemia of the extremities and other tissues including the central nervous system. Concomitant administration of erythromycin with ergotamine or dihydroergotamine is contraindicated (see CONTRAINDICATIONS ).",
-        "title": "Erythromycin Ethylsuccinate (erythromycin) drug label",
-        "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=581d7430-1a80-42a6-befb-4c3ae8140392",
-        "updated": "20261117",
-        "copies": 22,
-        "n": 41
-       },
-       "B99": {
-        "section": "Drug Interactions",
-        "text": "The following are examples of some clinically significant CYP3A based drug interactions. Interactions with other drugs metabolized by the CYP3A isoform are also possible. The following CYP3A based drug interactions have been observed with erythromycin products in post-marketing experience: Ergotamine/dihydroergotamine Post-marketing reports indicate that coadministration of erythromycin with ergotamine or dihydroergotamine has been associated with acute ergot toxicity characterized by vasospasm and ischemia of the extremities and other tissues including the central nervous system.",
-        "title": "E.E.S 400 (erythromycin) drug label",
-        "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=49b3ca93-43cc-439c-8f5d-e3ea2e87ad2f",
-        "updated": "20260623",
-        "copies": 4,
-        "n": 99
-       },
-       "B188": {
-        "section": "Drug Interactions",
-        "text": "The following are examples of some clinically significant CYP3A based drug interactions. Interactions with other drugs metabolized by the CYP3A isoform are also possible. The following CYP3A based drug interactions have been observed with erythromycin products in post-marketing experience: Ergotamine/dihydroergotamine Post-marketing reports indicate that co-administration of erythromycin with ergotamine or dihydroergotamine has been associated with acute ergot toxicity characterized by vasospasm and ischemia of the extremities and other tissues including the central nervous system.",
-        "title": "Erythromycin Ethylsuccinate (erythromycin) drug label",
-        "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=3de1e0b9-473b-44c0-a644-5fa14ad69a83",
-        "updated": "20250620",
-        "copies": 1,
-        "n": 188
        }
       }
      },
      "tool_calls": 4,
-     "tokens_in": 10511,
-     "tokens_out": 288,
+     "tokens_in": 9421,
+     "tokens_out": 284,
      "trace": [
       {
        "agent": "finder",
@@ -3448,25 +3329,19 @@
        "call": "search_label",
        "args": {
         "medicine": "B",
-        "words": "CNS depression, sedation, respiratory depression with other CNS depressants"
+        "words": "sedation, drowsiness, CNS depression, respiratory depression"
        }
       },
       {
-       "result": [
-        "B110",
-        "B163",
-        "B41",
-        "B99",
-        "B188"
-       ]
+       "result": []
       },
       {
        "agent": "finder",
        "call": "answer",
        "args": {
         "found": false,
-        "passage_a": "\"\"",
-        "passage_b": "\"\""
+        "passage_a": "",
+        "passage_b": ""
        }
       },
       {
@@ -4061,8 +3936,26 @@
      "risk": "QT prolongation",
      "ids": null,
      "done": true,
-     "problems": [],
+     "problems": [
+      "Review: passage B does not show that its own medicine causes QT prolongation."
+     ],
      "review": null,
+     "rejections": [
+      {
+       "ids": [
+        "A136",
+        "B213"
+       ],
+       "review": {
+        "cause_a": "this medicine",
+        "warns_a": "a group",
+        "cause_b": "not shown",
+        "warns_b": "nothing"
+       },
+       "problem": "Review: passage B does not show that its own medicine causes QT prolongation."
+      }
+     ],
+     "corrected": false,
      "seen": {
       "A": {
        "A136": {
@@ -4202,20 +4095,29 @@
         "copies": 1,
         "n": 383
        },
-       "B70": {
-        "section": "Drug Interactions",
-        "text": "Tricyclic Antidepressants (TCAs) : Significantly increased plasma TCA levels have been reported with the coadministration of fluvoxamine maleate and amitriptyline, clomipramine or imipramine. Caution is indicated with the coadministration of fluvoxamine maleate tablets and TCAs; plasma TCA concentrations may need to be monitored, and the dose of TCA may need to be reduced. Triptans : There have been rare postmarketing reports of serotonin syndrome with use of an SSRI and a triptan.",
+       "B54": {
+        "section": "Warnings and Precautions",
+        "text": "Evaluation of the electrocardiograms for patients with depression or OCD who participated in premarketing studies revealed no differences between fluvoxamine and placebo in the emergence of clinically important ECG changes. Patients with Hepatic Impairment - In patients with liver dysfunction, fluvoxamine clearance was decreased by approximately 30%. Patients with liver dysfunction should begin with a low dose of fluvoxamine maleate tablets and increase it slowly with careful monitoring.",
         "title": "Fluvoxamine Maleate (fluvoxamine) drug label",
         "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=9972efbb-46cd-45b7-b71c-35032311b70c",
         "updated": "20261026",
         "copies": 12,
-        "n": 70
+        "n": 54
+       },
+       "B314": {
+        "section": "Warnings and Precautions",
+        "text": "Evaluation of the electrocardiograms for patients with depression or OCD who participated in pre-marketing studies revealed no differences between fluvoxamine and placebo in the emergence of clinically important ECG changes. Patients with Hepatic Impairment: In patients with liver dysfunction, fluvoxamine clearance was decreased by approximately 30%. Patients with liver dysfunction should begin with a low dose of fluvoxamine maleate tablets and increase it slowly with careful monitoring.",
+        "title": "Fluvoxamine maleate (fluvoxamine) drug label",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=c3d59ca9-dd42-4b1c-bd2d-23eb507598b8",
+        "updated": "20260204",
+        "copies": 5,
+        "n": 314
        }
       }
      },
-     "tool_calls": 5,
-     "tokens_in": 20772,
-     "tokens_out": 384,
+     "tool_calls": 10,
+     "tokens_in": 31326,
+     "tokens_out": 961,
      "trace": [
       {
        "agent": "finder",
@@ -4255,10 +4157,22 @@
       },
       {
        "agent": "finder",
+       "text": "The fluvoxamine passages so far describe QT effects of pimozide and thioridazine, not fluvoxamine itself. I'll search for a direct statement."
+      },
+      {
+       "agent": "finder",
        "call": "search_label",
        "args": {
         "medicine": "B",
-        "words": "fluvoxamine itself QT prolongation torsades de pointes ECG"
+        "words": "fluvoxamine QT prolongation torsades de pointes ECG changes"
+       }
+      },
+      {
+       "agent": "finder",
+       "call": "search_label",
+       "args": {
+        "medicine": "B",
+        "words": "other drugs that prolong the QT interval combined with fluvoxamine"
        }
       },
       {
@@ -4271,20 +4185,111 @@
        ]
       },
       {
+       "result": [
+        "B27",
+        "B298",
+        "B135",
+        "B31",
+        "B131"
+       ]
+      },
+      {
+       "agent": "finder",
+       "call": "answer",
+       "args": {
+        "found": true,
+        "passage_a": "A136",
+        "passage_b": "B213"
+       }
+      },
+      {
+       "result": {
+        "status": "received"
+       }
+      },
+      {
+       "agent": "reviewer",
+       "call": "review",
+       "args": {
+        "cause_a": "this medicine",
+        "warns_a": "a group",
+        "cause_b": "not shown",
+        "warns_b": "nothing"
+       }
+      },
+      {
+       "result": {
+        "status": "received"
+       }
+      },
+      {
+       "agent": "finder",
+       "call": "find_warnings",
+       "args": {
+        "medicine": "B"
+       }
+      },
+      {
        "agent": "finder",
        "call": "search_label",
        "args": {
         "medicine": "B",
-        "words": "adverse reactions list cardiac disorders QT prolongation postmarketing"
+        "words": "fluvoxamine QT prolongation torsades de pointes causes QTc interval prolongation"
+       }
+      },
+      {
+       "agent": "finder",
+       "call": "find_warnings",
+       "args": {
+        "medicine": "A"
        }
       },
       {
        "result": [
-        "B31",
         "B135",
+        "B298",
+        "B27",
+        "B31",
+        "B131",
+        "B213",
+        "B233"
+       ]
+      },
+      {
+       "result": [
         "B131",
         "B383",
-        "B70"
+        "B31",
+        "B135",
+        "B27"
+       ]
+      },
+      {
+       "result": [
+        "A136",
+        "A373",
+        "A36",
+        "A289",
+        "A508",
+        "A547",
+        "A388"
+       ]
+      },
+      {
+       "agent": "finder",
+       "call": "search_label",
+       "args": {
+        "medicine": "B",
+        "words": "electrocardiogram ECG changes cardiac arrhythmia QTc increase with other drugs that prolong QT interval"
+       }
+      },
+      {
+       "result": [
+        "B27",
+        "B54",
+        "B298",
+        "B314",
+        "B131"
        ]
       },
       {
@@ -4292,8 +4297,8 @@
        "call": "answer",
        "args": {
         "found": false,
-        "passage_a": "\"\"",
-        "passage_b": "\"\""
+        "passage_a": "",
+        "passage_b": ""
        }
       },
       {
@@ -4303,7 +4308,7 @@
       }
      ],
      "passages": [],
-     "rejected": false
+     "rejected": true
     }
    ],
    "agent_failed": false,
@@ -4599,12 +4604,39 @@
    ],
    "kind": "shared-risk",
    "risk": "high potassium",
-   "match": "nothing",
-   "grade": "nothing",
-   "route": null,
-   "passages": [],
+   "match": "shared risk",
+   "grade": "right risk",
+   "route": "agent",
+   "passages": [
+    {
+     "label_of": "trimethoprim",
+     "mentions": "lisinopril",
+     "title": "TRIMETHOPRIM (trimethoprim) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=e53ccf1b-315f-4454-824e-f69769908597",
+     "updated": "20261115",
+     "section": "Adverse Reactions",
+     "text": "Hypersensitivity Rare reports of exfoliative dermatitis, erythema multiforme, Stevens-Johnson syndrome, toxic epidermal necrolysis (Lyell Syndrome), and anaphylaxis have been received. Gastrointestinal Epigastric distress, nausea, vomiting, and glossitis. Elevation of serum transaminase and bilirubin has been noted, but the significance of this finding is unknown. Cholestatic jaundice has been rarely reported. Hematologic Thrombocytopenia, leukopenia, neutropenia, megaloblastic anemia, and methemoglobinemia . Metabolic Hyperkalemia, hyponatremia. Neurologic Aseptic meningitis has been rarely reported. Miscellaneous Fever, and increases in BUN and serum creatinine levels.",
+     "match": "shared risk",
+     "term": "Hyperkal",
+     "risk": "high potassium"
+    },
+    {
+     "label_of": "lisinopril",
+     "mentions": "trimethoprim",
+     "title": "LISINOPRIL (lisinopril) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=4aa518e1-d989-1fde-e054-00144ff88e88",
+     "updated": "20261208",
+     "section": "Warnings and Precautions",
+     "text": "5.5 Hyperkalemia Serum potassium should be monitored periodically in patients receiving Lisinopril. Drugs that inhibit the renin angiotensin system can cause hyperkalemia. Risk factors for the development of hyperkalemia include renal insufficiency, diabetes mellitus, and the concomitant use of potassium-sparing diuretics, potassium supplements and/or potassium-containing salt substitutes [see Drug Interactions (7.1) ].",
+     "match": "shared risk",
+     "term": "Hyperkal",
+     "risk": "high potassium"
+    }
+   ],
    "labels_checked": [
+    "LISINOPRIL (lisinopril) drug label",
     "Qbrelis (lisinopril) drug label",
+    "TRIMETHOPRIM (trimethoprim) drug label",
     "Trimethoprim (trimethoprim) drug label"
    ],
    "agent_runs": [
@@ -4616,7 +4648,7 @@
      "risk": "high potassium",
      "ids": [
       "A27",
-      "B196"
+      "B13"
      ],
      "done": true,
      "problems": [
@@ -4625,9 +4657,25 @@
      "review": {
       "cause_a": "this medicine",
       "warns_a": "nothing",
-      "cause_b": "another medicine",
+      "cause_b": "this medicine",
       "warns_b": "a group"
      },
+     "rejections": [
+      {
+       "ids": [
+        "A27",
+        "B196"
+       ],
+       "review": {
+        "cause_a": "this medicine",
+        "warns_a": "nothing",
+        "cause_b": "another medicine",
+        "warns_b": "a group"
+       },
+       "problem": "Review: passage B does not show that its own medicine causes high potassium."
+      }
+     ],
+     "corrected": false,
      "seen": {
       "A": {
        "A15": {
@@ -4656,6 +4704,78 @@
         "updated": "20261117",
         "copies": 2,
         "n": 18
+       },
+       "A16": {
+        "section": "Precautions",
+        "text": "Because elderly patients are more likely to have decreased renal function, care should be taken in dose selection, and it may be useful to monitor potassium concentrations and to monitor renal function by calculating creatinine clearance.",
+        "title": "Trimethoprim (trimethoprim) drug label",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=5eb9dc80-229b-3581-e063-6394a90aa244",
+        "updated": "20261117",
+        "copies": 7,
+        "n": 16
+       },
+       "A34": {
+        "section": "Precautions",
+        "text": "Skipping doses or not completing the full course of therapy may (1) decrease the effectiveness of the immediate treatment and (2) increase the likelihood that bacteria will develop resistance and will not be treatable by trimethoprim tablets or other antibacterial drugs in the future. Diarrhea is a common problem caused by antibiotics which usually ends when the antibiotic is discontinued. Sometimes after starting treatment with antibiotics, patients can develop watery and bloody stools (with and without stomach cramps and fever) even as late as two or more months after having taken the last dose of the antibiotic.",
+        "title": "Trimethoprim (trimethoprim) drug label",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=f756f4be-3cda-ab98-e053-6294a90a1424",
+        "updated": "20230320",
+        "copies": 2,
+        "n": 34
+       },
+       "A7": {
+        "section": "Precautions",
+        "text": "Skipping doses or not completing the full course of therapy may (1) decrease the effectiveness of the immediate treatment and (2) increase the likelihood that bacteria will develop resistance and will not be treatable by trimethoprim tablets, USP or other antibacterial drugs in the future. Diarrhea is a common problem caused by antibiotics which usually ends when the antibiotic is discontinued. Sometimes after starting treatment with antibiotics, patients can develop watery and bloody stools (with and without stomach cramps and fever) even as late as two or more months after having taken the last dose of the antibiotic.",
+        "title": "Trimethoprim (trimethoprim) drug label",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=5eb9dc80-229b-3581-e063-6394a90aa244",
+        "updated": "20261117",
+        "copies": 4,
+        "n": 7
+       },
+       "A23": {
+        "section": "Precautions",
+        "text": "Skipping doses or not completing the full course of therapy may (1) decrease the effectiveness of the immediate treatment and (2) increase the likelihood that bacteria will develop resistance and will not be treatable by trimethoprim tablets or other antibacterial drugs in the future. Diarrhea is a common problem caused by antibiotics which usually ends when the antibiotic is discontinued. Sometimes after starting treatment with antibiotics, patients can develop watery and bloody stools (with and without stomach cramps and fever) even as late as two or more months after having taken the last dose of the antibiotic. If this occurs, patients should contact their physician as soon as possible.",
+        "title": "TRIMETHOPRIM (trimethoprim) drug label",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=e53ccf1b-315f-4454-824e-f69769908597",
+        "updated": "20261115",
+        "copies": 1,
+        "n": 23
+       },
+       "A8": {
+        "section": "Precautions",
+        "text": "If this occurs, patients should contact their physician as soon as possible. Drug Interactions Trimethoprim may inhibit the hepatic metabolism of phenytoin. Trimethoprim, given at a common clinical dosage, increased the phenytoin half-life by 51% and decreased the phenytoin metabolic clearance rate by 30%. When administering these drugs concurrently, one should be alert for possible excessive phenytoin effect. Drug/Laboratory Test Interactions Trimethoprim can interfere with a serum methotrexate assay as determined by the Competitive Binding Protein Technique (CBPA) when a bacterial dihydrofolate reductase is used as the binding protein.",
+        "title": "Trimethoprim (trimethoprim) drug label",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=5eb9dc80-229b-3581-e063-6394a90aa244",
+        "updated": "20261117",
+        "copies": 4,
+        "n": 8
+       },
+       "A24": {
+        "section": "Precautions",
+        "text": "Drug Interactions Trimethoprim may inhibit the hepatic metabolism of phenytoin. Trimethoprim, given at a common clinical dosage, increased the phenytoin half-life by 51% and decreased the phenytoin metabolic clearance rate by 30%. When administering these drugs concurrently, one should be alert for possible excessive phenytoin effect. Drug/Laboratory Test Interactions Trimethoprim can interfere with a serum methotrexate assay as determined by the Competitive Binding Protein Technique (CBPA) when a bacterial dihydrofolate reductase is used as the binding protein. No interference occurs, however, if methotrexate is measured by a radioimmunoassay (RIA).",
+        "title": "TRIMETHOPRIM (trimethoprim) drug label",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=e53ccf1b-315f-4454-824e-f69769908597",
+        "updated": "20261115",
+        "copies": 1,
+        "n": 24
+       },
+       "A35": {
+        "section": "Precautions",
+        "text": "If this occurs, patients should contact their physician as soon as possible DRUG INTERACTIONS Trimethoprim may inhibit the hepatic metabolism of phenytoin. Trimethoprim, given at a common clinical dosage, increased the phenytoin half-life by 51% and decreased the phenytoin metabolic clearance rate by 30%. When administering these drugs concurrently, one should be alert for possible excessive phenytoin effect DRUG & OR LABORATORY TEST INTERACTIONS Trimethoprim can interfere with a serum methotrexate assay as determined by the Competitive Binding Protein Technique (CBPA) when a bacterial dihydrofolate reductase is used as the binding protein.",
+        "title": "Trimethoprim (trimethoprim) drug label",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=f756f4be-3cda-ab98-e053-6294a90a1424",
+        "updated": "20230320",
+        "copies": 2,
+        "n": 35
+       },
+       "A4": {
+        "section": "Drug Interactions",
+        "text": "Drug Interactions Trimethoprim may inhibit the hepatic metabolism of phenytoin. Trimethoprim, given at a common clinical dosage, increased the phenytoin half-life by 51% and decreased the phenytoin metabolic clearance rate by 30%. When administering these drugs concurrently, one should be alert for possible excessive phenytoin effect.",
+        "title": "Trimethoprim (trimethoprim) drug label",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=5eb9dc80-229b-3581-e063-6394a90aa244",
+        "updated": "20261117",
+        "copies": 7,
+        "n": 4
        }
       },
       "B": {
@@ -4721,12 +4841,21 @@
         "updated": "20261208",
         "copies": 153,
         "n": 31
+       },
+       "B113": {
+        "section": "Warnings and Precautions",
+        "text": "5.5 Hyperkalemia Serum potassium should be monitored periodically in patients receiving QBRELIS. Drugs that inhibit the renin-angiotensin system can cause hyperkalemia. Risk factors for the development of hyperkalemia include renal insufficiency, diabetes mellitus, and the concomitant use of potassium-sparing diuretics, potassium supplements and/or potassium-containing salt substitutes [see Drug Interactions ( 7.1 )] .",
+        "title": "Qbrelis (lisinopril) drug label",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=9f6e4e57-a489-4b36-b093-b93865d3717c",
+        "updated": "20251216",
+        "copies": 1,
+        "n": 113
        }
       }
      },
-     "tool_calls": 3,
-     "tokens_in": 7151,
-     "tokens_out": 326,
+     "tool_calls": 9,
+     "tokens_in": 27923,
+     "tokens_out": 953,
      "trace": [
       {
        "agent": "finder",
@@ -4762,6 +4891,40 @@
       },
       {
        "agent": "finder",
+       "call": "search_label",
+       "args": {
+        "medicine": "A",
+        "words": "potassium-sparing diuretics, ACE inhibitors, or potassium supplements increase serum potassium hyperkalemia"
+       }
+      },
+      {
+       "result": [
+        "A16",
+        "A15",
+        "A34",
+        "A7",
+        "A23"
+       ]
+      },
+      {
+       "agent": "finder",
+       "call": "search_label",
+       "args": {
+        "medicine": "A",
+        "words": "drug interactions amiloride triamterene spironolactone hyperkalemia"
+       }
+      },
+      {
+       "result": [
+        "A8",
+        "A24",
+        "A35",
+        "A4",
+        "A15"
+       ]
+      },
+      {
+       "agent": "finder",
        "call": "answer",
        "args": {
         "found": true,
@@ -4788,10 +4951,113 @@
        "result": {
         "status": "received"
        }
+      },
+      {
+       "agent": "finder",
+       "call": "find_warnings",
+       "args": {
+        "medicine": "B"
+       }
+      },
+      {
+       "agent": "finder",
+       "call": "search_label",
+       "args": {
+        "medicine": "B",
+        "words": "hyperkalemia serum potassium increases lisinopril causes elevated potassium"
+       }
+      },
+      {
+       "agent": "finder",
+       "call": "find_warnings",
+       "args": {
+        "medicine": "A"
+       }
+      },
+      {
+       "result": [
+        "B81",
+        "B185",
+        "B196",
+        "B140",
+        "B13",
+        "B151",
+        "B31"
+       ]
+      },
+      {
+       "result": [
+        "B81",
+        "B196",
+        "B13",
+        "B113",
+        "B140"
+       ]
+      },
+      {
+       "result": [
+        "A15",
+        "A27",
+        "A18"
+       ]
+      },
+      {
+       "agent": "finder",
+       "call": "answer",
+       "args": {
+        "found": true,
+        "passage_a": "A27",
+        "passage_b": "B13"
+       }
+      },
+      {
+       "result": {
+        "status": "received"
+       }
+      },
+      {
+       "agent": "reviewer",
+       "call": "review",
+       "args": {
+        "cause_a": "this medicine",
+        "warns_a": "nothing",
+        "cause_b": "this medicine",
+        "warns_b": "a group"
+       }
+      },
+      {
+       "result": {
+        "status": "received"
+       }
       }
      ],
-     "passages": [],
-     "rejected": true
+     "passages": [
+      {
+       "label_of": "trimethoprim",
+       "mentions": "lisinopril",
+       "title": "TRIMETHOPRIM (trimethoprim) drug label",
+       "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=e53ccf1b-315f-4454-824e-f69769908597",
+       "updated": "20261115",
+       "section": "Adverse Reactions",
+       "text": "Hypersensitivity Rare reports of exfoliative dermatitis, erythema multiforme, Stevens-Johnson syndrome, toxic epidermal necrolysis (Lyell Syndrome), and anaphylaxis have been received. Gastrointestinal Epigastric distress, nausea, vomiting, and glossitis. Elevation of serum transaminase and bilirubin has been noted, but the significance of this finding is unknown. Cholestatic jaundice has been rarely reported. Hematologic Thrombocytopenia, leukopenia, neutropenia, megaloblastic anemia, and methemoglobinemia . Metabolic Hyperkalemia, hyponatremia. Neurologic Aseptic meningitis has been rarely reported. Miscellaneous Fever, and increases in BUN and serum creatinine levels.",
+       "match": "shared risk",
+       "term": "Hyperkal",
+       "risk": "high potassium"
+      },
+      {
+       "label_of": "lisinopril",
+       "mentions": "trimethoprim",
+       "title": "LISINOPRIL (lisinopril) drug label",
+       "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=4aa518e1-d989-1fde-e054-00144ff88e88",
+       "updated": "20261208",
+       "section": "Warnings and Precautions",
+       "text": "5.5 Hyperkalemia Serum potassium should be monitored periodically in patients receiving Lisinopril. Drugs that inhibit the renin angiotensin system can cause hyperkalemia. Risk factors for the development of hyperkalemia include renal insufficiency, diabetes mellitus, and the concomitant use of potassium-sparing diuretics, potassium supplements and/or potassium-containing salt substitutes [see Drug Interactions (7.1) ].",
+       "match": "shared risk",
+       "term": "Hyperkal",
+       "risk": "high potassium"
+      }
+     ],
+     "rejected": false
     }
    ],
    "agent_failed": false,

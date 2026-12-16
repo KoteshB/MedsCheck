@@ -236,7 +236,7 @@ Related: [prd.md](prd.md), [roadmap.md](roadmap.md), [architecture.md](architect
   - Qdrant: rejected, because its local mode lets only one process open the data.
   - Searching all labels for every pair: rejected, because the chosen label is the better source when it has an answer.
 - **Result:** on the hard pairs, 31 of 39 show the right risk with the index and 30 without it, on the same openFDA data (2026-12-15). The gain is metoprolol + diphenhydramine. The pairs expected to return nothing still return nothing (1 of 1, and 5 of 5 in `eval_interactions.py`).
-- **Known limit:** a match is a mention, not a risk. Among other pairs of the 80 medicines, the index found a passage for 118 pairs that one label leaves empty. Read by hand (one reader, not a clinician), about half state or suggest an interaction. The rest say there is no effect, or mention the medicine for another reason, such as "aspirin hypersensitivity" in a warning about a dye. The explanation step has to tell these apart. On 30 of the 118, picked at random, it never turned a "no effect" passage into a warning: 12 were correctly left without a risk, 5 were "unable to find the answer", and 13 became findings, about 4 of them minor (such as "slightly decreased" absorption).
+- **Known limit:** a match is a mention, not a risk. Among other pairs of the 80 medicines, the index found a passage for 118 pairs that one label leaves empty. Read by the AI assistant that built it, about half state or suggest an interaction. The rest say there is no effect, or mention the medicine for another reason, such as "aspirin hypersensitivity" in a warning about a dye. The explanation step has to tell these apart. On 30 of the 118, picked at random, it never turned a "no effect" passage into a warning: 12 were correctly left without a risk, 5 were "unable to find the answer", and 13 became findings, about 4 of them minor (such as "slightly decreased" absorption).
 
 ## D20: Investigator agents for risks that two labels share
 
@@ -251,19 +251,21 @@ Related: [prd.md](prd.md), [roadmap.md](roadmap.md), [architecture.md](architect
   | Gate | Code | Refuses any passage our tools did not return in this run, or that breaks the rule for that risk. One retry |
   | Reviewer | Claude Haiku 5.5 agent, no tools | Sees only the two passages and fills in a form: what causes the risk, and what the label warns about combining |
   | Decision on the form | Code | Both medicines must cause the risk, and a label must warn about a group of medicines. For sedation and bleeding both labels must |
+  | Second try | Code, then the finder | After a rejection, the finder is told why in a sentence written by code and may choose once more. It can't choose the same two passages again |
   | Explanation | Claude Opus 5.5 (D1) | Explains the pair. Code drops a shared risk that is not quoted word for word from both labels (D4) |
 
 - **Framework:** a Google ADK `Workflow`, so the order of the steps is fixed in code and only the search is left to the agent.
 - **Models:** Haiku 5.5 for both agents, at medium effort. One run costs about $0.001. OpenAI is used only for the embeddings of the index (D19).
-- **Errors:** a run that fails or reaches its limit of 8 model calls counts as "did not finish", never as "nothing found". The cause is logged. Those logs, and the explanation step's, can contain medicine names. This was accepted for the prototype on 2026-12-16. It departs from the PRD, which says no part of a list may appear in a log, so it must be decided again before patients use the tool. Medicine lists are still not stored.
-- **Security:** `eval_agent.py` tests the code gates offline with a scripted model that misbehaves (23 of 23 pass). With instructions planted in a label, the real agents followed them in 0 of 25 runs, and found a real warning in 5 of 5.
+- **Errors:** a run that fails or reaches its limit of 14 model calls counts as "did not finish", never as "nothing found". The cause is logged. Those logs, and the explanation step's, can contain medicine names. This was accepted for the prototype on 2026-12-16. It departs from the PRD, which says no part of a list may appear in a log, so it must be decided again before patients use the tool. Medicine lists are still not stored.
+- **Security:** `eval_agent.py` tests the code gates offline with a scripted model that misbehaves (27 of 27 pass). With instructions planted in a label, the real agents followed them in 0 of 25 runs, and found a real warning in 5 of 5.
 - **Results** (openFDA data of 2026-12-15):
-  - Hard pairs: 31 of 39 without the agents. With the finder only: 38, 37 and 38 in three runs. With finder and reviewer: 38, 36, 36 and 37 (the last one is saved in `poc/api/eval_results/hard_pairs_step4.json`).
-  - 160 other pairs of the 80 eval medicines, not used while building: the finder found 33 shared risks. The reviewer rejected 6, of which 4 rightly, 1 debatable and 1 wrongly (losartan + trimethoprim). The 27 kept are all stated by both labels. Read by one person who is not a clinician.
+  - Hard pairs: 31 of 39 without the agents. With the finder only: 38, 37 and 38 in three runs. With finder and reviewer: 38, 36, 36 and 37. With the second try as well: 38, 38, 37 and 38 (the last one is saved in `poc/api/eval_results/hard_pairs_step4.json`).
+  - 160 other pairs of the 80 eval medicines, not used while building: the finder found 33 shared risks. The reviewer rejected 6, of which 4 rightly, 1 debatable and 1 wrongly (losartan + trimethoprim). The 27 kept are all stated by both labels. This is the reading of the AI assistant that built the step, not an independent review.
+  - The second try, on those 160 pairs and 160 new ones: the reviewer rejected 9 first choices and the second try replaced 3 of them. 57 findings were kept. They have not been reviewed: an independent AI review was tried, and a safety filter stopped it before it gave any verdict.
   - Explanations of the 40 hard pairs: 37 of 40 right, with every quote verified. The three others say "unable to find the answer" or have no passage.
 - **Known limits:**
-  - Results vary between runs. Escitalopram + hydroxychloroquine is found about one time in two, because escitalopram's label gives only study figures. When it is found, the explanation step may still decline.
-  - The reviewer sometimes reads "lisinopril with potassium-sparing diuretics may raise potassium" as a risk of the diuretic only, and drops trimethoprim + lisinopril. Nothing sends the finder back for a better passage after a rejection.
+  - Results vary between runs. Escitalopram + hydroxychloroquine is found about two times in three, because escitalopram's label gives only study figures. When it is found, the explanation step may still decline.
+  - The reviewer sometimes reads "lisinopril with potassium-sparing diuretics may raise potassium" as a risk of the diuretic only. That dropped trimethoprim + lisinopril in three of four runs, and is why the second try was added.
   - Only these five risks are covered.
   - The expected answers are not reviewed by a clinician, so these numbers are not an accuracy claim.
 - **Alternatives considered:**

@@ -14,6 +14,8 @@ that has one right answer:
      answer is "not found" and the workflow ends.
   4. The reviewer gets the two passages and nothing else: no tools, not the finder's reasoning.
      It fills in a form about each passage. check_review() decides from the form, in code.
+  5. After a rejection the finder gets one more try. It is told why, in a sentence written by
+     code, and may not choose the same two passages again. Steps 3 and 4 then run again.
 
 The rule: one label must warn about combining the medicine with others because of the risk. For
 sedation and bleeding both must, because many labels mention drowsiness or some kind of bleeding.
@@ -39,8 +41,9 @@ import label_index
 
 MODEL = os.environ.get("MEDSCHECK_AGENT_MODEL") or "claude-haiku-5-5"
 EFFORT = "medium"
-MAX_MODEL_CALLS = 8  # per pair and risk
-REVIEW = True  # False: keep what the reviewer rejects, to measure what it adds
+MAX_MODEL_CALLS = 14  # per pair and risk, both tries together
+TRIES = 2  # how often the finder may choose, if the reviewer rejects its choice
+REVIEW = True  # False: end after the gate, to measure what the reviewer adds
 TOP = 5  # passages a search returns, plus up to 2 from the list of side effects
 
 # The risks the agents may investigate.
@@ -266,11 +269,13 @@ def _tools(x: dict, y: dict, risk: str, run: dict) -> list:
         """
         run["tool_calls"] += 1
         problem = check_answer(risk, run["seen"], passage_a, passage_b) if found else None
-        if problem and not run["problems"]:
-            run["problems"].append(problem)
-            return {"error": problem + " Choose other passages, or answer that nothing was found."}
+        if found and (passage_a, passage_b) in [r["ids"] for r in run["rejections"]]:
+            problem = "The reviewer already rejected these two passages."
         if problem:
             run["problems"].append(problem)
+            if not run["corrected"]:
+                run["corrected"] = True  # one correction per try
+                return {"error": problem + " Choose other passages, or answer that nothing was found."}
         elif found:
             run["ids"] = (passage_a, passage_b)
         run["done"] = True
@@ -282,8 +287,8 @@ def _tools(x: dict, y: dict, risk: str, run: dict) -> list:
     return [find_warnings, search_label, answer]
 
 
-def _workflow(x: dict, y: dict, risk: str, run: dict, model):
-    """finder -> gate (code) -> reviewer, or the end if the finder has no valid answer."""
+def _workflow(x: dict, y: dict, risk: str, task: str, run: dict, model):
+    """finder -> gate (code) -> reviewer -> decide (code) -> the end, or the finder once more."""
     from google.adk import Agent
     from google.adk.events import Event
     from google.adk.models.anthropic_llm import AnthropicGenerateContentConfig
@@ -291,14 +296,31 @@ def _workflow(x: dict, y: dict, risk: str, run: dict, model):
     from google.adk.workflow import START, FunctionNode, Workflow
 
     def gate():
-        if not run["ids"]:
-            return Event(route="stop", output="No valid answer.")
+        if not run["ids"] or not REVIEW:
+            return Event(route="stop", output="No valid answer." if not run["ids"] else "Accepted, not reviewed.")
         a, b = (run["seen"][k][pid] for k, pid in zip("AB", run["ids"]))
         rule = RISKS[risk]
         return Event(route="review", output=(
             f"Risk: {risk}\nThis is another kind of event, so it does not show the risk: {rule['not_this']}.\n\n"
             f'<passage id="A" medicine="{x["name"]}" section="{a["section"]}">\n{_escape(a["text"])}\n</passage>\n'
             f'<passage id="B" medicine="{y["name"]}" section="{b["section"]}">\n{_escape(b["text"])}\n</passage>'))
+
+    def decide():
+        form, run["review"] = run["review"], None
+        problem = check_review(risk, form) if form else "Review: no answer."
+        if not problem:
+            run["review"] = form
+            return Event(route="stop", output="Accepted.")
+        run["problems"].append(problem)
+        run["rejections"].append({"ids": run["ids"], "review": form, "problem": problem})
+        a, b = run["ids"]
+        run["ids"], run["corrected"] = None, False
+        if len(run["rejections"]) >= TRIES:
+            return Event(route="stop", output="Rejected.")
+        return Event(route="again", output=(
+            f"{task}\n\nThis is your second and last try. You chose {a} and {b}, and a reviewer rejected them. "
+            f"{problem} Look for a clearer passage in the labels of that medicine. If there is none, answer with "
+            "found set to false."))
 
     def end():
         return "done"
@@ -324,8 +346,10 @@ def _workflow(x: dict, y: dict, risk: str, run: dict, model):
                    tools=_tools(x, y, risk, run))
     reviewer = Agent(name="reviewer", model=model, instruction=REVIEW_INSTRUCTION, generate_content_config=config,
                      include_contents="none", tools=[review])  # sees the gate's output only
-    gate_node, stop = FunctionNode(func=gate, name="gate"), FunctionNode(func=end, name="stop")
-    return Workflow(name="investigator", edges=[(START, finder, gate_node, {"review": reviewer, "stop": stop})])
+    gate_node, decide_node, stop = (FunctionNode(func=f, name=f.__name__) for f in (gate, decide, end))
+    return Workflow(name="investigator", edges=[
+        (START, finder, gate_node, {"review": reviewer, "stop": stop}),
+        (reviewer, decide_node, {"again": finder, "stop": stop})])
 
 
 async def _run(x: dict, y: dict, risk: str) -> dict:
@@ -335,15 +359,15 @@ async def _run(x: dict, y: dict, risk: str) -> dict:
     from google.genai import types
 
     run = {"pair": [x["name"], y["name"]], "risk": risk, "ids": None, "done": False, "problems": [], "review": None,
-           "seen": {"A": {}, "B": {}}, "tool_calls": 0, "tokens_in": 0, "tokens_out": 0, "trace": []}
-    model = AnthropicLlm(model=MODEL)
-    runner = InMemoryRunner(node=_workflow(x, y, risk, run, model), app_name="medscheck")
-    session = await runner.session_service.create_session(app_name="medscheck", user_id="local")
+           "rejections": [], "corrected": False, "seen": {"A": {}, "B": {}}, "tool_calls": 0, "tokens_in": 0, "tokens_out": 0, "trace": []}
     rule = RISKS[risk]
     task = (f"Medicine A: {x['name']}\nMedicine B: {y['name']}\nRisk: {risk}\n"
             f"{'Both passages' if rule['both'] else 'At least one passage'} must warn about combining.\n"
             f"Does not count: {rule['not_this']}."
             + (f" One passage may come from the {SIDE_EFFECTS} section." if rule["side_effect"] else ""))
+    model = AnthropicLlm(model=MODEL)
+    runner = InMemoryRunner(node=_workflow(x, y, risk, task, run, model), app_name="medscheck")
+    session = await runner.session_service.create_session(app_name="medscheck", user_id="local")
     try:
         async for event in runner.run_async(
                 user_id="local", session_id=session.id, run_config=RunConfig(max_llm_calls=MAX_MODEL_CALLS),
@@ -377,14 +401,9 @@ def investigate(x: dict, y: dict, risk: str) -> dict:
     except Exception as e:  # network, credentials, rate limit, too many calls
         log.error("Agent run failed for %s + %s, %s: %s: %s", x["name"], y["name"], risk, type(e).__name__, e)
         raise e if isinstance(e, AgentUnavailable) else AgentUnavailable(f"{type(e).__name__}: {e}") from e
-    run["passages"] = []
-    rejected = None
+    run["passages"] = []  # only what passed the gate and the reviewer: decide() clears the rest
+    run["rejected"] = bool(run["rejections"]) and not run["ids"]
     if run["ids"]:
-        rejected = check_review(risk, run["review"]) if run["review"] else "The reviewer gave no answer."
-        if rejected:
-            run["problems"].append(rejected)
-    run["rejected"] = bool(rejected)
-    if run["ids"] and (REVIEW is False or not rejected):
         for key, pid, ing, other in (("A", run["ids"][0], x, y), ("B", run["ids"][1], y, x)):
             p = run["seen"][key][pid]
             term = re.search(RISKS[risk]["words"], p["text"], re.I).group(0)
