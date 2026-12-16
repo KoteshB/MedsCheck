@@ -26,8 +26,9 @@ Two rules:
   - Citalopram + ondansetron passes only on QT prolongation. Serotonin syndrome is also a real
     risk there, but counting it would hide that the heart rhythm risk was missed.
   - Labels of combination products are not evidence for one of their ingredients, because the
-    warning may come from the other one. So fluoxetine + dextromethorphan stays a miss, although
-    the dextromethorphan + quinidine label names fluoxetine.
+    warning may come from the other one. So the dextromethorphan + quinidine label, which names
+    fluoxetine, does not count. Since D23, fluoxetine + dextromethorphan is found through
+    single-ingredient labels of other medicines instead.
 
 Calls NLM and openFDA with these synthetic generic names. Run from poc/api:
     .venv/bin/python eval_hard_pairs.py                 (add -v to print the passages)
