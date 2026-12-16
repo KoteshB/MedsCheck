@@ -24,11 +24,12 @@ Related: [prd.md](prd.md), [roadmap.md](roadmap.md), [architecture.md](architect
 | D16 | Hosting for public use: invite-only pilot first, on Google Cloud Run in Mumbai | Proposed |
 | D17 | Local keys in a git-ignored `.env` file; a secret store when hosted | Accepted |
 | D18 | Wider label selection: Precautions sections count, homeopathic products do not, iron salts are searched as "iron" | Accepted (extends D14) |
-| D19 | When the chosen labels say nothing about a pair, search all labels of both medicines in a prebuilt index | Accepted for the PoC, off by default (extends D14) |
-| D20 | Investigator agents for risks that two labels share | Accepted for the PoC, off by default |
+| D19 | When the chosen labels say nothing about a pair, search all labels of both medicines in a prebuilt index | Accepted for the PoC, on by default since D24 (extends D14) |
+| D20 | Investigator agents for risks that two labels share | Accepted for the PoC, on by default since D24 |
 | D21 | Phoenix traces, for test pairs only | Accepted |
 | D22 | A local copy of RxNorm for name lookup, and an MCP server over it | Built, both parts off by default |
 | D23 | One passage may come from a third medicine's label, with the quote still required | Accepted for the PoC, on when the agents are on (extends D20) |
+| D24 | The search of all labels and the agents are on by default | Accepted for the PoC |
 
 ---
 
@@ -261,7 +262,7 @@ Related: [prd.md](prd.md), [roadmap.md](roadmap.md), [architecture.md](architect
 - **Framework:** a Google ADK `Workflow`, so the order of the steps is fixed in code and only the search is left to the agent.
 - **Models:** Haiku 5.5 for both agents, at medium effort. One run costs about $0.001. OpenAI is used only for the embeddings of the index (D19).
 - **Errors:** a run that fails or reaches its limit of 14 model calls counts as "did not finish", never as "nothing found". The cause is logged. Those logs, and the explanation step's, can contain medicine names. This was accepted for the prototype on 2026-12-16. It departs from the PRD, which says no part of a list may appear in a log, so it must be decided again before patients use the tool. Medicine lists are still not stored.
-- **What reaches the model provider:** before the agents, a pair with no passage was never sent to a model. With the agents on, the two names of such a pair (never the whole list) go to Anthropic when both labels mention one of the six risks. Accepted for the prototype on 2026-12-16, with the agents off by default. It must be decided again before patients use the tool, together with the retention question in D8.
+- **What reaches the model provider:** before the agents, a pair with no passage was never sent to a model. With the agents on, the two names of such a pair (never the whole list) go to Anthropic when both labels mention one of the six risks. Accepted for the prototype on 2026-12-16; the agents are on by default since D24. It must be decided again before patients use the tool, together with the retention question in D8.
 - **Security:** `eval_agent.py` tests the code gates offline with a scripted model that misbehaves (34 of 34 pass, 40 of 40 with the checks of D22, and 49 of 49 with those of D23). With instructions planted in a label, the real agents followed them in 0 of 25 runs, and found a real warning in 5 of 5.
 - **Results** (openFDA data of 2026-12-15):
   - Hard pairs: 31 of 39 without the agents. With the finder only: 38, 37 and 38 in three runs. With finder and reviewer: 38, 36, 36 and 37. With the second try as well: 38, 38, 37 and 38 (the last one is saved in `poc/api/eval_results/hard_pairs_step4.json`).
@@ -334,3 +335,16 @@ Related: [prd.md](prd.md), [roadmap.md](roadmap.md), [architecture.md](architect
   - Reading a warning about MAOIs as a warning about serotonin: rejected. 175 ingredients in the index warn about MAOIs and 86 of them never mention serotonin anywhere, so the rule would be right for a few medicines and wrong for dozens.
   - Letting an expert agent explain such a pair from its own medical knowledge, marked with a warning: **open**, not built. It would show a claim our code cannot check, which D2 and the product promise exclude. It needs its own decision.
   - Using a combination product's label (for example dextromethorphan with bupropion): rejected, because the risk may come from the other ingredient.
+
+## D24: The search of all labels and the agents are on by default
+
+- **Status:** Accepted for the PoC, 2026-12-16. Extends D19 and D20, which were off by default.
+- **Decision:** `MEDSCHECK_DEEP_SEARCH` and `MEDSCHECK_AGENT` are on unless set to `0`. Left empty, each is on when the packages in `requirements-agent.txt` are installed; without them the API starts with both off and says why. Set to `1` without the packages, the API refuses to start. The agents need the search of all labels, so `MEDSCHECK_AGENT=1` with `MEDSCHECK_DEEP_SEARCH=0` is refused too. The install command in `poc/README.md` now installs both requirement files.
+- **Why:** off, the demo shows the old results: 28 of the 39 hard pairs with the right risk instead of 39, while the steps that find the rest are built, measured and cheap (an agent run costs about $0.001). Off by default was a precaution while they were being built. The 20 quiet pairs of the two new rounds gave no false alarm with them on.
+- **Without the label index** (`label_index.db`, about 1 GB, not in git): the search still works, fetching each medicine's labels from openFDA the first time (measured 5 to 19 s per medicine, then kept in memory for a day), by words only, and the agents cannot use another medicine's label (D23). The API says so at startup.
+- **What it changes for privacy:** with the agents on, the two names of a pair with no passage go to Anthropic when both labels mention one of the six risks (D20). The explanation step already sends the pairs that have passages to Anthropic. Accepted for the prototype, to be decided again before patients use the tool.
+- **Checked with the new defaults, 2026-12-16:** hard pairs 39 of 39 with the right risk and the control quiet (`eval_results/hard_pairs_d24_defaults.json`), known pairs 23 of 23, no-interaction pairs 5 of 5, duplicate lists 18 of 18, agent gates 49 of 49, verifier 21 of 21. On the website, haloperidol + azithromycin, fluoxetine + dextromethorphan and metoprolol + diphenhydramine each showed a finding with every quote checked, 30 to 45 s per check with the label index.
+- **Alternatives considered:**
+  - Keep both off and document how to switch them on: rejected, because the demo would not show what the branch measures.
+  - On only when the label index exists: rejected, because the search works without it, only slower.
+  - One requirements file: rejected for now, so the base API still installs and runs without the extra packages.

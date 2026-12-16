@@ -26,7 +26,7 @@ To install and run each server by hand:
 API (port 8000):
 
     cd api
-    /opt/anaconda3/bin/python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+    /opt/anaconda3/bin/python3 -m venv .venv && .venv/bin/pip install -r requirements.txt -r requirements-agent.txt
     .venv/bin/uvicorn main:app --port 8000 --no-access-log
 
 Web (port 5173, proxies `/api` to the API):
@@ -71,8 +71,8 @@ Then fill in what you need. Empty values use the defaults. The file is git-ignor
 |---|---|---|
 | `ANTHROPIC_API_KEY` | none | Key for the explanation step. Billed to your Claude Console organization. Alternative: leave it empty and run `ant auth login` once (install with `brew install anthropics/tap/ant`) |
 | `OPENFDA_API_KEY` | none | Optional. Raises openFDA's limit from 1,000 to 120,000 requests a day (free key from open.fda.gov) |
-| `MEDSCHECK_DEEP_SEARCH` | off | `1` searches all labels of both medicines when the chosen ones say nothing (D19). Needs `.venv/bin/pip install -r requirements-agent.txt` |
-| `MEDSCHECK_AGENT` | off | `1` also lets two agents look for serious risks that both labels share (D20). Turn on `MEDSCHECK_DEEP_SEARCH` too |
+| `MEDSCHECK_DEEP_SEARCH` | on | Searches all labels of both medicines when the chosen ones say nothing (D19, D24). `0` turns it off. On only when the packages in `requirements-agent.txt` are installed; otherwise the API starts with it off and says why. Fast with `label_index.db`, see below; without it, each medicine's labels are fetched from openFDA the first time (5 to 20 s) |
+| `MEDSCHECK_AGENT` | on | Lets two agents look for serious risks that both labels share (D20, D24). `0` turns them off. Needs the search above |
 | `MEDSCHECK_LOCAL_RXNORM` | off | `1` looks names up in a local copy of RxNorm first, and asks NLM only for names it doesn't have (D22). Build it once: download `RxNorm_full_prescribe_*.zip` ("Current Prescribable Content", no licence needed) from [NLM](https://www.nlm.nih.gov/research/umls/rxnorm/docs/rxnormfiles.html), then run `.venv/bin/python rxnorm_db.py build FILE.zip` |
 | `MEDSCHECK_OUTSIDE_LABELS` | on with the agents | `0` stops the finder from using a passage from a third medicine's label that names one of the two medicines (D23), for before-and-after runs |
 | `MEDSCHECK_AGENT_RXNORM` | off | `1` gives the finder agent two RxNorm lookups over MCP (D22). Needs the local copy. It made no difference in our evals |
@@ -96,7 +96,7 @@ The evals don't need the website: no server has to be running. Each one is a Pyt
 | `.venv/bin/python eval_duplicates.py` | P2: shared ingredients, on 18 labelled lists | Internet | Free |
 | `.venv/bin/python eval_rxnorm.py` | D22: the local copy of RxNorm gives the same ingredients as the online service. Add `--random 400` for random names | Internet and the local copy | Free |
 | `.venv/bin/python eval_interactions.py` | P3: label passages found for known pairs. Add `-v` to print the passages | Internet | Free |
-| `.venv/bin/python eval_hard_pairs.py` | P3: 40 harder pairs, scored on whether the right risk was found and not only any passage. Add `-v` to print the passages, `--save FILE` to keep the results, `--deep` to search all labels when the chosen ones say nothing (D19), `--agent` to also run the agents (D20) | Internet. `--agent`: Anthropic credentials | Free. `--agent`: about 2 cents |
+| `.venv/bin/python eval_hard_pairs.py` | P3: 40 harder pairs, scored on whether the right risk was found and not only any passage. Add `-v` to print the passages, `--save FILE` to keep the results, the search of all labels and the agents run as in the API (D24): set `MEDSCHECK_AGENT=0` or `MEDSCHECK_DEEP_SEARCH=0` to measure without them | Internet and Anthropic credentials | About 2 cents |
 | `.venv/bin/python eval_agent.py` | D20: code stops agents that invent passages, skip the search or never finish. Add `--live` to plant instructions in a label and test the real agents | Nothing. `--live`: Anthropic credentials | Free. `--live`: a few cents |
 | `.venv/bin/python eval_explanations.py --offline` | P4: the verifier catches fabricated quotes, wrong sources, banned wording and refusals | Nothing | Free |
 | `.venv/bin/python eval_explanations.py` | P4: the offline checks, then the model explains every eval pair. Add `-v` to print the explanations | Internet and Anthropic credentials | About $1 to $3 at the default settings |

@@ -28,7 +28,7 @@ Patient enters medicines (name + optional strength)
 Results page (no medicine list stored; a failed model call is logged, see D20)
 ```
 
-Step 2 can go further for pairs the two chosen labels say nothing about. Both parts are optional and off by default:
+Step 2 can go further for pairs the two chosen labels say nothing about. Both parts are on by default when their packages are installed (D24):
 
 ```
 chosen label of each medicine
@@ -70,7 +70,7 @@ Every outside service the demo calls. The reasons for choosing them are in D14 o
 | RxTerms (Clinical Tables) | NLM | Suggestions while the user types, when the page's RxNorm switch is on. Also the API's backup name lookup when RxNav doesn't know a name (for example "Toprol Xr") | Browser (suggestions); API (backup lookup) | Browser: the typed text, 3 or more letters. API: one medicine name |
 | DailyMed | NLM | The "Source: DailyMed" link for each passage, built from the label's set ID | Neither: it's only a link the user can open | Nothing |
 | Claude API (`claude-opus-5-5`) | Anthropic | Plain-language explanations of the label passages (P4) | API | One request per evaluation: the medicine names, their ingredients and the retrieved passages. Sent only when at least one pair has passages. Retention terms not yet confirmed (D8) |
-| Claude API (`claude-haiku-5-5`) | Anthropic | The investigator agents (D20). Optional | API | Two ingredient names from RxNorm, one risk, and label passages. Only for pairs the router sends there |
+| Claude API (`claude-haiku-5-5`) | Anthropic | The investigator agents (D20). On by default (D24) | API | Two ingredient names from RxNorm, one risk, and label passages. Only for pairs the router sends there |
 | OpenAI embeddings (`text-embedding-3-small`) | OpenAI | Builds the label index (D19). Optional | API, at build time only | Public label text. Nothing a user enters |
 
 **How interactions are found:** there is no interaction database. For each pair, the retriever (P3) searches each medicine's openFDA label for the other medicine's ingredient name or one of its drug classes, and returns the matching passages word for word. A match proves that a passage mentions both medicines, not that it describes a risk. Explaining and checking that is P4 and P5. NLM's RxNav interaction API, the free alternative, was discontinued on 2 January 2024. DrugBank's interaction data is non-commercial only, and First Databank and Micromedex need paid licences.

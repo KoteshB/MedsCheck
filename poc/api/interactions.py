@@ -14,6 +14,8 @@ in-memory cache of public label data keyed by ingredient ID. No medicine list is
 logged.
 """
 
+import importlib.util
+import logging
 import os
 import re
 import threading
@@ -21,6 +23,7 @@ import time
 import urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 from itertools import combinations
+from pathlib import Path
 
 import router
 import tracing
@@ -28,12 +31,56 @@ from ingredients import RXNAV, SourceUnavailable, _get
 
 OPENFDA = "https://api.fda.gov/drug/label.json"
 OPENFDA_KEY = os.environ.get("OPENFDA_API_KEY")  # optional: raises the daily limit from 1,000
-# Also search all labels of both ingredients when their chosen labels say nothing (D19). Off by
-# default: it needs the packages in requirements-agent.txt.
-DEEP_SEARCH = os.environ.get("MEDSCHECK_DEEP_SEARCH") == "1"
-# Also ask the investigator agent about serious risks that both labels warn about (D20). Off by
-# default: it needs the same packages, the label index and Anthropic credentials.
-AGENT = os.environ.get("MEDSCHECK_AGENT") == "1"
+log = logging.getLogger("medscheck.interactions")
+# Packages that the search of all labels and the agents need (requirements-agent.txt).
+EXTRA_PACKAGES = ("numpy", "rank_bm25", "google.adk")
+LABEL_INDEX = Path(__file__).with_name("label_index.db")
+
+
+def _missing_packages() -> list[str]:
+    missing = []
+    for name in EXTRA_PACKAGES:
+        try:
+            found = importlib.util.find_spec(name) is not None
+        except ModuleNotFoundError:  # the parent of a dotted name is missing
+            found = False
+        if not found:
+            missing.append(name)
+    return missing
+
+
+def _switch(name: str) -> bool:
+    """On unless set to 0 (D24). Left empty, it is on when the extra packages are installed."""
+    value = os.environ.get(name, "").strip()
+    if value not in ("", "0", "1"):
+        raise RuntimeError(f"{name} must be 0, 1 or empty; got {value!r}")
+    if value == "0":
+        return False
+    missing = _missing_packages()
+    if missing and value == "1":
+        raise RuntimeError(f"{name}=1 needs the packages in requirements-agent.txt ({', '.join(missing)} "
+                           "missing): .venv/bin/pip install -r requirements-agent.txt")
+    if missing:
+        log.warning("%s is off: the packages in requirements-agent.txt are not installed (%s missing). "
+                    "Install them with .venv/bin/pip install -r requirements-agent.txt", name, ", ".join(missing))
+        return False
+    return True
+
+
+# Also search all labels of both ingredients when their chosen labels say nothing (D19).
+DEEP_SEARCH = _switch("MEDSCHECK_DEEP_SEARCH")
+# Also ask the investigator agents about serious risks that both labels warn about (D20). They
+# use the search of all labels, so they are on only when it is.
+if DEEP_SEARCH:
+    AGENT = _switch("MEDSCHECK_AGENT")
+elif os.environ.get("MEDSCHECK_AGENT", "").strip() == "1":
+    raise RuntimeError("MEDSCHECK_AGENT=1 needs the search of all labels: leave MEDSCHECK_DEEP_SEARCH empty or set it to 1")
+else:
+    AGENT = False
+if DEEP_SEARCH and not LABEL_INDEX.exists():
+    log.warning("label_index.db not found: the search of all labels fetches each medicine's labels from "
+                "openFDA, 5 to 20 s per medicine the first time, by words only, and the agents cannot use "
+                "another medicine's label (D23). How to build it: poc/README.md")
 WORKERS = 4  # openFDA allows 240 requests per minute
 CACHE_SECONDS = 24 * 3600
 MAX_PASSAGE = 700  # characters

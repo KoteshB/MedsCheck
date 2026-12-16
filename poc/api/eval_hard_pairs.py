@@ -33,8 +33,9 @@ Two rules:
 Calls NLM and openFDA with these synthetic generic names. Run from poc/api:
     .venv/bin/python eval_hard_pairs.py                 (add -v to print the passages)
     .venv/bin/python eval_hard_pairs.py --save FILE     (also write the results as JSON)
-    .venv/bin/python eval_hard_pairs.py --deep          (also search all labels, D19)
-    .venv/bin/python eval_hard_pairs.py --agent         (--deep, then the investigator agent, D20)
+The search of all labels (D19) and the agents (D20) run as in the API: on by default (D24).
+MEDSCHECK_AGENT=0 or MEDSCHECK_DEEP_SEARCH=0 measures without them; --deep and --agent still
+turn them on when the environment turns them off.
 """
 
 import json
