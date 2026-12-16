@@ -262,11 +262,13 @@ Related: [prd.md](prd.md), [roadmap.md](roadmap.md), [architecture.md](architect
   - Hard pairs: 31 of 39 without the agents. With the finder only: 38, 37 and 38 in three runs. With finder and reviewer: 38, 36, 36 and 37. With the second try as well: 38, 38, 37 and 38 (the last one is saved in `poc/api/eval_results/hard_pairs_step4.json`).
   - 160 other pairs of the 80 eval medicines, not used while building: the finder found 33 shared risks. The reviewer rejected 6, of which 4 rightly, 1 debatable and 1 wrongly (losartan + trimethoprim). The 27 kept are all stated by both labels. This is the reading of the AI assistant that built the step, not an independent review.
   - The second try, on those 160 pairs and 160 new ones: the reviewer rejected 9 first choices and the second try replaced 3 of them. 57 findings were kept. They have not been reviewed: an independent AI review was tried, and a safety filter stopped it before it gave any verdict.
+  - **20 random pairs, not looked at before and run once:** no finding on any of the 10 without a listed interaction. Of the 10 that DDInter rates as interactions, 3 show a finding and 2 of those name the risk DDInter describes (2 and 1 without the agents). The hard pairs were used while building, so their score does not show how the tool does on new pairs. These do: it rarely raises a false alarm and misses most interactions.
   - Explanations of the 40 hard pairs: 37 of 40 right, with every quote verified. The three others say "unable to find the answer" or have no passage.
 - **Known limits:**
   - Results vary between runs. Escitalopram + hydroxychloroquine is found about two times in three, because escitalopram's label gives only study figures. When it is found, the explanation step may still decline.
   - The reviewer sometimes reads "lisinopril with potassium-sparing diuretics may raise potassium" as a risk of the diuretic only. That dropped trimethoprim + lisinopril in three of four runs, and is why the second try was added.
-  - Only these five risks are covered.
+  - Only these five risks are covered. Two of the unseen misses were about low blood pressure.
+  - Labels often say "may enhance the effects of other CNS depressants" without saying that the medicine itself causes drowsiness. The finder, the reviewer and the explanation step each refused that wording on one unseen pair. Not changed yet.
   - The expected answers are not reviewed by a clinician, so these numbers are not an accuracy claim.
 - **Alternatives considered:**
   - One agent that searches and judges: kept as a switch (`REVIEW = False`), to compare.
