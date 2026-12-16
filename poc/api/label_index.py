@@ -9,23 +9,33 @@ Search merges two rankings by reciprocal rank fusion:
   - BM25, for exact words such as a drug name;
   - embeddings (OpenAI), for passages that say the same thing in other words.
 
+The only meanings searched for are a few fixed risk descriptions (investigator.RISKS). Their
+embeddings are stored in the file too, so a search sends nothing to OpenAI.
+
 Privacy: the file on disk is built only from the list given to the build command, never from what
 users ask. An ingredient that is not in it is fetched and kept in memory, like the labels in
-interactions.py. Building sends public label text to OpenAI. Searching sends only the query text,
-and nothing when use_vectors is False.
+interactions.py. Building sends public label text to OpenAI. Searching sends nothing.
 
 Build (from poc/api, after installing requirements-agent.txt):
+    .venv/bin/python label_index.py --all FOLDER                every ingredient in openFDA, from its
+                                                                bulk label files (*.json.zip,
+                                                                open.fda.gov/apis/drug/label/download)
     .venv/bin/python label_index.py --evals                     the medicines in the evals
     .venv/bin/python label_index.py Metoprolol Glipizide        or any names
-Ingredients already in the file are skipped, so a stopped build can be resumed. Add --rebuild to
-fetch them again.
+    .venv/bin/python label_index.py --vectors                   only the vectors that are missing
+A build saves the text first, then adds the vectors. Until an ingredient has all its vectors, its
+search uses words only. Ingredients already in the file are skipped, so a stopped build can be
+resumed. Add --rebuild to fetch them again.
 """
 
+import json
 import re
 import sqlite3
 import sys
 import time
 import urllib.parse
+import zipfile
+from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -38,6 +48,7 @@ import interactions as ix
 
 DB = Path(__file__).with_name("label_index.db")  # git-ignored
 EMBED_MODEL = "text-embedding-3-small"
+BATCH = 200  # passages per request to OpenAI
 MAX_LABELS = 1000  # newest first, per ingredient
 PAGE = 100
 POOL = 50  # passages taken from each ranking before merging
@@ -66,14 +77,50 @@ def _all_labels(ingredient: str) -> list[dict]:
     return [l for l in labels if ix._single(l, ingredient) and not ix._homeopathic(l)]
 
 
-def distinct_passages(ing: dict) -> list[dict]:
-    """Passages of all labels, newest label first, each distinct text once.
+def _bulk_labels(folder: Path) -> list[dict]:
+    """The labels of one ingredient each, from openFDA's bulk files, with only the fields used here."""
+    keep = ("openfda", "set_id", "effective_time", *SECTIONS)
+    types = {"HUMAN PRESCRIPTION DRUG", "HUMAN OTC DRUG"}
+    labels = []
+    for path in sorted(folder.glob("*.json.zip")):
+        with zipfile.ZipFile(path) as z:
+            for label in json.loads(z.read(z.namelist()[0]))["results"]:
+                of = label.get("openfda", {})
+                if (len(of.get("substance_name", [])) == 1 and of.get("generic_name")
+                        and types & set(of.get("product_type", [])) and not ix._homeopathic(label)):
+                    labels.append({k: label[k] for k in keep if k in label})
+    return labels
+
+
+def _by_ingredient(labels: list[dict]) -> list[tuple[dict, list[dict]]]:
+    """(ingredient, its labels, newest first). Ingredients come from RxNorm, by substance name."""
+    substances = sorted({l["openfda"]["substance_name"][0] for l in labels})
+    with ThreadPoolExecutor(max_workers=ingredients.WORKERS) as pool:
+        found = list(pool.map(ingredients.lookup, substances))
+    ings = {f[0]["rxcui"]: f[0] for f in found if f and len(f) == 1}
+    print(f"{len(labels)} labels, {len(substances)} substances, {len(ings)} RxNorm ingredients")
+    by_first_word = defaultdict(list)
+    for ing in ings.values():
+        by_first_word[_tokens(ing["name"])[0]].append(ing)
+    groups = defaultdict(list)
+    for label in labels:  # the same test as _all_labels: the name, as whole words, in the generic name
+        generic = " ".join(_tokens(" | ".join(label["openfda"]["generic_name"])))
+        for ing in {i["rxcui"]: i for w in generic.split() for i in by_first_word.get(w, [])}.values():
+            if f" {' '.join(_tokens(ing['name']))} " in f" {generic} " and ix._single(label, ing["name"]):
+                groups[ing["rxcui"]].append(label)
+    return [(ings[r], sorted(g, key=lambda l: l.get("effective_time", ""), reverse=True)[:MAX_LABELS])
+            for r, g in sorted(groups.items(), key=lambda x: ings[x[0]]["name"])]
+
+
+def distinct_passages(ing: dict, labels: list[dict] | None = None) -> list[dict]:
+    """Passages of all labels, newest label first, each distinct text once. Fetches the labels
+    from openFDA unless they are given.
 
     Two passages are the same if their letters are: labels that copy each other differ in
     section numbers, spacing and punctuation.
     """
     found: dict[str, dict] = {}
-    for label in _all_labels(ing["name"]):
+    for label in _all_labels(ing["name"]) if labels is None else labels:
         record = ix.source_record(label, ing["name"], SECTIONS)
         for p in record["passages"]:
             key = re.sub(r"[^a-z]+", " ", p["text"].lower()).strip()
@@ -85,44 +132,64 @@ def distinct_passages(ing: dict) -> list[dict]:
     return list(found.values())
 
 
+
+
 def embed(texts: list[str]) -> np.ndarray:
-    """One unit-length vector per text."""
+    """One unit-length vector per text. Waits when OpenAI says it is too fast, but not when the
+    account has no credits left: waiting would never help."""
     from openai import OpenAI, RateLimitError
     client, vectors = OpenAI(), []
-    for start in range(0, len(texts), 200):
-        for attempt in range(10):
+    for start in range(0, len(texts), BATCH):
+        for attempt in range(30):
             try:
-                data = client.embeddings.create(model=EMBED_MODEL, input=texts[start:start + 200]).data
+                data = client.embeddings.create(model=EMBED_MODEL, input=texts[start:start + BATCH]).data
                 break
-            except RateLimitError:  # a limit per minute, which a large build reaches
-                if attempt == 9:
+            except RateLimitError as e:
+                if attempt == 29 or e.type == "insufficient_quota":
                     raise
-                time.sleep(20)
+                print(f"  OpenAI asks to slow down, waiting 10 s: {e.code}", flush=True)
+                time.sleep(10)
         vectors += [d.embedding for d in data]
     return np.asarray(vectors, dtype=np.float32).reshape(len(texts), -1)
 
 
-def build(ings: list[dict]) -> None:
-    """Write these ingredients to the file, replacing what it holds for them."""
-    def fetch(ing):
-        started = time.time()
-        passages = distinct_passages(ing)
-        vectors = embed([f"{p['section']}: {p['text']}" for p in passages]) if passages else []
-        return ing, passages, vectors, time.time() - started
+def build(ings: list[dict], labels: dict[str, list[dict]] | None = None) -> None:
+    """Write the text of these ingredients' passages to the file, replacing what it holds for them.
+    The search by words works from here on. add_vectors() adds the search by meaning.
 
-    with sqlite3.connect(DB) as db, ThreadPoolExecutor(max_workers=ix.WORKERS) as pool:
+    labels: each ingredient's labels by RxCUI. Fetched from openFDA if not given.
+    """
+    def fetch(ing):
+        return ing, distinct_passages(ing, labels[ing["rxcui"]] if labels else None)
+
+    with sqlite3.connect(DB, timeout=60) as db, ThreadPoolExecutor(max_workers=ix.WORKERS) as pool:
         db.execute("CREATE TABLE IF NOT EXISTS ingredient (rxcui TEXT PRIMARY KEY, name TEXT, built TEXT)")
         db.execute("CREATE TABLE IF NOT EXISTS passage (rxcui TEXT, section TEXT, text TEXT, title TEXT, "
                    "url TEXT, updated TEXT, copies INTEGER, vector BLOB)")
         db.execute("CREATE INDEX IF NOT EXISTS passage_rxcui ON passage (rxcui)")
-        for ing, passages, vectors, seconds in pool.map(fetch, ings):
+        for ing, passages in pool.map(fetch, ings):
             db.execute("DELETE FROM passage WHERE rxcui = ?", (ing["rxcui"],))
-            db.executemany("INSERT INTO passage VALUES (?,?,?,?,?,?,?,?)",
-                           [(ing["rxcui"], p["section"], p["text"], p["title"], p["url"], p["updated"],
-                             p["copies"], v.astype(np.float16).tobytes()) for p, v in zip(passages, vectors)])
+            db.executemany("INSERT INTO passage VALUES (?,?,?,?,?,?,?,NULL)",
+                           [(ing["rxcui"], p["section"], p["text"], p["title"], p["url"], p["updated"], p["copies"])
+                            for p in passages])
             db.execute("INSERT OR REPLACE INTO ingredient VALUES (?,?,date('now'))", (ing["rxcui"], ing["name"]))
             db.commit()
-            print(f"  {ing['name']:22} {len(passages):5} distinct of {sum(p['copies'] for p in passages):6} passages  {seconds:.0f}s", flush=True)
+            print(f"  {ing['name']:22} {len(passages):5} distinct of {sum(p['copies'] for p in passages):6} passages", flush=True)
+
+
+def add_vectors() -> None:
+    """Embed every passage that has no vector yet. Saved after each request, so it can be resumed."""
+    with sqlite3.connect(DB, timeout=60) as db:
+        missing = db.execute("SELECT rowid, section, text FROM passage WHERE vector IS NULL ORDER BY rxcui").fetchall()
+        print(f"{len(missing)} passages need a vector", flush=True)
+        for start in range(0, len(missing), BATCH):
+            rows = missing[start:start + BATCH]
+            vectors = embed([f"{section}: {text}" for _, section, text in rows])
+            db.executemany("UPDATE passage SET vector = ? WHERE rowid = ?",
+                           [(v.astype(np.float16).tobytes(), row[0]) for row, v in zip(rows, vectors)])
+            db.commit()
+            if start // BATCH % 25 == 0:
+                print(f"  {start + len(rows)} of {len(missing)}", flush=True)
 
 
 # ---------- search ----------
@@ -134,15 +201,16 @@ def _tokens(text: str) -> list[str]:
 def _load(ing: dict) -> dict:
     """This ingredient's passages, ready to search: from the file, or fetched and kept in memory."""
     def fetch():
-        passages, vectors = [], None
+        passages, vectors, stored = [], None, False
         if DB.exists():
             with sqlite3.connect(f"file:{DB}?mode=ro", uri=True) as db:
                 rows = db.execute("SELECT section, text, title, url, updated, copies, vector FROM passage "
                                   "WHERE rxcui = ?", (ing["rxcui"],)).fetchall()
+                stored = db.execute("SELECT 1 FROM ingredient WHERE rxcui = ?", (ing["rxcui"],)).fetchone()
             passages = [dict(zip(("section", "text", "title", "url", "updated", "copies"), r)) for r in rows]
-            if rows:
+            if rows and all(r[6] for r in rows):  # otherwise the search uses words only
                 vectors = np.stack([np.frombuffer(r[6], dtype=np.float16) for r in rows]).astype(np.float32)
-        if not passages:
+        if not stored:
             passages = distinct_passages(ing)
         for n, p in enumerate(passages):
             p["n"] = n
@@ -151,7 +219,33 @@ def _load(ing: dict) -> dict:
     return ix._cached("index:" + ing["rxcui"], fetch)
 
 
-def search(ing: dict, query: str, use_vectors: bool = True, only=None) -> list[dict]:
+def passages(ing: dict) -> list[dict]:
+    """All distinct passages of this ingredient's labels."""
+    return _load(ing)["passages"]
+
+
+def store_meanings(texts: list[str]) -> None:
+    """Embed fixed query texts once and keep them in the file."""
+    if not texts:
+        return
+    with sqlite3.connect(DB, timeout=60) as db:
+        db.execute("CREATE TABLE IF NOT EXISTS meaning (text TEXT PRIMARY KEY, vector BLOB)")
+        db.executemany("INSERT OR REPLACE INTO meaning VALUES (?,?)",
+                       [(t, v.astype(np.float16).tobytes()) for t, v in zip(texts, embed(texts))])
+
+
+def _meaning(text: str) -> np.ndarray | None:
+    """The stored embedding of a query text. None if it isn't stored: the search uses words only."""
+    if not DB.exists():
+        return None
+    with sqlite3.connect(f"file:{DB}?mode=ro", uri=True) as db:
+        if not db.execute("SELECT 1 FROM sqlite_master WHERE name = 'meaning'").fetchone():
+            return None
+        row = db.execute("SELECT vector FROM meaning WHERE text = ?", (text,)).fetchone()
+    return np.frombuffer(row[0], dtype=np.float16).astype(np.float32) if row else None
+
+
+def search(ing: dict, query: str, only=None) -> list[dict]:
     """Passages of this ingredient's labels, best match for the query first.
 
     only: a test a passage must pass to be ranked at all.
@@ -164,10 +258,9 @@ def search(ing: dict, query: str, use_vectors: bool = True, only=None) -> list[d
     off[allowed] = 0
     scores = index["bm25"].get_scores(_tokens(query)) + off
     rankings = [[int(i) for i in np.argsort(-scores)[:POOL] if scores[i] > 0]]
-    if use_vectors:
-        if index["vectors"] is None:
-            index["vectors"] = embed([f"{p['section']}: {p['text']}" for p in index["passages"]])
-        closeness = index["vectors"] @ embed([query])[0] + off
+    meaning = _meaning(query) if index["vectors"] is not None else None
+    if meaning is not None:
+        closeness = index["vectors"] @ meaning + off
         rankings.append([int(i) for i in np.argsort(-closeness)[:POOL] if np.isfinite(closeness[i])])
     fused: dict[int, float] = {}
     for ranking in rankings:
@@ -176,7 +269,7 @@ def search(ing: dict, query: str, use_vectors: bool = True, only=None) -> list[d
     return [index["passages"][i] for i in sorted(fused, key=lambda i: -fused[i])]
 
 
-def find_pair(x: dict, y: dict, terms: list[tuple[str, str]], use_vectors: bool = False) -> list[dict]:
+def find_pair(x: dict, y: dict, terms: list[tuple[str, str]]) -> list[dict]:
     """Passages from any label of x that name y or y's drug class, best first.
 
     Code decides what counts as a match, with the same terms as the one-label search. The
@@ -191,27 +284,44 @@ def find_pair(x: dict, y: dict, terms: list[tuple[str, str]], use_vectors: bool 
             matches[p["n"]] = hit[0]
         return bool(hit)
 
-    ranked = search(x, f"{y['name']} interaction risk", use_vectors, only=names_y)
+    ranked = search(x, f"{y['name']} interaction risk", only=names_y)
     return [matches[p["n"]] for p in ranked]
 
 
 def main() -> int:
     names = [a for a in sys.argv[1:] if not a.startswith("--")]
+    labels = None
+    if "--all" in sys.argv:
+        if len(names) != 1 or not any(Path(names[0]).glob("*.json.zip")):
+            print("--all needs the folder that holds openFDA's label files (*.json.zip).")
+            return 1
+        groups = _by_ingredient(_bulk_labels(Path(names[0])))
+        found = {ing["rxcui"]: ing for ing, _ in groups}
+        labels = {ing["rxcui"]: group for ing, group in groups}
     if "--evals" in sys.argv:
         from eval_hard_pairs import PAIRS
         from eval_interactions import KNOWN, NONE_EXPECTED
         names += [n for p in PAIRS + KNOWN + NONE_EXPECTED for n in p[:2]]
-    if not names:
+    if not names and "--vectors" not in sys.argv:
         print(__doc__)
         return 1
-    found = {i["rxcui"]: i for n in sorted(set(names)) for i in ingredients.lookup(n) or []}
+    if labels is None:
+        found = {i["rxcui"]: i for n in sorted(set(names)) for i in ingredients.lookup(n) or []}
     if DB.exists() and "--rebuild" not in sys.argv:
         with sqlite3.connect(DB) as db:
             for (rxcui,) in db.execute("SELECT rxcui FROM ingredient").fetchall():
                 found.pop(rxcui, None)
     print(f"Building {DB.name}: {len(found)} ingredients to add")
-    build(list(found.values()))
+    build(list(found.values()), labels)
     print(f"{DB.stat().st_size / 1e6:.0f} MB")
+    from openai import OpenAIError
+    from investigator import RISKS  # here, because investigator imports this module
+    try:
+        store_meanings([r["meaning"] for r in RISKS.values() if _meaning(r["meaning"]) is None])
+        add_vectors()
+    except OpenAIError as e:
+        print(f"The text is saved, but not every passage has a vector. Run again with --vectors.\n{type(e).__name__}: {e}")
+        return 1
     return 0
 
 

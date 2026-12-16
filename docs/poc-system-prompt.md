@@ -10,6 +10,9 @@ Companion to [prd.md](prd.md) and [roadmap.md](roadmap.md) (PoC steps P3-P5). Th
 - **No risk is a third outcome.** A pair whose passages mention both medicines but describe no risk is left out of both lists, and the page says "No risk described", never "safe".
 - **Stricter checks in code:** quotes of at least 12 characters, HTML escapes undone before matching, a severity kept only if a verified quote uses it, banned wording ("safe", "you should", "stop taking", ...) dropping the finding (or just the question it's in), and the model's `unable_to_answer` reasons replaced with a fixed message because they have no source.
 
+- **Shared risks (D20, 2026-12-16).** Passages with `match="shared risk"` come in twos, one from each medicine's label, and neither names the other medicine. The model may report one only if both labels support it, must quote both, and must say that the labels do not name each other. Code drops the evidence unless a verified quote from each label remains.
+- **One finding per pair**, covering every risk its passages support.
+
 The design below is kept as the reference it was built from.
 
 ## How it fits together

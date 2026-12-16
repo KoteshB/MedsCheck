@@ -54,7 +54,8 @@ def run(pairs, verbose):
 
 def main() -> int:
     verbose = "-v" in sys.argv
-    interactions.DEEP_SEARCH = interactions.DEEP_SEARCH or "--deep" in sys.argv  # D19
+    interactions.AGENT = interactions.AGENT or "--agent" in sys.argv  # D20
+    interactions.DEEP_SEARCH = interactions.DEEP_SEARCH or "--deep" in sys.argv or interactions.AGENT  # D19
     print("Known interaction pairs")
     known = run(KNOWN, verbose)
     print("\nPairs with no expected interaction")

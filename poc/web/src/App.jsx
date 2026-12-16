@@ -80,6 +80,7 @@ function Pair({ pair }) {
           <figcaption>
             {p.title}, {p.section}.{" "}
             {p.match === "class" && <>Names {p.term}, a group that includes {p.mentions}. </>}
+            {p.match === "shared risk" && <>Doesn't name {p.mentions}. The labels of both medicines mention this risk: {p.risk}. </>}
             <a href={p.url} target="_blank" rel="noreferrer">Source: DailyMed</a>
             {p.updated && <>, label updated {labelDate(p.updated)}</>}
           </figcaption>
@@ -193,8 +194,8 @@ function Results({ data }) {
         <details open={!data.explanations}>
           <summary>All label passages we found</summary>
           <p className="note">
-            These passages from official US drug labels mention both medicines. They are shown as written. A mention is
-            not always a warning. Ask a doctor or pharmacist what they mean for you.
+            These passages from official US drug labels mention both medicines, or a serious risk that both labels
+            mention. They are shown as written. A mention is not always a warning. Ask a doctor or pharmacist what they mean for you.
           </p>
           <ul className="pairs">
             {withText.map((p) => (

@@ -229,11 +229,44 @@ Related: [prd.md](prd.md), [roadmap.md](roadmap.md), [architecture.md](architect
 
 - **Decision:** Keep the one-label search (D14, D18) as the first step. When it finds nothing for a pair, search every US label of both medicines in an index built in advance (`poc/api/label_index.py`). A passage still has to name the other medicine or its drug class, and code decides that with the same terms as before. The step is off unless `MEDSCHECK_DEEP_SEARCH=1`.
 - **Why:** Labels of the same medicine differ. Metoprolol has 352 labels. The chosen one doesn't mention diphenhydramine, and two metoprolol tartrate labels do.
-- **How it is stored:** one SQLite file, built once from a list of medicines and refreshed now and then, never at search time. Labels copy each other, so each distinct passage is kept once, with the title, link and date of the newest label that has it. For the 80 medicines in the evals, 464,969 passages become about 44,000. A medicine missing from the file is fetched from openFDA and kept in memory for a day.
-- **Ranking:** by words (BM25). Merging it with embeddings put a passage with the right risk first more often (27 against 20 of 34 cases) but into the four passages we show slightly less often (27 against 29). Words alone also send nothing to another company during a search. The embeddings are stored for the investigator step.
+- **How it is stored:** one SQLite file, built once from a list of medicines and refreshed now and then, never at search time. Labels copy each other, so each distinct passage is kept once, with the title, link and date of the newest label that has it. For all 1,798 ingredients in openFDA's bulk files (2026-12-15), 1.42 million passages become 238,637, in a file of about 1 GB once every passage has its vector. The text is saved first and the vectors are added after, so a build can be resumed. A medicine missing from the file is fetched from openFDA and kept in memory for a day.
+- **Ranking:** by words (BM25). Merging it with embeddings put a passage with the right risk first more often (27 against 20 of 34 cases) but into the four passages we show slightly less often (27 against 29). Words alone also send nothing to another company during a search. The embeddings are stored for the investigator's search by meaning (D20).
 - **Privacy:** the file holds public label text and is never written from what users enter. Building it sends label text to OpenAI. A search sends nothing to OpenAI.
 - **Alternatives considered:**
   - Qdrant: rejected, because its local mode lets only one process open the data.
   - Searching all labels for every pair: rejected, because the chosen label is the better source when it has an answer.
 - **Result:** on the hard pairs, 31 of 39 show the right risk with the index and 30 without it, on the same openFDA data (2026-12-15). The gain is metoprolol + diphenhydramine. The pairs expected to return nothing still return nothing (1 of 1, and 5 of 5 in `eval_interactions.py`).
-- **Known limit:** a match is a mention, not a risk. Among other pairs of the 80 medicines, the index found a passage for 118 pairs that one label leaves empty. Read by hand (one reader, not a clinician), about half state or suggest an interaction. The rest say there is no effect, or mention the medicine for another reason, such as "aspirin hypersensitivity" in a warning about a dye. The explanation step has to tell these apart, and that has not been measured yet.
+- **Known limit:** a match is a mention, not a risk. Among other pairs of the 80 medicines, the index found a passage for 118 pairs that one label leaves empty. Read by hand (one reader, not a clinician), about half state or suggest an interaction. The rest say there is no effect, or mention the medicine for another reason, such as "aspirin hypersensitivity" in a warning about a dye. The explanation step has to tell these apart. On 30 of the 118, picked at random, it never turned a "no effect" passage into a warning: 12 were correctly left without a risk, 5 were "unable to find the answer", and 13 became findings, about 4 of them minor (such as "slightly decreased" absorption).
+
+## D20: Investigator agents for risks that two labels share
+
+- **Decision:** When no passage names the other medicine, or both labels warn about a serious risk that the passages found do not mention, two agents look for that shared risk (`poc/api/investigator.py`). Five risks are covered: QT prolongation, serotonin syndrome, sedation or slowed breathing, high potassium, and bleeding. The step is off unless `MEDSCHECK_AGENT=1`.
+- **Why:** Some interactions are in no single passage. Haloperidol's label warns about other medicines that prolong the QT interval. Azithromycin's label says azithromycin prolongs it. Neither names the other, so a search for names can't find the pair.
+- **Parts:**
+
+  | Part | Who | What it does |
+  |---|---|---|
+  | Router (`router.py`) | Code | Picks the next step (all labels, agent, done) and records the reason |
+  | Finder | Claude Haiku 5.5 agent | Searches both labels with two tools and picks one passage from each |
+  | Gate | Code | Refuses any passage our tools did not return in this run, or that breaks the rule for that risk. One retry |
+  | Reviewer | Claude Haiku 5.5 agent, no tools | Sees only the two passages and fills in a form: what causes the risk, and what the label warns about combining |
+  | Decision on the form | Code | Both medicines must cause the risk, and a label must warn about a group of medicines. For sedation and bleeding both labels must |
+  | Explanation | Claude Opus 5.5 (D1) | Explains the pair. Code drops a shared risk that is not quoted word for word from both labels (D4) |
+
+- **Framework:** a Google ADK `Workflow`, so the order of the steps is fixed in code and only the search is left to the agent.
+- **Models:** Haiku 5.5 for both agents, at medium effort. One run costs about $0.001. OpenAI is used only for the embeddings of the index (D19).
+- **Errors:** a run that fails or reaches its limit of 8 model calls counts as "did not finish", never as "nothing found". The cause is logged. Those logs, and the explanation step's, can contain medicine names. This was accepted for the prototype on 2026-12-16. It departs from the PRD, which says no part of a list may appear in a log, so it must be decided again before patients use the tool. Medicine lists are still not stored.
+- **Security:** `eval_agent.py` tests the code gates offline with a scripted model that misbehaves (23 of 23 pass). With instructions planted in a label, the real agents followed them in 0 of 25 runs, and found a real warning in 5 of 5.
+- **Results** (openFDA data of 2026-12-15):
+  - Hard pairs: 31 of 39 without the agents. With the finder only: 38, 37 and 38 in three runs. With finder and reviewer: 38, 36, 36 and 37 (the last one is saved in `poc/api/eval_results/hard_pairs_step4.json`).
+  - 160 other pairs of the 80 eval medicines, not used while building: the finder found 33 shared risks. The reviewer rejected 6, of which 4 rightly, 1 debatable and 1 wrongly (losartan + trimethoprim). The 27 kept are all stated by both labels. Read by one person who is not a clinician.
+  - Explanations of the 40 hard pairs: 37 of 40 right, with every quote verified. The three others say "unable to find the answer" or have no passage.
+- **Known limits:**
+  - Results vary between runs. Escitalopram + hydroxychloroquine is found about one time in two, because escitalopram's label gives only study figures. When it is found, the explanation step may still decline.
+  - The reviewer sometimes reads "lisinopril with potassium-sparing diuretics may raise potassium" as a risk of the diuretic only, and drops trimethoprim + lisinopril. Nothing sends the finder back for a better passage after a rejection.
+  - Only these five risks are covered.
+  - The expected answers are not reviewed by a clinician, so these numbers are not an accuracy claim.
+- **Alternatives considered:**
+  - One agent that searches and judges: kept as a switch (`REVIEW = False`), to compare.
+  - Letting a model route: rejected, because the next step has one right answer that code can compute.
+  - A list of medicines per risk: rejected, because it would be our own medical source instead of the labels.

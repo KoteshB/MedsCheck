@@ -6,7 +6,7 @@ A small, runnable demo for PoC 1, US medicines (see [roadmap.md](../docs/roadmap
 - for each pair of medicines, finds passages in the US drug labels (openFDA) that name the other medicine or one of its drug classes, with a DailyMed link (P3);
 - sends those passages to Claude (`claude-opus-5-5`), which explains them in plain language and must quote the label word for word for every claim. Code checks every quote and source before anything is shown; anything that fails becomes "unable to find the answer" (P4).
 
-The raw passages are also shown, word for word. Nothing is stored or logged.
+The raw passages are also shown, word for word. Nothing is stored. When a model call fails, its cause is logged, and that can include medicine names (D20).
 
 The explanation step needs Anthropic credentials (see "Settings" below). Without them, the page still shows shared ingredients and label passages, and says explanations are unavailable.
 
@@ -72,7 +72,9 @@ Then fill in what you need. Empty values use the defaults. The file is git-ignor
 | `ANTHROPIC_API_KEY` | none | Key for the explanation step. Billed to your Claude Console organization. Alternative: leave it empty and run `ant auth login` once (install with `brew install anthropics/tap/ant`) |
 | `OPENFDA_API_KEY` | none | Optional. Raises openFDA's limit from 1,000 to 120,000 requests a day (free key from open.fda.gov) |
 | `MEDSCHECK_DEEP_SEARCH` | off | `1` searches all labels of both medicines when the chosen ones say nothing (D19). Needs `.venv/bin/pip install -r requirements-agent.txt` |
-| `OPENAI_API_KEY` | none | Only to build the label index (`label_index.py`) |
+| `MEDSCHECK_AGENT` | off | `1` also lets two agents look for serious risks that both labels share (D20). Turn on `MEDSCHECK_DEEP_SEARCH` too |
+| `MEDSCHECK_AGENT_MODEL` | `claude-haiku-5-5` | Model for those agents |
+| `OPENAI_API_KEY` | none | Only for the vectors of the label index (`label_index.py`). The account needs credits |
 | `MEDSCHECK_MODEL` | `claude-opus-5-5` | Model for the explanation step. Change it only to compare settings on the eval |
 | `MEDSCHECK_EFFORT` | `high` | Effort: `low`, `medium`, `high`, `xhigh` or `max` |
 | `MEDSCHECK_ANTHROPIC_TIMEOUT` | `180` | Seconds to wait for one model request (1 to 3600) |
@@ -90,9 +92,11 @@ The evals don't need the website: no server has to be running. Each one is a Pyt
 |---|---|---|---|
 | `.venv/bin/python eval_duplicates.py` | P2: shared ingredients, on 18 labelled lists | Internet | Free |
 | `.venv/bin/python eval_interactions.py` | P3: label passages found for known pairs. Add `-v` to print the passages | Internet | Free |
-| `.venv/bin/python eval_hard_pairs.py` | P3: 40 harder pairs, scored on whether the right risk was found and not only any passage. Add `-v` to print the passages, `--save FILE` to keep the results, `--deep` to search all labels when the chosen ones say nothing (D19) | Internet | Free |
+| `.venv/bin/python eval_hard_pairs.py` | P3: 40 harder pairs, scored on whether the right risk was found and not only any passage. Add `-v` to print the passages, `--save FILE` to keep the results, `--deep` to search all labels when the chosen ones say nothing (D19), `--agent` to also run the agents (D20) | Internet. `--agent`: Anthropic credentials | Free. `--agent`: about 2 cents |
+| `.venv/bin/python eval_agent.py` | D20: code stops agents that invent passages, skip the search or never finish. Add `--live` to plant instructions in a label and test the real agents | Nothing. `--live`: Anthropic credentials | Free. `--live`: a few cents |
 | `.venv/bin/python eval_explanations.py --offline` | P4: the verifier catches fabricated quotes, wrong sources, banned wording and refusals | Nothing | Free |
 | `.venv/bin/python eval_explanations.py` | P4: the offline checks, then the model explains every eval pair. Add `-v` to print the explanations | Internet and Anthropic credentials | About $1 to $3 at the default settings |
+| `.venv/bin/python eval_explanations.py --hard FILE` | P4: explains the hard pairs saved with `eval_hard_pairs.py --save FILE` | Internet and Anthropic credentials | About $1.60 |
 | `.venv/bin/python show_request.py Coumadin Advil` | Not an eval: prints exactly what the website would send to the model for that list (settings, system prompt, user message) without sending it. Add `--no-system` to skip the system prompt | Internet | Free |
 
 The scripts send only the synthetic medicine names written in them to NLM, openFDA and (for the last one) Anthropic, never patient data. Each prints a summary at the end and exits with an error code if a check fails. The live P4 run also prints the model, effort and tokens used. If it says the model call failed, check `ANTHROPIC_API_KEY` in `api/.env` or your `ant auth login` sign-in (see [evals.md](../docs/evals.md)).

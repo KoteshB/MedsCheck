@@ -22,6 +22,7 @@ import urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 from itertools import combinations
 
+import router
 from ingredients import RXNAV, SourceUnavailable, _get
 
 OPENFDA = "https://api.fda.gov/drug/label.json"
@@ -29,6 +30,9 @@ OPENFDA_KEY = os.environ.get("OPENFDA_API_KEY")  # optional: raises the daily li
 # Also search all labels of both ingredients when their chosen labels say nothing (D19). Off by
 # default: it needs the packages in requirements-agent.txt.
 DEEP_SEARCH = os.environ.get("MEDSCHECK_DEEP_SEARCH") == "1"
+# Also ask the investigator agent about serious risks that both labels warn about (D20). Off by
+# default: it needs the same packages, the label index and Anthropic credentials.
+AGENT = os.environ.get("MEDSCHECK_AGENT") == "1"
 WORKERS = 4  # openFDA allows 240 requests per minute
 CACHE_SECONDS = 24 * 3600
 MAX_PASSAGE = 700  # characters
@@ -276,6 +280,34 @@ def _search_all_labels(ings: dict, cls: dict, a_ids: set, b_ids: set) -> list[di
     return found
 
 
+def _investigate(results: list[dict], plans: list[dict], ings: dict) -> None:
+    """Run the agents for the risks the router chose, and add the passages they found (D20)."""
+    import investigator  # here, so the API runs without requirements-agent.txt
+
+    jobs = [(result, ings[x], ings[y], risk) for result, plan in zip(results, plans)
+            for (x, y), risks in plan.items() for risk in risks]
+
+    def run(job):
+        try:
+            return investigator.investigate(*job[1:])
+        except investigator.AgentUnavailable as e:
+            return str(e)
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        runs = list(pool.map(run, jobs))
+    for (result, *_), found in zip(jobs, runs):
+        if isinstance(found, str):  # already logged by the investigator
+            result["agent_failed"] = True
+            result["agent_errors"].append(found)
+            continue
+        result["agent_runs"].append(found)
+        if found["passages"]:
+            result["passages"] = result["passages"] + found["passages"]
+            result["labels_checked"] = sorted({*result["labels_checked"], *(p["title"] for p in found["passages"])})
+            if "agent" not in (result["route"] or ""):
+                result["route"] = f"{result['route']}, agent" if result["route"] else "agent"
+
+
 def check(medicines: list[dict]) -> list[dict]:
     """medicines: [{'name': ..., 'ingredients': [{'name', 'rxcui'}, ...]}] for found medicines.
 
@@ -287,7 +319,7 @@ def check(medicines: list[dict]) -> list[dict]:
         records = dict(zip(ings, pool.map(label_record, ings.values())))
         cls = dict(zip(ings, pool.map(classes, ings.values())))
 
-    results = []
+    results, plans = [], []
     for a, b in combinations(medicines, 2):
         a_ids = {i["rxcui"] for i in a["ingredients"]}
         b_ids = {i["rxcui"] for i in b["ingredients"]}
@@ -305,7 +337,10 @@ def check(medicines: list[dict]) -> list[dict]:
                         seen.add(key)
                         passages.append(_passage(ings[x], ings[y], rec, hit))
         route = "one label" if passages else None
-        if not passages and DEEP_SEARCH:
+        decisions = []
+        deeper = router.after_one_label(passages, DEEP_SEARCH)
+        if deeper:
+            decisions.append(deeper)
             passages = _search_all_labels(ings, cls, a_ids, b_ids)
             route = "all labels" if passages else None
         order = list(SECTIONS.values())
@@ -318,7 +353,15 @@ def check(medicines: list[dict]) -> list[dict]:
             "passages": passages,
             "route": route,  # which search found them
             "labels_checked": labels_checked,
+            "agent_runs": [],  # one per risk the agents looked into; not sent to the page
+            "agent_failed": False,
+            "agent_errors": [],  # why; not sent to the page
         })
+        plan = router.after_search(passages, [(x, y) for x in a_ids - b_ids for y in b_ids - a_ids], ings, records, AGENT)
+        results[-1]["decisions"] = [(d.step, d.reason) for d in [*decisions, plan]]  # not sent to the page
+        plans.append(plan.risks)
+    if any(plans):
+        _investigate(results, plans, ings)
     return results
 
 

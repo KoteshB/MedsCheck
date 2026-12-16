@@ -33,6 +33,7 @@ Calls NLM and openFDA with these synthetic generic names. Run from poc/api:
     .venv/bin/python eval_hard_pairs.py                 (add -v to print the passages)
     .venv/bin/python eval_hard_pairs.py --save FILE     (also write the results as JSON)
     .venv/bin/python eval_hard_pairs.py --deep          (also search all labels, D19)
+    .venv/bin/python eval_hard_pairs.py --agent         (--deep, then the investigator agent, D20)
 """
 
 import json
@@ -124,9 +125,16 @@ def states_risk(passage: dict, words: str) -> bool:
 
 
 def grade(passages: list[dict], words: str) -> str:
+    """Passages of the investigator agent (D20) count in pairs: one from each medicine's labels,
+    about the same risk, and both must state it."""
     if not passages:
         return "nothing"
-    return "right risk" if any(states_risk(p, words) for p in passages) else "other"
+    shared = [p for p in passages if p["match"] == "shared risk"]
+    by_risk = {p["risk"]: {q["label_of"] for q in shared if q["risk"] == p["risk"] and re.search(words, q["text"], re.I)}
+               for p in shared}
+    right = (any(states_risk(p, words) for p in passages if p not in shared)
+             or any(len(labels) == 2 for labels in by_risk.values()))
+    return "right risk" if right else "other"
 
 
 def correct(row: dict) -> bool:
@@ -144,11 +152,13 @@ def run(verbose: bool) -> list[dict]:
     for n, (a, b, kind, risk, words) in enumerate(PAIRS, 1):
         result = retrieve(a, b)
         ps = result["passages"]
-        match = "named" if any(p["match"] == "named" for p in ps) else "class" if ps else "nothing"
+        match = next((m for m in ("named", "class", "shared risk") if any(p["match"] == m for p in ps)), "nothing")
         row = {"pair": [a, b], "kind": kind, "risk": risk, "match": match, "grade": grade(ps, words),
-               "route": result["route"], "passages": ps, "labels_checked": result["labels_checked"]}
+               "route": result["route"], "passages": ps, "labels_checked": result["labels_checked"],
+               "agent_runs": result["agent_runs"], "agent_failed": result["agent_failed"],
+               "decisions": result["decisions"], "agent_errors": result["agent_errors"]}
         rows.append(row)
-        print(f"  {'ok  ' if correct(row) else 'MISS'} {n:2} {a + ' + ' + b:36} {kind:12} {match:8} "
+        print(f"  {'ok  ' if correct(row) else 'MISS'} {n:2} {a + ' + ' + b:36} {kind:12} {match:11} "
               f"{row['grade']:11} expects: {'nothing' if kind == 'unsupported' else risk}")
         if verbose:
             for p in ps:
@@ -163,19 +173,29 @@ def main() -> int:
     data = interactions._get(f"{interactions.OPENFDA}?limit=1")  # labels are updated weekly
     updated = data["meta"]["last_updated"]
     print(f"Hard pairs (openFDA labels of {updated})")
-    interactions.DEEP_SEARCH = interactions.DEEP_SEARCH or "--deep" in sys.argv
+    interactions.AGENT = interactions.AGENT or "--agent" in sys.argv
+    interactions.DEEP_SEARCH = interactions.DEEP_SEARCH or "--deep" in sys.argv or interactions.AGENT
     print(f"Search all labels when the chosen ones say nothing: {'on' if interactions.DEEP_SEARCH else 'off'}")
+    print(f"Investigator agent: {'on' if interactions.AGENT else 'off'}")
     rows = run("-v" in sys.argv)
 
     match = Counter(r["match"] for r in rows)
     answerable = [r for r in rows if r["kind"] != "unsupported"]
     controls = [r for r in rows if r["kind"] == "unsupported"]
-    print(f"\nAny passage: {match['named']} named, {match['class']} class, {match['nothing']} nothing.")
+    print(f"\nAny passage: {match['named']} named, {match['class']} class, {match['shared risk']} shared risk, {match['nothing']} nothing.")
     print(f"Right risk: {sum(map(correct, answerable))}/{len(answerable)} pairs that labels can answer.")
     for kind in dict.fromkeys(r["kind"] for r in answerable):
         of_kind = [r for r in answerable if r["kind"] == kind]
         print(f"    {kind:12} {sum(map(correct, of_kind))}/{len(of_kind)}")
     print(f"Controls with nothing returned: {sum(map(correct, controls))}/{len(controls)}.")
+
+    if interactions.AGENT:
+        runs = [r for row in rows for r in row["agent_runs"]]
+        tokens = [sum(r[k] for r in runs) for k in ("tokens_in", "tokens_out")]
+        print(f"Agent: {len(runs)} runs on {sum(bool(r['agent_runs']) for r in rows)} pairs, "
+              f"{sum(bool(r['passages']) for r in runs)} found something, "
+              f"{sum(r['rejected'] for r in runs)} rejected by the reviewer, {sum(r['tool_calls'] for r in runs)} tool calls, "
+              f"{tokens[0]} tokens in, {tokens[1]} out, {sum(r['agent_failed'] for r in rows)} pairs failed.")
 
     if "--save" in sys.argv:
         with open(sys.argv[sys.argv.index("--save") + 1], "w", encoding="utf-8") as f:

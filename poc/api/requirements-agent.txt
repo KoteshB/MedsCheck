@@ -2,7 +2,6 @@
 # base API still installs and runs without them.
 #     .venv/bin/pip install -r requirements.txt -r requirements-agent.txt
 google-adk[mcp]==2.14.0
-litellm>=1.84,<1.106.3
 mcp>=2.2,<3
 openai>=2.0
 numpy>=2.0
