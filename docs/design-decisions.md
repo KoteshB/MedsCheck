@@ -270,3 +270,10 @@ Related: [prd.md](prd.md), [roadmap.md](roadmap.md), [architecture.md](architect
   - One agent that searches and judges: kept as a switch (`REVIEW = False`), to compare.
   - Letting a model route: rejected, because the next step has one right answer that code can compute.
   - A list of medicines per risk: rejected, because it would be our own medical source instead of the labels.
+
+## D21: Phoenix traces, for test pairs only
+
+- **Decision:** `poc/api/trace_pairs.py` runs a list of medicines like the website does and sends every step to a Phoenix server on the same computer (`poc/phoenix.sh`). Each pair shows its searches and their passages, each router decision with its reason, every step of the two agents, the gate, the model request, and the quote check.
+- **Why:** "Which route found this, and why was that other pair missed?" can't be answered from the result alone.
+- **Privacy:** Phoenix stores what it receives, and the product promises not to store medicine lists. So only the test script can turn tracing on. The API has no setting for it. Phoenix listens on this computer only, with its usage reporting and its assistant off. Use made-up lists only.
+- **Alternatives considered:** a hosted tracing service, rejected because the traces would leave the computer; a setting that also traces the website, rejected because it would store what users enter.

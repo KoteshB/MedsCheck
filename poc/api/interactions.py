@@ -23,6 +23,7 @@ from concurrent.futures import ThreadPoolExecutor
 from itertools import combinations
 
 import router
+import tracing
 from ingredients import RXNAV, SourceUnavailable, _get
 
 OPENFDA = "https://api.fda.gov/drug/label.json"
@@ -280,18 +281,25 @@ def _search_all_labels(ings: dict, cls: dict, a_ids: set, b_ids: set) -> list[di
     return found
 
 
-def _investigate(results: list[dict], plans: list[dict], ings: dict) -> None:
+def _investigate(results: list[dict], plans: list[dict], ings: dict, spans: list) -> None:
     """Run the agents for the risks the router chose, and add the passages they found (D20)."""
     import investigator  # here, so the API runs without requirements-agent.txt
 
-    jobs = [(result, ings[x], ings[y], risk) for result, plan in zip(results, plans)
+    jobs = [(result, span, ings[x], ings[y], risk) for result, plan, span in zip(results, plans, spans)
             for (x, y), risks in plan.items() for risk in risks]
 
     def run(job):
-        try:
-            return investigator.investigate(*job[1:])
-        except investigator.AgentUnavailable as e:
-            return str(e)
+        with job[1].active(), tracing.step(f"agents: {job[4]}", "AGENT") as span:
+            try:
+                found = investigator.investigate(*job[2:])
+            except investigator.AgentUnavailable as e:
+                span.note(output=f"did not finish: {e}")
+                return str(e)
+            span.note(input=f"{job[2]['name']} + {job[3]['name']}: {job[4]}", gate_or_review=found["problems"],
+                      review_form=found["review"],
+                      output="found" if found["passages"] else "rejected by the reviewer" if found["rejected"] else "nothing found")
+            span.passages(found["passages"])
+            return found
 
     with ThreadPoolExecutor(max_workers=8) as pool:
         runs = list(pool.map(run, jobs))
@@ -319,10 +327,12 @@ def check(medicines: list[dict]) -> list[dict]:
         records = dict(zip(ings, pool.map(label_record, ings.values())))
         cls = dict(zip(ings, pool.map(classes, ings.values())))
 
-    results, plans = [], []
+    results, plans, spans = [], [], []
     for a, b in combinations(medicines, 2):
         a_ids = {i["rxcui"] for i in a["ingredients"]}
         b_ids = {i["rxcui"] for i in b["ingredients"]}
+        span = tracing.open_span(f"{a['name']} + {b['name']}")
+        spans.append(span)
         passages, seen = [], set()
         for x_ids, y_ids in ((a_ids, b_ids), (b_ids, a_ids)):
             for x in x_ids:
@@ -337,11 +347,20 @@ def check(medicines: list[dict]) -> list[dict]:
                         seen.add(key)
                         passages.append(_passage(ings[x], ings[y], rec, hit))
         route = "one label" if passages else None
+        with span.active(), tracing.step("search: one label", "RETRIEVER") as step:
+            step.note(input=f"{a['name']} + {b['name']}", labels=[records[x]["title"] for x in a_ids | b_ids if records.get(x)],
+                      output=f"{len(passages)} passages")
+            step.passages(passages)
         decisions = []
         deeper = router.after_one_label(passages, DEEP_SEARCH)
         if deeper:
             decisions.append(deeper)
-            passages = _search_all_labels(ings, cls, a_ids, b_ids)
+            with span.active(), tracing.step(f"router: {deeper.step}") as step:
+                step.note(output=deeper.reason)
+            with span.active(), tracing.step("search: all labels", "RETRIEVER") as step:
+                passages = _search_all_labels(ings, cls, a_ids, b_ids)
+                step.note(input=f"{a['name']} + {b['name']}", output=f"{len(passages)} passages")
+                step.passages(passages)
             route = "all labels" if passages else None
         order = list(SECTIONS.values())
         passages.sort(key=lambda p: (p["match"] != "named", order.index(p["section"])))
@@ -360,8 +379,14 @@ def check(medicines: list[dict]) -> list[dict]:
         plan = router.after_search(passages, [(x, y) for x in a_ids - b_ids for y in b_ids - a_ids], ings, records, AGENT)
         results[-1]["decisions"] = [(d.step, d.reason) for d in [*decisions, plan]]  # not sent to the page
         plans.append(plan.risks)
+        with span.active(), tracing.step(f"router: {plan.step}") as step:
+            step.note(output=plan.reason)
     if any(plans):
-        _investigate(results, plans, ings)
+        _investigate(results, plans, ings, spans)
+    for result, span in zip(results, spans):
+        span.note(input=" + ".join(result["medicines"]), route=result["route"] or "nothing found",
+                  output=f"{len(result['passages'])} passages, route: {result['route'] or 'nothing found'}")
+        span.end()
     return results
 
 

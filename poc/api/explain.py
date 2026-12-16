@@ -20,6 +20,8 @@ import re
 
 import anthropic
 
+import tracing
+
 # Model and effort can be overridden from the environment or poc/api/.env (D17), for example to
 # compare settings on the eval. The defaults are the PoC's (D1, docs/poc-system-prompt.md): set
 # effort explicitly, because claude-opus-5-5 defaults to medium.
@@ -323,6 +325,11 @@ def explain(medicines: list[dict], pairs: list[dict]) -> dict:
     message, sources, pair_ids = build_request(medicines, pairs)
     if not pair_ids:
         return {"pairs": [], "dropped": 0, "usage": None}
-    answer, usage = call_model(message)
-    results, dropped = verify(answer, sources, pair_ids)
+    with tracing.step("explain", "LLM") as step:
+        step.note(input=message)
+        answer, usage = call_model(message)
+        step.note(output=answer, tokens=usage)
+    with tracing.step("verify quotes (code)") as step:
+        results, dropped = verify(answer, sources, pair_ids)
+        step.note(dropped=dropped, output=results)
     return {"pairs": results, "dropped": dropped, "usage": usage}
