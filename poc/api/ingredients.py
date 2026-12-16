@@ -3,23 +3,34 @@
 No model is involved. Every flag comes from an RxNorm ingredient record, which is linked
 as its source. A name RxNorm doesn't know is reported as not checked, never guessed.
 
-Privacy: each medicine name is sent on its own to NLM's public services (RxNav and
-RxTerms) to look it up. Nothing is stored, cached or logged here, and errors never
-carry medicine names.
+Two ways to look a name up:
+  - Online (default): NLM's public services, RxNav and then RxTerms.
+  - Local first (MEDSCHECK_LOCAL_RXNORM=1): our own copy of RxNorm (rxnorm_db.py, D22). Only a
+    name it doesn't have, or that could mean two different ingredients, goes online.
+
+Privacy: a name that goes online is sent on its own, never with the rest of the list. Nothing
+is stored, cached or logged here, and errors never carry medicine names.
 """
 
 import json
+import logging
+import os
 import re
+import sqlite3
 import urllib.error
 import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
+import rxnorm_db
+
+LOCAL = os.environ.get("MEDSCHECK_LOCAL_RXNORM") == "1"
 RXNAV = "https://rxnav.nlm.nih.gov/REST"
 RXTERMS = "https://clinicaltables.nlm.nih.gov/api/rxterms/v3/search"
 HEADERS = {"User-Agent": "medscheck-poc/0.1"}
 TIMEOUT = 30  # openFDA searches can take several seconds
 WORKERS = 5  # RxNav allows 20 requests per second per IP
+log = logging.getLogger("medscheck.ingredients")
 
 
 def rxnorm_url(rxcui: str) -> str:
@@ -76,8 +87,19 @@ def _ingredients(rxcui: str) -> list[dict]:
     return [{"name": n, "rxcui": i} for i, n in sorted(found.items(), key=lambda x: x[1])]
 
 
+def _local(name: str) -> list[dict] | None:
+    try:
+        return rxnorm_db.find(name)
+    except (rxnorm_db.DatabaseMissing, sqlite3.Error) as e:
+        # Stop here. Going online instead would send out names that were meant to stay on this server.
+        log.error("Local RxNorm can't be read: %s: %s", type(e).__name__, e)
+        raise SourceUnavailable() from None
+
+
 def lookup(name: str) -> list[dict] | None:
     """Ingredients for one medicine name, or None if RxNorm doesn't know it."""
+    if LOCAL and (found := _local(name)):
+        return found
     rxcui = _find_rxcui(name)
     if rxcui is None:
         return None
