@@ -67,6 +67,9 @@ const listNames = (names) =>
 // "20261110" -> "2026-11-10"
 const labelDate = (d) => (d && d.length === 8 ? `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6)}` : d);
 
+// A passage from a third medicine's label, used as evidence about one of the two (D23).
+const isThirdLabel = (p) => p.match === "shared risk" && p.about && p.about !== p.label_of;
+
 // Label passages are shown word for word. Titles and links come from our label records.
 function Pair({ pair }) {
   return (
@@ -80,8 +83,10 @@ function Pair({ pair }) {
           <figcaption>
             {p.title}, {p.section}.{" "}
             {p.match === "class" && <>Names {p.term}, a group that includes {p.mentions}. </>}
-            {p.match === "shared risk" && (p.about && p.about !== p.label_of
+            {p.match === "shared risk" && (isThirdLabel(p)
               ? <>This is the label of another medicine, {p.label_of}. It names {p.about} where it states this risk: {p.risk}. It doesn't name {p.mentions}. </>
+              : pair.passages.some((q) => isThirdLabel(q) && q.risk === p.risk && q.about === p.mentions)
+              ? <>Doesn't name {p.mentions}. A label of another medicine links {p.mentions} to this risk: {p.risk}. </>
               : <>Doesn't name {p.mentions}. The labels of both medicines mention this risk: {p.risk}. </>)}
             <a href={p.url} target="_blank" rel="noreferrer">Source: DailyMed</a>
             {p.updated && <>, label updated {labelDate(p.updated)}</>}
