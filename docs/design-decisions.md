@@ -25,6 +25,10 @@ Related: [prd.md](prd.md), [roadmap.md](roadmap.md), [architecture.md](architect
 | D17 | Local keys in a git-ignored `.env` file; a secret store when hosted | Accepted |
 | D18 | Wider label selection: Precautions sections count, homeopathic products do not, iron salts are searched as "iron" | Accepted (extends D14) |
 | D19 | When the chosen labels say nothing about a pair, search all labels of both medicines in a prebuilt index | Accepted for the PoC, off by default (extends D14) |
+| D20 | Investigator agents for risks that two labels share | Accepted for the PoC, off by default |
+| D21 | Phoenix traces, for test pairs only | Accepted |
+| D22 | A local copy of RxNorm for name lookup, and an MCP server over it | Built, both parts off by default |
+| D23 | One passage may come from a third medicine's label, with the quote still required | Accepted for the PoC, on when the agents are on (extends D20) |
 
 ---
 
@@ -306,3 +310,25 @@ Related: [prd.md](prd.md), [roadmap.md](roadmap.md), [architecture.md](architect
 - **Alternatives considered:**
   - The full RxNorm release: not used, because each person needs a UMLS licence.
   - Having the website's own lookup go through MCP: rejected. A name has one right answer, so code can ask the database directly.
+
+## D23: One passage may come from a third medicine's label
+
+- **Status:** Accepted for the PoC. On whenever the agents (D20) are on; `MEDSCHECK_OUTSIDE_LABELS=0` turns it off.
+- **Decision:** When one medicine's own labels say nothing about a shared risk, the finder agent may use one passage from the label of a **third** medicine that names it, as evidence about that medicine. The other passage must come from its own medicine's label and warn about a group. Every claim still needs an exact quote that code verifies (D2, D4), and the page shows the third label's own title and link.
+- **Why:** some facts are written down only in other medicines' labels. No label of dextromethorphan alone says it raises serotonin activity; the labels of methylene blue, selegiline, tranylcypromine, fenfluramine and lasmiditan all name it where they state the risk. Without this, the only way to connect such a pair is for a model to supply the step from its own knowledge, which D2 forbids.
+- **The rules, each one measured:** a single loose sentence was far too wide. On 5,253 pairs of the 103 medicines in our evals, 872 gained a risk. Three rules were added:
+  1. **One sentence** must name the medicine, state the risk, and say that medicines are taken together. Without the last part, acetylcysteine's report of low blood pressure "in patients receiving intravenous acetylcysteine for acetaminophen overdose" gave acetaminophen a blood-pressure risk.
+  2. **At least two different medicines' labels** must say it. One label alone is too often an artefact: mirtazapine's interaction table, flattened into text, puts "Examples diazepam, alprazolam, alcohol" next to "Drugs that Prolong QTc Interval", which gave alprazolam a QT risk.
+  3. A passage is **cut at section references** such as "(5.2)" or "( 4 , 7.1 )", so the items of a highlights list are read apart rather than as one sentence.
+  Pairs that gain a risk: 872 with no extra rule, 717 with rule 1 alone, 323 with rule 2 alone, **261 with both**.
+- **Limits of the mechanism:**
+  - At most one of the two passages may come from a third label, so two third labels can never be linked to each other.
+  - Not allowed for the risks where both labels must warn (sedation or slowed breathing, and bleeding).
+  - The index holds single-ingredient labels only (D19), so such a passage is never about a product that contains both medicines.
+  - The reviewer agent judges the passage for the medicine named in its `about` attribute, not for the medicine whose label it is.
+- **Result:** hard pairs **39 of 39**, up from 38, with 16 agent runs instead of 20. The pair that gains is fluoxetine + dextromethorphan. Offline security checks **49 of 49**, including eight new ones for this step. With `MEDSCHECK_OUTSIDE_LABELS=0` the pair is missed again.
+- **Not measured yet:** how many of the 261 pairs that now gain a risk end with a finding on the page. The agents, the gate and the reviewer still have to agree, so the number of new findings is smaller, but it is not known.
+- **Alternatives considered:**
+  - Reading a warning about MAOIs as a warning about serotonin: rejected. 175 ingredients in the index warn about MAOIs and 86 of them never mention serotonin anywhere, so the rule would be right for a few medicines and wrong for dozens.
+  - Letting an expert agent explain such a pair from its own medical knowledge, marked with a warning: **open**, not built. It would show a claim our code cannot check, which D2 and the product promise exclude. It needs its own decision.
+  - Using a combination product's label (for example dextromethorphan with bupropion): rejected, because the risk may come from the other ingredient.
