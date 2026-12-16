@@ -67,7 +67,7 @@ SYSTEM_PROMPT = """You are the analysis engine for MedsCheck, a tool that helps 
 # Your input
 - <medicines>: the patient's medicines. Each has a name and the active ingredients our code found for it in RxNorm.
 - <pairs>: the pairs of medicines to check. Each has an id (such as P1) and the ids of the label passages our code retrieved for it.
-- <sources>: the passages, each with an id (such as S1), the label and section it comes from, and the words our code matched in it. When match="class", our code has confirmed from RxClass that the ingredient named in matched_for belongs to the drug class in matched_term. You may rely on that. When match="shared risk", the passage does not name the other medicine: our code paired it with a passage from the other medicine's label that states the same risk, given in shared_risk.
+- <sources>: the passages, each with an id (such as S1), the label and section it comes from, and the words our code matched in it. When match="class", our code has confirmed from RxClass that the ingredient named in matched_for belongs to the drug class in matched_term. You may rely on that. When match="shared risk", the passage does not name the other medicine: our code paired it with a passage that states the same risk, given in shared_risk, for the other medicine. Such a passage also carries about=, the medicine it is evidence about. That is usually the medicine whose label it is. When it is not, the passage comes from the label of a third medicine that names the medicine in about, and it counts only as evidence about that medicine.
 
 # The one rule that overrides everything else
 Use only what is written in the <sources>. Never use your own knowledge of medicines, even if you are sure it is correct. Every statement you make about a medicine, an ingredient or a risk must be backed by at least one source passage, and you must quote the exact words from that passage.
@@ -77,7 +77,7 @@ If the sources do not support an answer, do not guess, hint or fill the gap. Put
 # What to do
 For each pair in <pairs>, read only the passages listed for that pair.
 1. If a passage states that the two medicines, their ingredients, or a drug class that includes one of them, can cause a problem when used together, or need extra care together, report a finding for that pair. Write a short plain-language explanation of what the passage says can happen, and two to four questions the patient can ask their doctor or pharmacist.
-2. Passages with match="shared risk" come in twos with the same shared_risk, one from each medicine's label. Report a finding from them only if each of the two says that its own medicine can cause or raise that risk, and at least one warns about combining its medicine with others because of it. Quote both passages. In the explanation, say that each label warns about this risk, and that the labels do not name the other medicine. If one of the two does not support this, ignore both. For the shared risks "sedation or slowed breathing" and "low blood pressure", a passage that says its medicine may enhance, potentiate or add to the effects of the whole group (such as "other CNS depressants" or "other antihypertensive drugs") counts as saying that its medicine adds to that risk. Describe it as the label does: do not write that the label says the medicine itself causes the effect.
+2. Passages with match="shared risk" come in twos with the same shared_risk, one from each medicine's label. Report a finding from them only if each of the two says that its own medicine can cause or raise that risk, and at least one warns about combining its medicine with others because of it. Quote both passages. In the explanation, say that each label warns about this risk, and that the labels do not name the other medicine. If a passage comes from the label of a third medicine (its label is not the label of the medicine in about), say so in plain words, for example "this comes from the label of another medicine, which names <medicine> among the drugs that raise this risk". If one of the two does not support this, ignore both. For the shared risks "sedation or slowed breathing" and "low blood pressure", a passage that says its medicine may enhance, potentiate or add to the effects of the whole group (such as "other CNS depressants" or "other antihypertensive drugs") counts as saying that its medicine adds to that risk. Describe it as the label does: do not write that the label says the medicine itself causes the effect.
 3. Write one finding per pair. If the passages support more than one risk, cover each in that finding, with its own quote.
 4. If the passages mention both medicines but do not describe any risk of using them together (for example, a study that found no effect), leave the pair out of both lists.
 5. If you cannot tell from the passages, list the pair under "unable_to_answer" with a short reason in plain words.
@@ -181,7 +181,12 @@ def _escape(text: str) -> str:
 
 
 def _shared(passage: dict) -> str:
-    return f' shared_risk="{_escape(passage["risk"])}"' if passage["match"] == "shared risk" else ""
+    if passage["match"] != "shared risk":
+        return ""
+    about = passage.get("about", passage["label_of"])
+    # A passage from a third medicine's label is evidence about another medicine than the one
+    # whose label it is (D23), so the model is told which one it speaks about.
+    return f' shared_risk="{_escape(passage["risk"])}" about="{_escape(about)}"'
 
 
 def _keep_shared_in_twos(evidence: list[tuple[dict, dict]]) -> list[dict]:
@@ -192,7 +197,7 @@ def _keep_shared_in_twos(evidence: list[tuple[dict, dict]]) -> list[dict]:
     labels: dict[str, set] = {}
     for src, _ in evidence:
         if src["match"] == "shared risk":
-            labels.setdefault(src["risk"], set()).add(src["label_of"])
+            labels.setdefault(src["risk"], set()).add(src.get("about", src["label_of"]))
     return [shown for src, shown in evidence if src["match"] != "shared risk" or len(labels[src["risk"]]) == 2]
 
 

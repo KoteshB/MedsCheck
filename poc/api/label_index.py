@@ -224,6 +224,40 @@ def passages(ing: dict) -> list[dict]:
     return _load(ing)["passages"]
 
 
+def mentions(ing: dict, exclude: set[str] = frozenset()) -> list[dict]:
+    """Passages from the labels of OTHER ingredients that name this one, as whole words (D23).
+
+    Some facts stand only in another medicine's label. No label of dextromethorphan alone says it
+    raises serotonin activity; methylene blue's label does. The index holds single-ingredient
+    labels only (_by_ingredient), so such a passage is about this ingredient taken alongside the
+    labelled one, never about a product that contains both.
+
+    exclude: ingredient ids whose labels don't count. The other medicine of the pair is always
+    excluded: a passage in its own label that names this one is the job of the first search.
+    """
+    if not DB.exists():
+        return []
+
+    def fetch():
+        word = re.compile(rf"\b{re.escape(ing['name'])}\b", re.I)
+        with sqlite3.connect(f"file:{DB}?mode=ro", uri=True) as db:
+            rows = db.execute(
+                "SELECT i.rxcui, i.name, p.section, p.text, p.title, p.url, p.updated FROM passage p "
+                "JOIN ingredient i USING (rxcui) WHERE p.text LIKE ? AND i.rxcui <> ?",
+                (f"%{ing['name']}%", ing["rxcui"])).fetchall()
+        found, keys = [], set()
+        for rxcui, name, section, text, title, url, updated in rows:
+            key = re.sub(r"[^a-z]+", " ", text.lower()).strip()
+            if key in keys or not word.search(text):
+                continue
+            keys.add(key)
+            found.append({"n": len(found), "rxcui": rxcui, "label_of": name, "section": section,
+                          "text": text, "title": title, "url": url, "updated": updated})
+        return found
+
+    return [p for p in ix._cached("mentions:" + ing["rxcui"], fetch) if p["rxcui"] not in exclude]
+
+
 def store_meanings(texts: list[str]) -> None:
     """Embed fixed query texts once and keep them in the file."""
     if not texts:

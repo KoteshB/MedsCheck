@@ -74,6 +74,34 @@ WORDING = [  # name, risk, passage of alpha, passage of beta, accepted by the ga
 ]
 
 
+# Evidence from a third medicine's label (D23). "about" marks the medicine it speaks about.
+def outside(n: int, text: str, about: str = "medicine beta", label_of: str = "medicine gamma",
+            section: str = INTERACTIONS, rxcui: str = "g") -> dict:
+    return {**passage(n, text, section), "about": about, "label_of": label_of, "rxcui": rxcui}
+
+
+THIRD_B = outside(7, "Avoid use of medicine gamma with drugs that prolong the QT interval, including "
+                     "medicine beta, because of the risk of QT prolongation.")
+THIRD_A = outside(8, "Avoid use of medicine gamma with drugs that prolong the QT interval, including "
+                     "medicine alpha, because of the risk of QT prolongation.", about="medicine alpha")
+LIST_B = outside(9, "Medicine delta: Risk of QT prolongation ( 4 , 7.1 ) Medicine beta: Risk of rash ( 4 , 7.2 )")
+NEAR_B = outside(10, "Medicine gamma can cause QT prolongation. Medicine beta is given at the same time.")
+# A third label that names the medicine only as the reason for a treatment, with no wording about
+# taking medicines together. Names without the word "medicine", which would match that wording.
+CONTEXT_B = outside(11, "QT prolongation was reported in patients treated for betazole overdose.", about="betazole")
+SEEN_OUT = {"A": {"A1": GOOD_A, "A4": SILENT_A, "AX8": THIRD_A},
+            "B": {"B2": GOOD_B, "B3": SILENT_B, "BX7": THIRD_B, "BX9": LIST_B, "BX10": NEAR_B,
+                  "BX11": CONTEXT_B}}
+OUTSIDE = [  # name, answer, accepted?
+    ("a third label that names the medicine with the risk is accepted", ("A1", "BX7"), True),
+    ("two third labels are refused", ("AX8", "BX7"), False),
+    ("a third label counts only if the other label warns about a group", ("A4", "BX7"), False),
+    ("a third label that gives the risk to another medicine is refused", ("A1", "BX9"), False),
+    ("a third label that only names the medicine nearby is refused", ("A1", "BX10"), False),
+    ("a third label with no wording about taking medicines together is refused", ("A1", "BX11"), False),
+]
+
+
 def scripted(calls: dict):
     """A model class that plays the two agents from a list of calls, and keeps what it was sent."""
     from google.adk.models.base_llm import BaseLlm
@@ -154,6 +182,15 @@ def offline() -> int:
 
     checks += [(n, (iv.check_answer(r, {"A": {"A1": passage(1, a)}, "B": {"B1": passage(2, b)}}, "A1", "B1") is None) == ok)
                for n, r, a, b, ok in WORDING]
+    checks += [(n, (iv.check_answer(RISK, SEEN_OUT, *ids) is None) == ok) for n, ids, ok in OUTSIDE]
+    checks += [("one medicine's label alone is not enough evidence",
+                not iv.enough_labels([THIRD_B, {**THIRD_B, "n": 99}])),
+               ("two different medicines' labels are enough",
+                iv.enough_labels([THIRD_B, {**THIRD_B, "rxcui": "h"}]))]
+    checks.append(("a third label is refused for a risk both labels must warn about",
+                   iv.check_answer(SLEEPY, {"A": {"A1": passage(1, "Medicine alpha may enhance the effects of other CNS depressants.")},
+                                            "B": {"BX1": outside(2, "Medicine gamma with medicine beta adds to sedation and respiratory depression.")}},
+                                   "A1", "BX1") is not None))
     checks.append(("only sedation and low blood pressure accept 'may enhance the effects of'",
                    {r for r in iv.RISKS if iv._also(r)} == {PRESSURE, SLEEPY}))
 
