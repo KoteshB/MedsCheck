@@ -35,6 +35,16 @@ Web (port 5173, proxies `/api` to the API):
     npm install
     npm run dev
 
+### Label index
+
+The search of all labels (D19) is fast with the label index, `api/label_index.db` (983 MB, not in git). Download the prebuilt one, built from openFDA's labels of 2026-12-16. From `api`:
+
+    curl -L -o label_index.db.gz https://github.com/jtamtam/MedsCheck/releases/download/label-index-2026-12-16/label_index.db.gz
+    shasum -a 256 label_index.db.gz   # must print 3577270757df50355be9bea2f51186645cce7cfaf8f88c4f98d48a8f9f0f083a
+    gunzip label_index.db.gz
+
+Or build it yourself, which also picks up newer labels: download openFDA's label files (`*.json.zip`) from [open.fda.gov](https://open.fda.gov/apis/drug/label/download/), then run `.venv/bin/python label_index.py --all FOLDER`. The vectors need `OPENAI_API_KEY` and cost about $0.35. Without the file everything still works, but the first check of each medicine fetches its labels from openFDA (5 to 20 s), the search uses words only, and the agents can't use another medicine's label (D23). The API says so at startup.
+
 ## Call the API
 
 The API can be called from the React web app (above) or directly with curl. With the API running on port 8000:
@@ -71,7 +81,7 @@ Then fill in what you need. Empty values use the defaults. The file is git-ignor
 |---|---|---|
 | `ANTHROPIC_API_KEY` | none | Key for the explanation step. Billed to your Claude Console organization. Alternative: leave it empty and run `ant auth login` once (install with `brew install anthropics/tap/ant`) |
 | `OPENFDA_API_KEY` | none | Optional. Raises openFDA's limit from 1,000 to 120,000 requests a day (free key from open.fda.gov) |
-| `MEDSCHECK_DEEP_SEARCH` | on | Searches all labels of both medicines when the chosen ones say nothing (D19, D24). `0` turns it off. On only when the packages in `requirements-agent.txt` are installed; otherwise the API starts with it off and says why. Fast with `label_index.db`, see below; without it, each medicine's labels are fetched from openFDA the first time (5 to 20 s) |
+| `MEDSCHECK_DEEP_SEARCH` | on | Searches all labels of both medicines when the chosen ones say nothing (D19, D24). `0` turns it off. On only when the packages in `requirements-agent.txt` are installed; otherwise the API starts with it off and says why. Fast with `label_index.db` (see "Label index" under Run); without it, each medicine's labels are fetched from openFDA the first time (5 to 20 s) |
 | `MEDSCHECK_AGENT` | on | Lets two agents look for serious risks that both labels share (D20, D24). `0` turns them off. Needs the search above |
 | `MEDSCHECK_LOCAL_RXNORM` | off | `1` looks names up in a local copy of RxNorm first, and asks NLM only for names it doesn't have (D22). Build it once: download `RxNorm_full_prescribe_*.zip` ("Current Prescribable Content", no licence needed) from [NLM](https://www.nlm.nih.gov/research/umls/rxnorm/docs/rxnormfiles.html), then run `.venv/bin/python rxnorm_db.py build FILE.zip` |
 | `MEDSCHECK_OUTSIDE_LABELS` | on with the agents | `0` stops the finder from using a passage from a third medicine's label that names one of the two medicines (D23), for before-and-after runs |

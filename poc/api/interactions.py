@@ -80,7 +80,7 @@ else:
 if DEEP_SEARCH and not LABEL_INDEX.exists():
     log.warning("label_index.db not found: the search of all labels fetches each medicine's labels from "
                 "openFDA, 5 to 20 s per medicine the first time, by words only, and the agents cannot use "
-                "another medicine's label (D23). How to build it: poc/README.md")
+                "another medicine's label (D23). How to download or build it: \"Label index\" in poc/README.md")
 WORKERS = 4  # openFDA allows 240 requests per minute
 CACHE_SECONDS = 24 * 3600
 MAX_PASSAGE = 700  # characters
