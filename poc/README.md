@@ -16,7 +16,7 @@ By default, the API sends each medicine name, one at a time, to NLM's public RxN
 
 ## Run
 
-After the packages are installed (see the commands below), one script starts and stops both servers:
+First install the packages (the commands below), put your Anthropic key in `api/.env` (see Settings) and download the label index (see Label index). Then one script starts and stops both servers:
 
     ./demo.sh start   # open http://localhost:5173; Ctrl+C stops both
     ./demo.sh stop    # or stop them from another terminal
@@ -26,8 +26,10 @@ To install and run each server by hand:
 API (port 8000):
 
     cd api
-    /opt/anaconda3/bin/python3 -m venv .venv && .venv/bin/pip install -r requirements.txt -r requirements-agent.txt
+    python3 -m venv .venv && .venv/bin/pip install -r requirements.txt -r requirements-agent.txt
     .venv/bin/uvicorn main:app --port 8000 --no-access-log
+
+Tested with Python 3.13 and 3.15 on macOS.
 
 Web (port 5173, proxies `/api` to the API):
 
