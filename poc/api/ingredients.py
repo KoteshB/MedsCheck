@@ -21,8 +21,10 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
+from contextvars import copy_context
 
 import rxnorm_db
+import tracing
 
 LOCAL = os.environ.get("MEDSCHECK_LOCAL_RXNORM") == "1"
 RXNAV = "https://rxnav.nlm.nih.gov/REST"
@@ -98,12 +100,17 @@ def _local(name: str) -> list[dict] | None:
 
 def lookup(name: str) -> list[dict] | None:
     """Ingredients for one medicine name, or None if RxNorm doesn't know it."""
-    if LOCAL and (found := _local(name)):
-        return found
-    rxcui = _find_rxcui(name)
-    if rxcui is None:
-        return None
-    return _ingredients(rxcui) or None
+    if LOCAL:
+        with tracing.step("look up name: local RxNorm", "RETRIEVER") as step:
+            found = _local(name)
+            step.note(input=name, output=found or "not in the local copy, or not certain")
+        if found:
+            return found
+    with tracing.step("look up name: NLM online", "RETRIEVER") as step:
+        rxcui = _find_rxcui(name)
+        found = _ingredients(rxcui) or None if rxcui else None
+        step.note(input=name, output=found or "not known")
+    return found
 
 
 def check(names: list[str]) -> dict:
@@ -112,7 +119,8 @@ def check(names: list[str]) -> dict:
     Raises SourceUnavailable if any lookup fails, so no partial result is ever shown.
     """
     with ThreadPoolExecutor(max_workers=WORKERS) as pool:
-        found = list(pool.map(lookup, names))
+        # Each thread gets a copy of the context, so that a trace shows these steps under their list.
+        found = list(pool.map(lambda job: job[0].run(lookup, job[1]), [(copy_context(), n) for n in names]))
 
     by_ingredient: dict[str, dict] = {}
     for name, ings in zip(names, found):

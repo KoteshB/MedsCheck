@@ -22,8 +22,9 @@ def trace(names: list[str], explained: bool) -> None:
     with tracing.step(" + ".join(names)) as root:
         root.note(input=names)
         with tracing.step("names to ingredients (RxNorm)") as step:
-            found = ingredients.check(names)["ingredients"]
-            step.note(input=names, output=found)
+            checked = ingredients.check(names)
+            found = checked["ingredients"]
+            step.note(input=names, output=found, shared_ingredients=checked["duplicates"], not_checked=checked["not_checked"])
         meds = [{"name": n, "ingredients": found[n]} for n in names if found[n]]
         pairs = interactions.check(meds)
         root.note(output=[{"pair": p["medicines"], "route": p["route"] or "nothing found"} for p in pairs])
