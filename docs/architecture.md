@@ -87,6 +87,8 @@ Every outside service the demo calls. The reasons for choosing them are in D14 o
 
 Neither NLM's nor FDA's name or logo may be used to suggest endorsement.
 
+**Local RxNorm (optional, D22):** with `MEDSCHECK_LOCAL_RXNORM=1`, the API looks names up in its own copy of RxNorm and sends NLM only the names that copy doesn't have. Labels (openFDA), drug classes (RxClass) and the browser's suggestions (RxTerms) still come from the online services.
+
 **Caching:** the API keeps each chosen label and each ingredient's drug classes in memory for a day, keyed by RxNorm ingredient ID. This is public data. No medicine list or typed name is kept.
 
 ## Pipeline phases

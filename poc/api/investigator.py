@@ -35,7 +35,9 @@ import asyncio
 import logging
 import os
 import re
+import sys
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 from typing import Literal
 
 import interactions as ix
@@ -46,6 +48,8 @@ EFFORT = "medium"
 MAX_MODEL_CALLS = 14  # per pair and risk, both tries together
 TRIES = 2  # how often the finder may choose, if the reviewer rejects its choice
 REVIEW = True  # False: end after the gate, to measure what the reviewer adds
+# Also give the finder the two tools of rxnorm_server.py, over MCP. Off: in 42 runs it never needed them (D22).
+RXNORM_TOOLS = os.environ.get("MEDSCHECK_AGENT_RXNORM") == "1"
 TOP = 5  # passages a search returns, plus up to 2 from the list of side effects
 
 # The risks the agents may investigate.
@@ -320,7 +324,24 @@ def _tools(x: dict, y: dict, risk: str, run: dict) -> list:
     return [find_warnings, search_label, answer]
 
 
-def _workflow(x: dict, y: dict, risk: str, task: str, run: dict, model):
+RXNORM_HELP = """
+
+Labels may use a brand name for a medicine. If a passage names a medicine that you don't recognise and the decision depends on it, call find_ingredient to see what it contains. A passage about a product that contains other ingredients too does not show that this medicine causes the risk. These tools only explain names. They never show a risk, and their results are not passages."""
+
+
+def _rxnorm_toolset():
+    """The read-only RxNorm server, started for this run. It gets no API keys: the MCP client
+    passes only basic variables such as PATH to the program it starts."""
+    from google.adk.tools.mcp_tool import McpToolset, StdioConnectionParams
+    from mcp import StdioServerParameters
+    server = Path(__file__).with_name("rxnorm_server.py")
+    return McpToolset(
+        connection_params=StdioConnectionParams(
+            server_params=StdioServerParameters(command=sys.executable, args=[str(server)]), timeout=30),
+        tool_filter=["find_ingredient", "list_brand_names"])
+
+
+def _workflow(x: dict, y: dict, risk: str, task: str, run: dict, model, rxnorm=None):
     """finder -> gate (code) -> reviewer -> decide (code) -> the end, or the finder once more."""
     from google.adk import Agent
     from google.adk.events import Event
@@ -375,8 +396,8 @@ def _workflow(x: dict, y: dict, risk: str, task: str, run: dict, model):
         return {"status": "received"}
 
     config = AnthropicGenerateContentConfig(effort=EFFORT)
-    finder = Agent(name="finder", model=model, instruction=INSTRUCTION, generate_content_config=config,
-                   tools=_tools(x, y, risk, run))
+    finder = Agent(name="finder", model=model, instruction=INSTRUCTION + (RXNORM_HELP if rxnorm else ""),
+                   generate_content_config=config, tools=_tools(x, y, risk, run) + ([rxnorm] if rxnorm else []))
     reviewer = Agent(name="reviewer", model=model, instruction=REVIEW_INSTRUCTION, generate_content_config=config,
                      include_contents="none", tools=[review])  # sees the gate's output only
     gate_node, decide_node, stop = (FunctionNode(func=f, name=f.__name__) for f in (gate, decide, end))
@@ -400,7 +421,8 @@ async def _run(x: dict, y: dict, risk: str) -> dict:
             f"Does not count: {rule['not_this']}.\n{_also(risk)}"
             + (f"One passage may come from the {SIDE_EFFECTS} section." if rule["side_effect"] else ""))
     model = AnthropicLlm(model=MODEL)
-    runner = InMemoryRunner(node=_workflow(x, y, risk, task, run, model), app_name="medscheck")
+    rxnorm = _rxnorm_toolset() if RXNORM_TOOLS else None
+    runner = InMemoryRunner(node=_workflow(x, y, risk, task, run, model, rxnorm), app_name="medscheck")
     session = await runner.session_service.create_session(app_name="medscheck", user_id="local")
     try:
         async for event in runner.run_async(
@@ -422,6 +444,8 @@ async def _run(x: dict, y: dict, risk: str) -> dict:
                 run["tokens_out"] += event.usage_metadata.candidates_token_count or 0
     finally:
         await runner.close()
+        if rxnorm:
+            await rxnorm.close()  # stops the server
         client = model.__dict__.get("_anthropic_client")  # ADK leaves it open when the loop ends
         if client is not None:
             await client.close()

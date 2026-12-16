@@ -151,7 +151,7 @@ Related: [prd.md](prd.md), [roadmap.md](roadmap.md), [architecture.md](architect
 
 ## D15: Where the server looks up medicine names: NLM's public services or a local RxNorm
 
-- **Status:** Open. Roadmap step P7 in [roadmap.md](roadmap.md). `[NEEDS INPUT]`
+- **Status:** Open. Roadmap step P7 in [roadmap.md](roadmap.md). `[NEEDS INPUT]` A local copy now works and is off by default (D22).
 - **Question:** Since P2, the API finds each medicine's ingredients by sending the name to NLM's public RxNav service, and to RxTerms when RxNav doesn't know it. Since P3, it also sends each ingredient name to openFDA for its label and each ingredient ID to RxClass for its drug classes. Should it keep doing that, or look names up in a local copy of RxNorm and a local store of labels?
 - **Current behaviour:**
   - Each name is sent on its own. NLM never receives the list, the strengths or anything about the user.
@@ -257,7 +257,7 @@ Related: [prd.md](prd.md), [roadmap.md](roadmap.md), [architecture.md](architect
 - **Framework:** a Google ADK `Workflow`, so the order of the steps is fixed in code and only the search is left to the agent.
 - **Models:** Haiku 5.5 for both agents, at medium effort. One run costs about $0.001. OpenAI is used only for the embeddings of the index (D19).
 - **Errors:** a run that fails or reaches its limit of 14 model calls counts as "did not finish", never as "nothing found". The cause is logged. Those logs, and the explanation step's, can contain medicine names. This was accepted for the prototype on 2026-12-16. It departs from the PRD, which says no part of a list may appear in a log, so it must be decided again before patients use the tool. Medicine lists are still not stored.
-- **Security:** `eval_agent.py` tests the code gates offline with a scripted model that misbehaves (34 of 34 pass). With instructions planted in a label, the real agents followed them in 0 of 25 runs, and found a real warning in 5 of 5.
+- **Security:** `eval_agent.py` tests the code gates offline with a scripted model that misbehaves (34 of 34 pass, and 40 of 40 with the checks of D22). With instructions planted in a label, the real agents followed them in 0 of 25 runs, and found a real warning in 5 of 5.
 - **Results** (openFDA data of 2026-12-15):
   - Hard pairs: 31 of 39 without the agents. With the finder only: 38, 37 and 38 in three runs. With finder and reviewer: 38, 36, 36 and 37. With the second try as well: 38, 38, 37 and 38 (the last one is saved in `poc/api/eval_results/hard_pairs_step4.json`).
   - 160 other pairs of the 80 eval medicines, not used while building: the finder found 33 shared risks. The reviewer rejected 6, of which 4 rightly, 1 debatable and 1 wrongly (losartan + trimethoprim). The 27 kept are all stated by both labels. This is the reading of the AI assistant that built the step, not an independent review.
@@ -284,3 +284,25 @@ Related: [prd.md](prd.md), [roadmap.md](roadmap.md), [architecture.md](architect
 - **Why:** "Which route found this, and why was that other pair missed?" can't be answered from the result alone.
 - **Privacy:** Phoenix stores what it receives, and the product promises not to store medicine lists. So only the test script can turn tracing on. The API has no setting for it. Phoenix listens on this computer only, with its usage reporting and its assistant off. Use made-up lists only.
 - **Alternatives considered:** a hosted tracing service, rejected because the traces would leave the computer; a setting that also traces the website, rejected because it would store what users enter.
+
+## D22: A local copy of RxNorm for name lookup, and an MCP server over it
+
+- **Status:** Built, both parts off by default. This gives the second option of D15 a working version. D15 itself stays open.
+- **Decision:**
+  - With `MEDSCHECK_LOCAL_RXNORM=1`, the API looks up each name in its own SQLite copy of RxNorm first (`poc/api/rxnorm_db.py`). Code does this with one SQL query. No model is involved.
+  - The copy comes from NLM's "Current Prescribable Content", which needs no licence. It is built in seconds and takes about 20 MB. The zip and the database stay out of git.
+  - The copy never guesses. A name it doesn't have, or that could mean different ingredients, goes to the online service as before.
+  - If the database is missing or damaged, the check stops with an error. Going online instead would send out names that were meant to stay here.
+- **Why:** names stay on our server in most cases, lookups no longer depend on NLM's rate limit, and they are faster.
+- **Result** (RxNorm of 2026-12-07, `eval_rxnorm.py`): of the 100 names in the evals, 94 give the same ingredients, none differ, and 6 go online (Coumadin, Toprol Xr, Paracetamol, Metoprolol Xr, and Dolo 650 and Nyquil, which the online service doesn't know either). Of 400 random RxNorm names, 394 are the same, none differ, 5 go online, and 1 is known only here. The middle time per name is under 0.1 ms, against about 1 s online. The other evals are unchanged: 18 of 18, 23 of 23, 5 of 5, and 38 of 39 hard pairs in three runs.
+- **What still leaves the server:**
+  - Names the copy doesn't have, sent to NLM one at a time.
+  - Ingredient names to openFDA and ingredient IDs to RxClass, for labels and drug classes.
+  - What the user types, from the browser to RxTerms, for suggestions.
+- **MCP server** (`poc/api/rxnorm_server.py`): two read-only lookups for the finder agent (D20), "what does this name contain" and "which brands does this ingredient have". On with `MEDSCHECK_AGENT_RXNORM=1`.
+  - **Off, because the agent doesn't need it.** In 42 runs on the hard pairs with the tools on, it never called them, and the results were the same (38 of 39, three times). Of the 26 passages it chose, one used a brand name without the ingredient ("CIPRO"). Starting the server adds about a second to each run.
+  - **Security:** no free SQL, the database is opened read-only, the server gets none of our API keys, and its answers can't be used as passages. `eval_agent.py` tests this offline. With the tools on, the agents followed planted instructions in 0 of 25 runs.
+- **Known limits:** the copy is as old as the last build, and NLM publishes a new file every month. It has no ATC codes and no medicines sold only outside the US.
+- **Alternatives considered:**
+  - The full RxNorm release: not used, because each person needs a UMLS licence.
+  - Having the website's own lookup go through MCP: rejected. A name has one right answer, so code can ask the database directly.

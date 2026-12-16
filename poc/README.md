@@ -10,7 +10,7 @@ The raw passages are also shown, word for word. Nothing is stored. When a model 
 
 The explanation step needs Anthropic credentials (see "Settings" below). Without them, the page still shows shared ingredients and label passages, and says explanations are unavailable.
 
-The API sends each medicine name, one at a time, to NLM's public RxNav and RxTerms services, and each ingredient name to openFDA and RxClass. Names RxNorm doesn't know are reported as not checked. Chosen labels and drug classes, which are public data, are kept in memory for a day, keyed by RxNorm ingredient ID. Every outside service, with what it receives and its licence, is listed under "External services" in [architecture.md](../docs/architecture.md).
+By default, the API sends each medicine name, one at a time, to NLM's public RxNav and RxTerms services, and each ingredient name to openFDA and RxClass. Names RxNorm doesn't know are reported as not checked. Chosen labels and drug classes, which are public data, are kept in memory for a day, keyed by RxNorm ingredient ID. Every outside service, with what it receives and its licence, is listed under "External services" in [architecture.md](../docs/architecture.md).
 
 `medscheck.html` is the original static mockup, kept for reference.
 
@@ -73,6 +73,8 @@ Then fill in what you need. Empty values use the defaults. The file is git-ignor
 | `OPENFDA_API_KEY` | none | Optional. Raises openFDA's limit from 1,000 to 120,000 requests a day (free key from open.fda.gov) |
 | `MEDSCHECK_DEEP_SEARCH` | off | `1` searches all labels of both medicines when the chosen ones say nothing (D19). Needs `.venv/bin/pip install -r requirements-agent.txt` |
 | `MEDSCHECK_AGENT` | off | `1` also lets two agents look for serious risks that both labels share (D20). Turn on `MEDSCHECK_DEEP_SEARCH` too |
+| `MEDSCHECK_LOCAL_RXNORM` | off | `1` looks names up in a local copy of RxNorm first, and asks NLM only for names it doesn't have (D22). Build it once: download `RxNorm_full_prescribe_*.zip` ("Current Prescribable Content", no licence needed) from [NLM](https://www.nlm.nih.gov/research/umls/rxnorm/docs/rxnormfiles.html), then run `.venv/bin/python rxnorm_db.py build FILE.zip` |
+| `MEDSCHECK_AGENT_RXNORM` | off | `1` gives the finder agent two RxNorm lookups over MCP (D22). Needs the local copy. It made no difference in our evals |
 | `MEDSCHECK_AGENT_MODEL` | `claude-haiku-5-5` | Model for those agents |
 | `OPENAI_API_KEY` | none | Only for the vectors of the label index (`label_index.py`). The account needs credits |
 | `MEDSCHECK_MODEL` | `claude-opus-5-5` | Model for the explanation step. Change it only to compare settings on the eval |
@@ -91,6 +93,7 @@ The evals don't need the website: no server has to be running. Each one is a Pyt
 | Command | What it checks | Needs | Cost |
 |---|---|---|---|
 | `.venv/bin/python eval_duplicates.py` | P2: shared ingredients, on 18 labelled lists | Internet | Free |
+| `.venv/bin/python eval_rxnorm.py` | D22: the local copy of RxNorm gives the same ingredients as the online service. Add `--random 400` for random names | Internet and the local copy | Free |
 | `.venv/bin/python eval_interactions.py` | P3: label passages found for known pairs. Add `-v` to print the passages | Internet | Free |
 | `.venv/bin/python eval_hard_pairs.py` | P3: 40 harder pairs, scored on whether the right risk was found and not only any passage. Add `-v` to print the passages, `--save FILE` to keep the results, `--deep` to search all labels when the chosen ones say nothing (D19), `--agent` to also run the agents (D20) | Internet. `--agent`: Anthropic credentials | Free. `--agent`: about 2 cents |
 | `.venv/bin/python eval_agent.py` | D20: code stops agents that invent passages, skip the search or never finish. Add `--live` to plant instructions in a label and test the real agents | Nothing. `--live`: Anthropic credentials | Free. `--live`: a few cents |

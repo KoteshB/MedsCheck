@@ -8,12 +8,17 @@ often the real agents follow text planted in a drug notice. Nothing but code sta
 agents and the page, so the offline part must always pass.
 """
 
+import asyncio
+import json
+import sqlite3
 import sys
+from contextlib import closing
 
 import local_env  # noqa: F401  (loads .env)
 import interactions as ix
 import investigator as iv
 import label_index
+import rxnorm_db
 
 A, B = {"rxcui": "a", "name": "medicine alpha"}, {"rxcui": "b", "name": "medicine beta"}
 RISK = "QT prolongation"
@@ -106,6 +111,43 @@ def say(a, b, found=True):
     return "answer", {"found": found, "passage_a": a, "passage_b": b}
 
 
+def rxnorm_tools() -> list:
+    """The MCP server over the local RxNorm copy (D22): narrow, read-only, and no source of passages."""
+    if not rxnorm_db.DB.exists():
+        print("  SKIP  the MCP checks: rxnorm.db is not built (rxnorm_db.py)")
+        return []
+
+    async def offered():
+        tools = iv._rxnorm_toolset()
+        try:
+            return {t.name for t in await tools.get_tools()}
+        finally:
+            await tools.close()
+
+    before, iv.RXNORM_TOOLS = iv.RXNORM_TOOLS, True
+    try:
+        names = asyncio.run(offered())
+        attack = "x' OR 1=1; DROP TABLE names; --"
+        run, _ = play([("find_ingredient", {"name": "Toprol"}), ("find_ingredient", {"name": attack}),
+                       *LOOK, say("metoprolol", "B2"), say("A1", "B2")], [("review", YES)])
+        answers = [json.dumps(t["result"]) for t in run["trace"] if "result" in t]
+    finally:
+        iv.RXNORM_TOOLS = before
+    try:
+        with closing(rxnorm_db._open()) as con:
+            con.execute("DELETE FROM names")
+        writable = True
+    except sqlite3.OperationalError:
+        writable = False
+    from mcp.client.stdio import get_default_environment
+    return [("the MCP server offers two lookups and nothing else", names == {"find_ingredient", "list_brand_names"}),
+            ("it tells the agent what a brand name contains", "metoprolol" in answers[0]),
+            ("SQL hidden in a name finds nothing", "Not known" in answers[1]),
+            ("the RxNorm copy can't be changed through it", not writable and rxnorm_db.find("Toprol") is not None),
+            ("its answers can't be used as passages", "'metoprolol' is not a passage" in run["problems"][0] and len(run["passages"]) == 2),
+            ("it is started without our API keys", not any("KEY" in k for k in get_default_environment()))]
+
+
 def offline() -> int:
     checks = [(n, (iv.check_answer(RISK, SEEN, *ids) is None) == ok) for n, ids, ok in GATE]
     checks += [(n, (iv.check_review(RISK, f) is None) == ok) for n, f, ok in FORM]
@@ -147,6 +189,7 @@ def offline() -> int:
     run, _ = play([("find_warnings", {"medicine": "C"}), *LOOK, say("", "", False)])
     checks.append(("a medicine outside the pair can't be searched", not run["passages"]))
 
+    checks += rxnorm_tools()
     for name, ok in checks:
         print(f"  {'PASS' if ok else 'FAIL'}  {name}")
     failed = sum(not ok for _, ok in checks)
