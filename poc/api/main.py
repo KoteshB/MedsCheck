@@ -55,19 +55,27 @@ class Duplicate(BaseModel):
 class Passage(BaseModel):
     label_of: str  # ingredient whose label this passage is from
     mentions: str  # ingredient of the other medicine that the passage names
-    match: str  # "named": names that ingredient; "class": names one of its drug classes
+    # "named": names that ingredient; "class": names one of its drug classes; "shared risk":
+    # names neither, but both labels warn about the same risk (D20)
+    match: str
     term: str  # the words matched in the passage
     section: str
     text: str
     title: str  # from our label record, never from model output
     url: str
     updated: str | None
+    risk: str | None = None  # for "shared risk"
+    # For "shared risk": the medicine this passage is evidence about. When it differs from
+    # label_of, the passage comes from a third medicine's label that names it (D23).
+    about: str | None = None
 
 
 class PairResult(BaseModel):
     medicines: list[str]
     passages: list[Passage]
     labels_checked: list[str]
+    route: str | None = None  # what found the passages: "one label", "all labels" and/or "agent"
+    agent_failed: bool = False  # True: the check for shared risks did not finish
 
 
 class Evidence(BaseModel):
@@ -101,7 +109,8 @@ class EvaluateResponse(BaseModel):
     not_checked: list[str]
 
 
-# Nothing is stored or logged here: the list lives only for this request.
+# Nothing is stored here: the list lives only for this request. A failed model call logs its
+# cause, which can name medicines (D20).
 @app.post("/api/evaluate", response_model=EvaluateResponse)
 def evaluate(req: EvaluateRequest) -> EvaluateResponse:
     names = [m.name for m in req.medicines]

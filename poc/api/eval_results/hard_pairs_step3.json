@@ -1,0 +1,1581 @@
+{
+ "openfda_last_updated": "2026-12-15",
+ "pairs": [
+  {
+   "pair": [
+    "Citalopram",
+    "Ondansetron"
+   ],
+   "kind": "class",
+   "risk": "QT prolongation",
+   "match": "class",
+   "grade": "other",
+   "route": "one label",
+   "passages": [
+    {
+     "label_of": "ondansetron",
+     "mentions": "citalopram",
+     "title": "Ondansetron (ondansetron) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=18063a64-a4c0-4bad-911b-00df5c7bb65d",
+     "updated": "20261209",
+     "section": "Warnings and Precautions",
+     "text": "5 WARNINGS AND PRECAUTIONS Hypersensitivity Reactions, Including Anaphylaxis and Bronchospasm : Discontinue ondansetron if suspected. Monitor and treat promptly per standard of care until signs and symptoms resolve. ( 5.1 ) QT Interval Prolongation and Torsade de Pointes : Avoid ondansetron in patients with congenital long QT syndrome; monitor with electrocardiograms (ECGs) if concomitant electrolyte abnormalities, cardiac failure or arrhythmias, or use of other QT prolonging drugs. (5.2) Serotonin Syndrome : Reported with 5-HT 3 receptor antagonists alone but particularly with concomitant use of serotonergic drugs.",
+     "match": "class",
+     "term": "serotonergic drugs"
+    },
+    {
+     "label_of": "ondansetron",
+     "mentions": "citalopram",
+     "title": "Ondansetron (ondansetron) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=18063a64-a4c0-4bad-911b-00df5c7bb65d",
+     "updated": "20261209",
+     "section": "Warnings and Precautions",
+     "text": "If such symptoms occur, discontinue ondansetron and initiate supportive treatment. If concomitant use of ondansetron with other serotonergic drugs is clinically warranted, patients should be made aware of a potential increased risk for serotonin syndrome. ( 5.3 ) Myocardial Ischemia : Monitor or advise patients for signs and symptoms of myocardial ischemia after oral administration. ( 5.4 ) Masking of Progressive Ileus and/or Gastric Distension Following Abdominal Surgery or Chemotherapy-Induced Nausea and Vomiting : Monitor for decreased bowel activity, particularly in patients with risk factors for gastrointestinal obstruction.",
+     "match": "class",
+     "term": "serotonergic drugs"
+    },
+    {
+     "label_of": "ondansetron",
+     "mentions": "citalopram",
+     "title": "Ondansetron (ondansetron) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=18063a64-a4c0-4bad-911b-00df5c7bb65d",
+     "updated": "20261209",
+     "section": "Warnings and Precautions",
+     "text": "5.3 Serotonin Syndrome The development of serotonin syndrome has been reported with 5-HT 3 receptor antagonists alone. Most reports have been associated with concomitant use of serotonergic drugs (e.g., selective serotonin reuptake inhibitors (SSRIs), serotonin and norepinephrine reuptake inhibitors (SNRIs), monoamine oxidase inhibitors, mirtazapine, fentanyl, lithium, tramadol, and intravenous methylene blue). Some of the reported cases were fatal. Serotonin syndrome occurring with overdose of ondansetron alone has also been reported. The majority of reports of serotonin syndrome related to 5-HT 3 receptor antagonist use occurred in a post-anesthesia care unit or an infusion center.",
+     "match": "class",
+     "term": "serotonin reuptake inhibitors"
+    },
+    {
+     "label_of": "ondansetron",
+     "mentions": "citalopram",
+     "title": "Ondansetron (ondansetron) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=18063a64-a4c0-4bad-911b-00df5c7bb65d",
+     "updated": "20261209",
+     "section": "Warnings and Precautions",
+     "text": "Symptoms associated with serotonin syndrome may include the following combination of signs and symptoms: mental status changes (e.g., agitation, hallucinations, delirium, and coma), autonomic instability (e.g., tachycardia, labile blood pressure, dizziness, diaphoresis, flushing, hyperthermia), neuromuscular symptoms (e.g., tremor, rigidity, myoclonus, hyperreflexia, incoordination), seizures, with or without gastrointestinal symptoms (e.g., nausea, vomiting, diarrhea). Patients should be monitored for the emergence of serotonin syndrome, especially with concomitant use of ondansetron and other serotonergic drugs.",
+     "match": "class",
+     "term": "serotonergic drugs"
+    }
+   ],
+   "labels_checked": [
+    "Ondansetron (ondansetron) drug label",
+    "citalopram (citalopram) drug label"
+   ]
+  },
+  {
+   "pair": [
+    "Haloperidol",
+    "Azithromycin"
+   ],
+   "kind": "shared-risk",
+   "risk": "QT prolongation",
+   "match": "nothing",
+   "grade": "nothing",
+   "route": null,
+   "passages": [],
+   "labels_checked": [
+    "Haloperidol Decanoate (haloperidol) drug label",
+    "Zithromax (azithromycin) drug label"
+   ]
+  },
+  {
+   "pair": [
+    "Methadone",
+    "Ciprofloxacin"
+   ],
+   "kind": "shared-risk",
+   "risk": "QT prolongation",
+   "match": "nothing",
+   "grade": "nothing",
+   "route": null,
+   "passages": [],
+   "labels_checked": [
+    "Cipro (ciprofloxacin) drug label",
+    "METHADOSE (methadone) drug label"
+   ]
+  },
+  {
+   "pair": [
+    "Escitalopram",
+    "Hydroxychloroquine"
+   ],
+   "kind": "shared-risk",
+   "risk": "QT prolongation",
+   "match": "nothing",
+   "grade": "nothing",
+   "route": null,
+   "passages": [],
+   "labels_checked": [
+    "Plaquenil (hydroxychloroquine) drug label",
+    "escitalopram (escitalopram) drug label"
+   ]
+  },
+  {
+   "pair": [
+    "Sertraline",
+    "Sumatriptan"
+   ],
+   "kind": "class",
+   "risk": "serotonin syndrome",
+   "match": "class",
+   "grade": "right risk",
+   "route": "one label",
+   "passages": [
+    {
+     "label_of": "sumatriptan",
+     "mentions": "sertraline",
+     "title": "IMITREX (sumatriptan) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=584abe73-8290-4484-ff8e-5890831c095e",
+     "updated": "20251209",
+     "section": "Warnings and Precautions",
+     "text": "5.7 Serotonin Syndrome Serotonin syndrome may occur with IMITREX tablets, particularly during coadministration with selective serotonin reuptake inhibitors (SSRIs), serotonin norepinephrine reuptake inhibitors (SNRIs), tricyclic antidepressants (TCAs), and MAO inhibitors [see Drug Interactions (7.4)] . Serotonin syndrome symptoms may include mental status changes (e.g., agitation, hallucinations, coma), autonomic instability (e.g., tachycardia, labile blood pressure, hyperthermia), neuromuscular aberrations (e.g., hyperreflexia, incoordination), and/or gastrointestinal symptoms (e.g., nausea, vomiting, diarrhea).",
+     "match": "class",
+     "term": "serotonin reuptake inhibitors"
+    },
+    {
+     "label_of": "sumatriptan",
+     "mentions": "sertraline",
+     "title": "IMITREX (sumatriptan) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=584abe73-8290-4484-ff8e-5890831c095e",
+     "updated": "20251209",
+     "section": "Drug Interactions",
+     "text": "7.4 Selective Serotonin Reuptake Inhibitors/Serotonin Norepinephrine Reuptake Inhibitors and Serotonin Syndrome Cases of serotonin syndrome have been reported during coadministration of triptans and SSRIs, SNRIs, TCAs, and MAO inhibitors [see Warnings and Precautions (5.7)] .",
+     "match": "class",
+     "term": "Serotonin Reuptake Inhibitors"
+    }
+   ],
+   "labels_checked": [
+    "IMITREX (sumatriptan) drug label",
+    "sertraline HCl (sertraline) drug label"
+   ]
+  },
+  {
+   "pair": [
+    "Duloxetine",
+    "Sumatriptan"
+   ],
+   "kind": "class",
+   "risk": "serotonin syndrome",
+   "match": "class",
+   "grade": "right risk",
+   "route": "one label",
+   "passages": [
+    {
+     "label_of": "sumatriptan",
+     "mentions": "duloxetine",
+     "title": "IMITREX (sumatriptan) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=584abe73-8290-4484-ff8e-5890831c095e",
+     "updated": "20251209",
+     "section": "Warnings and Precautions",
+     "text": "5.7 Serotonin Syndrome Serotonin syndrome may occur with IMITREX tablets, particularly during coadministration with selective serotonin reuptake inhibitors (SSRIs), serotonin norepinephrine reuptake inhibitors (SNRIs), tricyclic antidepressants (TCAs), and MAO inhibitors [see Drug Interactions (7.4)] . Serotonin syndrome symptoms may include mental status changes (e.g., agitation, hallucinations, coma), autonomic instability (e.g., tachycardia, labile blood pressure, hyperthermia), neuromuscular aberrations (e.g., hyperreflexia, incoordination), and/or gastrointestinal symptoms (e.g., nausea, vomiting, diarrhea).",
+     "match": "class",
+     "term": "SNRIs"
+    },
+    {
+     "label_of": "sumatriptan",
+     "mentions": "duloxetine",
+     "title": "IMITREX (sumatriptan) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=584abe73-8290-4484-ff8e-5890831c095e",
+     "updated": "20251209",
+     "section": "Drug Interactions",
+     "text": "7.4 Selective Serotonin Reuptake Inhibitors/Serotonin Norepinephrine Reuptake Inhibitors and Serotonin Syndrome Cases of serotonin syndrome have been reported during coadministration of triptans and SSRIs, SNRIs, TCAs, and MAO inhibitors [see Warnings and Precautions (5.7)] .",
+     "match": "class",
+     "term": "SNRIs"
+    }
+   ],
+   "labels_checked": [
+    "Duloxetine (duloxetine) drug label",
+    "IMITREX (sumatriptan) drug label"
+   ]
+  },
+  {
+   "pair": [
+    "Fluoxetine",
+    "Dextromethorphan"
+   ],
+   "kind": "group",
+   "risk": "serotonin syndrome",
+   "match": "nothing",
+   "grade": "nothing",
+   "route": null,
+   "passages": [],
+   "labels_checked": [
+    "Prozac (fluoxetine) drug label",
+    "VICKS FORMULA 44DM COUGH (dextromethorphan) drug label"
+   ]
+  },
+  {
+   "pair": [
+    "Venlafaxine",
+    "Tramadol"
+   ],
+   "kind": "named",
+   "risk": "serotonin syndrome",
+   "match": "named",
+   "grade": "right risk",
+   "route": "one label",
+   "passages": [
+    {
+     "label_of": "venlafaxine",
+     "mentions": "tramadol",
+     "title": "venlafaxine (venlafaxine) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=e81a2daf-b8b2-7c05-b532-bc775700b100",
+     "updated": "20251009",
+     "section": "Warnings and Precautions",
+     "text": "5.2 Serotonin Syndrome Serotonin-norepinephrine reuptake inhibitors (SNRIs), including Venlafaxine Extended-Release Tablets, can precipitate serotonin syndrome, a potentially life-threatening condition. The risk is increased with concomitant use of other serotonergic drugs (including triptans, tricyclic antidepressants, fentanyl, lithium, tramadol, meperidine, methadone, tryptophan, buspirone, amphetamines, and St. John’s Wort) and with drugs that impair metabolism of serotonin, i.e., MAOIs [see Contraindications ( 4 ), Drug Interactions ( 7.1 )] . Serotonin syndrome can also occur when these drugs are used alone.",
+     "match": "named",
+     "term": "tramadol"
+    },
+    {
+     "label_of": "tramadol",
+     "mentions": "venlafaxine",
+     "title": "Tramadol Hydrochloride Extended-Release (tramadol) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=c0bc7218-3fd0-4646-96f4-25355fc84aa9",
+     "updated": "20260123",
+     "section": "Warnings and Precautions",
+     "text": "5 WARNINGS AND PRECAUTIONS Opioid-Induced Hyperalgesia and Allodynia: Opioid-Induced Hyperalgesia (OIH) occurs when an opioid analgesic paradoxically causes an increase in pain, or an increase in sensitivity to pain. If OIH is suspected, carefully consider appropriately decreasing the dose of the current opioid analgesic or opioid rotation. ( 5.8 ) Serotonin Syndrome Risk: Potentially life-threatening condition could result from use of Tramadol Hydrochloride Extended-Release Capsules, particularly during concomitant use of serotonergic drugs. ( 5.9 ) Increased Risk of Seizures: Present within recommended dosage range.",
+     "match": "class",
+     "term": "serotonergic drugs"
+    },
+    {
+     "label_of": "tramadol",
+     "mentions": "venlafaxine",
+     "title": "Tramadol Hydrochloride Extended-Release (tramadol) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=c0bc7218-3fd0-4646-96f4-25355fc84aa9",
+     "updated": "20260123",
+     "section": "Warnings and Precautions",
+     "text": "Risk is increased with higher than recommended doses and concomitant use of SSRIs, SNRIs, anorectics, tricyclic antidepressants and other tricyclic compounds, other opioids, MAOIs, neuroleptics, other drugs that reduce seizure threshold, in patients with epilepsy or at risk for seizures. ( 5.10 , 7 ) Suicide Risk: Do not use Tramadol Hydrochloride Extended-Release Capsules in suicidal or addiction-prone patients. Use with caution in those taking tranquilizers, antidepressants or abusing alcohol.",
+     "match": "class",
+     "term": "SNRIs"
+    },
+    {
+     "label_of": "tramadol",
+     "mentions": "venlafaxine",
+     "title": "Tramadol Hydrochloride Extended-Release (tramadol) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=c0bc7218-3fd0-4646-96f4-25355fc84aa9",
+     "updated": "20260123",
+     "section": "Warnings and Precautions",
+     "text": "5.7 Risks of Interactions with Drugs Affecting Cytochrome P450 Isoenzymes The effects of concomitant use or discontinuation of cytochrome P450 3A4 inducers, 3A4 inhibitors, or 2D6 inhibitors on levels of tramadol and M1 from Tramadol Hydrochloride Extended-Release Capsules are complex. Use of cytochrome P450 3A4 inducers, 3A4 inhibitors, or 2D6 inhibitors with Tramadol Hydrochloride Extended-Release Capsules requires careful consideration of the effects on the parent drug, tramadol which is a weak serotonin and norepinephrine reuptake inhibitor and mu-opioid agonist, and the active metabolite, M1, which is more potent than tramadol in mu-opioid receptor binding [ see Drug Interactions (7) ].",
+     "match": "class",
+     "term": "serotonin and norepinephrine reuptake inhibitor"
+    }
+   ],
+   "labels_checked": [
+    "Tramadol Hydrochloride Extended-Release (tramadol) drug label",
+    "venlafaxine (venlafaxine) drug label"
+   ]
+  },
+  {
+   "pair": [
+    "Mirtazapine",
+    "Tramadol"
+   ],
+   "kind": "named",
+   "risk": "serotonin syndrome",
+   "match": "named",
+   "grade": "right risk",
+   "route": "one label",
+   "passages": [
+    {
+     "label_of": "mirtazapine",
+     "mentions": "tramadol",
+     "title": "REMERONSOLTAB (mirtazapine) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=98ad1917-a094-44f5-a28f-a64a8cfcd887",
+     "updated": "20250806",
+     "section": "Warnings and Precautions",
+     "text": "5.3 Serotonin Syndrome Serotonergic antidepressants, including REMERON/REMERONSolTab, can precipitate serotonin syndrome, a potentially life-threatening condition. The risk is increased with concomitant use of other serotonergic drugs (including triptans, tricyclic antidepressants, fentanyl, lithium, tramadol, tryptophan, buspirone, amphetamines, and St. John's Wort) and with drugs that impair metabolism of serotonin, i.e., MAOIs [see Contraindications (4) , Drug Interactions (7) ] . Serotonin syndrome can also occur when these drugs are used alone.",
+     "match": "named",
+     "term": "tramadol"
+    },
+    {
+     "label_of": "tramadol",
+     "mentions": "mirtazapine",
+     "title": "Tramadol Hydrochloride Extended-Release (tramadol) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=c0bc7218-3fd0-4646-96f4-25355fc84aa9",
+     "updated": "20260123",
+     "section": "Warnings and Precautions",
+     "text": "Serotonergic drugs include selective serotonin reuptake inhibitors (SSRIs), serotonin and norepinephrine reuptake inhibitors (SNRIs), tricyclic antidepressants (TCAs), triptans, 5-HT3 receptor antagonists, drugs that affect the serotonergic neurotransmitter system (e.g., mirtazapine, trazodone, tramadol), certain muscle relaxants (i.e., cyclobenzaprine, metaxalone), and drugs that impair metabolism of serotonin (including monoamine oxidase inhibitors, both those intended to treat psychiatric disorders and also others, such as linezolid and intravenous methylene blue) [see Drug Interactions (7) ] . This may occur within the recommended dosage range.",
+     "match": "named",
+     "term": "mirtazapine"
+    },
+    {
+     "label_of": "mirtazapine",
+     "mentions": "tramadol",
+     "title": "REMERONSOLTAB (mirtazapine) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=98ad1917-a094-44f5-a28f-a64a8cfcd887",
+     "updated": "20250806",
+     "section": "Drug Interactions",
+     "text": "John's Wort, tramadol, tryptophan, buspirone Strong CYP3A Inducers Clinical Impact The concomitant use of strong CYP3A inducers with REMERON/REMERONSolTab decreases the plasma concentration of mirtazapine [see Clinical Pharmacology (12.3) ] . Intervention Increase the dose of REMERON/REMERONSolTab if needed with concomitant CYP3A inducer use. Conversely, a decrease in dosage of REMERON/REMERONSolTab may be needed if the CYP3A inducer is discontinued [see Dosage and Administration (2.5) ].",
+     "match": "named",
+     "term": "tramadol"
+    },
+    {
+     "label_of": "tramadol",
+     "mentions": "mirtazapine",
+     "title": "Tramadol Hydrochloride Extended-Release (tramadol) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=c0bc7218-3fd0-4646-96f4-25355fc84aa9",
+     "updated": "20260123",
+     "section": "Drug Interactions",
+     "text": "Examples: Selective serotonin reuptake inhibitors (SSRIs), serotonin and norepinephrine reuptake inhibitors (SNRIs), tricyclic antidepressants (TCAs), triptans, 5-HT3 receptor antagonists, drugs that affect the serotonin neurotransmitter system (e.g., mirtazapine, trazodone, tramadol), certain muscle relaxants (i.e., cyclobenzaprine, metaxalone), monoamine oxidase inhibitors (those intended to treat psychiatric disorders and also others, such as linezolid and intravenous methylene blue) Monoamine Oxidase Inhibitors (MAOIs) Clinical Impact: MAOI interactions with opioids may manifest as serotonin syndrome [see Warnings and Precautions (5.9) ] or opioid toxicity (e.g., respiratory depression,",
+     "match": "named",
+     "term": "mirtazapine"
+    }
+   ],
+   "labels_checked": [
+    "REMERONSOLTAB (mirtazapine) drug label",
+    "Tramadol Hydrochloride Extended-Release (tramadol) drug label"
+   ]
+  },
+  {
+   "pair": [
+    "Amitriptyline",
+    "Tramadol"
+   ],
+   "kind": "named",
+   "risk": "serotonin syndrome",
+   "match": "named",
+   "grade": "right risk",
+   "route": "one label",
+   "passages": [
+    {
+     "label_of": "amitriptyline",
+     "mentions": "tramadol",
+     "title": "AMITRIPTYLINE HYDROCHLORIDE (amitriptyline) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=28434882-f7c4-4802-bcc7-9167db51afdc",
+     "updated": "20261208",
+     "section": "Warnings",
+     "text": "Serotonin Syndrome The development of a potentially life-threatening serotonin syndrome has been reported with tricyclic antidepressants, including amitriptyline hydrochloride, alone but particularly with concomitant use of other serotonergic drugs (including triptans, tricyclic antidepressants, SSRI/SNRI, fentanyl, lithium, tramadol, tryptophan, buspirone, and St. John’s Wort) and with drugs that impair metabolism of serotonin (in particular, MAOIs, both those intended to treat psychiatric disorders and also others, such as linezolid and intravenous methylene blue).",
+     "match": "named",
+     "term": "tramadol"
+    },
+    {
+     "label_of": "amitriptyline",
+     "mentions": "tramadol",
+     "title": "AMITRIPTYLINE HYDROCHLORIDE (amitriptyline) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=28434882-f7c4-4802-bcc7-9167db51afdc",
+     "updated": "20261208",
+     "section": "Warnings",
+     "text": "Amitriptyline hydrochloride should be discontinued before initiating treatment with the MAOI (see CONTRAINDICATIONS and DOSAGE AND ADMINISTRATION ). If concomitant use of amitriptyline hydrochloride with other serotonergic drugs, including triptans, tricyclic antidepressants, fentanyl, lithium, tramadol, buspirone, tryptophan, and St. John’s Wort is clinically warranted, patients should be made aware of a potential increased risk for serotonin syndrome, particularly during treatment initiation and dose increases.",
+     "match": "named",
+     "term": "tramadol"
+    },
+    {
+     "label_of": "tramadol",
+     "mentions": "amitriptyline",
+     "title": "Tramadol Hydrochloride Extended-Release (tramadol) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=c0bc7218-3fd0-4646-96f4-25355fc84aa9",
+     "updated": "20260123",
+     "section": "Warnings and Precautions",
+     "text": "Risk is increased with higher than recommended doses and concomitant use of SSRIs, SNRIs, anorectics, tricyclic antidepressants and other tricyclic compounds, other opioids, MAOIs, neuroleptics, other drugs that reduce seizure threshold, in patients with epilepsy or at risk for seizures. ( 5.10 , 7 ) Suicide Risk: Do not use Tramadol Hydrochloride Extended-Release Capsules in suicidal or addiction-prone patients. Use with caution in those taking tranquilizers, antidepressants or abusing alcohol.",
+     "match": "class",
+     "term": "tricyclic antidepressants"
+    },
+    {
+     "label_of": "tramadol",
+     "mentions": "amitriptyline",
+     "title": "Tramadol Hydrochloride Extended-Release (tramadol) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=c0bc7218-3fd0-4646-96f4-25355fc84aa9",
+     "updated": "20260123",
+     "section": "Warnings and Precautions",
+     "text": "Serotonergic drugs include selective serotonin reuptake inhibitors (SSRIs), serotonin and norepinephrine reuptake inhibitors (SNRIs), tricyclic antidepressants (TCAs), triptans, 5-HT3 receptor antagonists, drugs that affect the serotonergic neurotransmitter system (e.g., mirtazapine, trazodone, tramadol), certain muscle relaxants (i.e., cyclobenzaprine, metaxalone), and drugs that impair metabolism of serotonin (including monoamine oxidase inhibitors, both those intended to treat psychiatric disorders and also others, such as linezolid and intravenous methylene blue) [see Drug Interactions (7) ] . This may occur within the recommended dosage range.",
+     "match": "class",
+     "term": "tricyclic antidepressants"
+    }
+   ],
+   "labels_checked": [
+    "AMITRIPTYLINE HYDROCHLORIDE (amitriptyline) drug label",
+    "Tramadol Hydrochloride Extended-Release (tramadol) drug label"
+   ]
+  },
+  {
+   "pair": [
+    "Zolpidem",
+    "Diphenhydramine"
+   ],
+   "kind": "group",
+   "risk": "added sedation",
+   "match": "nothing",
+   "grade": "nothing",
+   "route": null,
+   "passages": [],
+   "labels_checked": [
+    "Diphenhydramine HCL (diphenhydramine) drug label",
+    "zolpidem tartrate (zolpidem) drug label"
+   ]
+  },
+  {
+   "pair": [
+    "Lorazepam",
+    "Diphenhydramine"
+   ],
+   "kind": "class",
+   "risk": "added sedation",
+   "match": "class",
+   "grade": "right risk",
+   "route": "one label",
+   "passages": [
+    {
+     "label_of": "diphenhydramine",
+     "mentions": "lorazepam",
+     "title": "Diphenhydramine HCL (diphenhydramine) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=d8944f3c-acef-4ebe-9633-7d641ae95edf",
+     "updated": "20260803",
+     "section": "Drug Interactions",
+     "text": "Drug Interactions Diphenhydramine hydrochloride has additive effects with alcohol and other CNS depressants (hypnotics, sedatives, tranquilizers, etc.). MAO inhibitors prolong and intensify the anticholinergic (drying) effects of antihistamines.",
+     "match": "class",
+     "term": "CNS depressants"
+    },
+    {
+     "label_of": "diphenhydramine",
+     "mentions": "lorazepam",
+     "title": "Diphenhydramine HCL (diphenhydramine) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=d8944f3c-acef-4ebe-9633-7d641ae95edf",
+     "updated": "20260803",
+     "section": "Precautions",
+     "text": "Drug Interactions Diphenhydramine hydrochloride has additive effects with alcohol and other CNS depressants (hypnotics, sedatives, tranquilizers, etc.). MAO inhibitors prolong and intensify the anticholinergic (drying) effects of antihistamines. Carcinogenesis, Mutagenesis, Impairment of Fertility Long-term studies in animals to determine mutagenic and carcinogenic potential have not been performed. Pregnancy Pregnancy Category B Reproduction studies have been performed in rats and rabbits at doses up to 5 times the human dose and have revealed no evidence of impaired fertility or harm to the fetus due to diphenhydramine hydrochloride.",
+     "match": "class",
+     "term": "CNS depressants"
+    }
+   ],
+   "labels_checked": [
+    "Diphenhydramine HCL (diphenhydramine) drug label",
+    "LOREEV XR (lorazepam) drug label"
+   ]
+  },
+  {
+   "pair": [
+    "Gabapentin",
+    "Hydroxyzine"
+   ],
+   "kind": "selection",
+   "risk": "added sedation",
+   "match": "nothing",
+   "grade": "nothing",
+   "route": null,
+   "passages": [],
+   "labels_checked": [
+    "Gabapentin Enacarbil (gabapentin) drug label",
+    "Hydroxyzine Hydrochloride (hydroxyzine) drug label"
+   ]
+  },
+  {
+   "pair": [
+    "Quetiapine",
+    "Clarithromycin"
+   ],
+   "kind": "named",
+   "risk": "higher quetiapine level",
+   "match": "named",
+   "grade": "right risk",
+   "route": "one label",
+   "passages": [
+    {
+     "label_of": "clarithromycin",
+     "mentions": "quetiapine",
+     "title": "CLARITHROMYCIN (clarithromycin) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=dea5bd78-7f93-4bc4-a2e4-1b021f5fe098",
+     "updated": "20261209",
+     "section": "Warnings and Precautions",
+     "text": "With certain hypoglycemic drugs such as nateglinide, pioglitazone, repaglinide and rosiglitazone, inhibition of CYP3A enzyme by clarithromycin may be involved and could cause hypoglycemia when used concomitantly. Careful monitoring of glucose is recommended [see Drug Interactions (7) ]. Quetiapine: Use quetiapine and clarithromycin concomitantly with caution. Co-administration could result in increased quetiapine exposure and quetiapine related toxicities such as somnolence, orthostatic hypotension, altered state of consciousness, neuroleptic malignant syndrome, and QT prolongation.",
+     "match": "named",
+     "term": "Quetiapine"
+    },
+    {
+     "label_of": "clarithromycin",
+     "mentions": "quetiapine",
+     "title": "CLARITHROMYCIN (clarithromycin) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=dea5bd78-7f93-4bc4-a2e4-1b021f5fe098",
+     "updated": "20261209",
+     "section": "Warnings and Precautions",
+     "text": "Refer to quetiapine prescribing information for recommendations on dose reduction if co-administered with CYP3A4 inhibitors such as clarithromycin [see Drug Interactions (7) ]. Oral Anticoagulants: There is a risk of serious hemorrhage and significant elevations in INR and prothrombin time when clarithromycin is co-administered with warfarin. Monitor INR and prothrombin times frequently while patients are receiving clarithromycin and oral anticoagulants concurrently [see Drug Interactions (7) ].",
+     "match": "named",
+     "term": "quetiapine"
+    },
+    {
+     "label_of": "clarithromycin",
+     "mentions": "quetiapine",
+     "title": "CLARITHROMYCIN (clarithromycin) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=dea5bd78-7f93-4bc4-a2e4-1b021f5fe098",
+     "updated": "20261209",
+     "section": "Drug Interactions",
+     "text": "Colchicine (in patients with normal renal and hepatic function) Use With Caution Antipsychotics: Pimozide Contraindicated Pimozide: [See Contraindications (4.2) ] Quetiapine Quetiapine: Quetiapine is a substrate for CYP3A4, which is inhibited by clarithromycin. Co-administration with clarithromycin could result in increased quetiapine exposure and possible quetiapine related toxicities. There have been postmarketing reports of somnolence, orthostatic hypotension, altered state of consciousness, neuroleptic malignant syndrome, and QT prolongation during concomitant administration.",
+     "match": "named",
+     "term": "Quetiapine"
+    },
+    {
+     "label_of": "clarithromycin",
+     "mentions": "quetiapine",
+     "title": "CLARITHROMYCIN (clarithromycin) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=dea5bd78-7f93-4bc4-a2e4-1b021f5fe098",
+     "updated": "20261209",
+     "section": "Drug Interactions",
+     "text": "Refer to quetiapine prescribing information for recommendations on dose reduction if co-administered with CYP3A4 inhibitors such as clarithromycin. Lurasidone Lurasidone: [See Contraindications (4.7) ] Antispasmodics: Tolterodine (patients deficient in CYP2D6 activity) Use With Caution Tolterodine: The primary route of metabolism for tolterodine is via CYP2D6. However, in a subset of the population devoid of CYP2D6, the identified pathway of metabolism is via CYP3A. In this population subset, inhibition of CYP3A results in significantly higher serum concentrations of tolterodine.",
+     "match": "named",
+     "term": "quetiapine"
+    }
+   ],
+   "labels_checked": [
+    "CLARITHROMYCIN (clarithromycin) drug label",
+    "SEROQUEL (quetiapine) drug label"
+   ]
+  },
+  {
+   "pair": [
+    "Buspirone",
+    "Diltiazem"
+   ],
+   "kind": "named",
+   "risk": "higher buspirone level",
+   "match": "named",
+   "grade": "right risk",
+   "route": "one label",
+   "passages": [
+    {
+     "label_of": "buspirone",
+     "mentions": "diltiazem",
+     "title": "Buspirone Hydrochloride (buspirone) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=3da22999-f5fb-49fd-acde-c3006598e985",
+     "updated": "20261106",
+     "section": "Drug Interactions",
+     "text": "This finding is consistent with the in vivo interactions observed between buspirone and the following: Diltiazem and Verapamil: In a study of nine healthy volunteers, coadministration of buspirone (10 mg as a single dose) with verapamil (80 mg t.i.d.) or diltiazem (60 mg t.i.d.) increased plasma buspirone concentrations (verapamil increased AUC and C max of buspirone 3.4-fold while diltiazem increased AUC and C max 5.5-fold and 4-fold, respectively.) Adverse events attributable to buspirone may be more likely during concomitant administration with either diltiazem or verapamil. Subsequent dose adjustment may be necessary and should be based on clinical assessment.",
+     "match": "named",
+     "term": "Diltiazem"
+    },
+    {
+     "label_of": "diltiazem",
+     "mentions": "buspirone",
+     "title": "TIAZAC EXTENDED RELEASE (diltiazem) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=c567fe7e-887e-4291-a0d1-2dd3f25cbf25",
+     "updated": "20260807",
+     "section": "Drug Interactions",
+     "text": "Administration of diltiazem hydrochloride concomitantly with propranolol in five normal volunteers resulted in increased propranolol levels in all subjects and bioavailability of propranolol was increased approximately 50%. In vitro, propranolol appears to be displaced from its binding sites by diltiazem. If combination therapy is initiated or withdrawn in conjunction with propranolol, an adjustment in the propranolol dose may be warranted (see WARNINGS ). Buspirone: In nine healthy subjects, diltiazem significantly increased the mean buspirone AUC 5.5-fold and C max 4.1-fold compared to placebo. The T ½ and T max of buspirone were not significantly affected by diltiazem.",
+     "match": "named",
+     "term": "Buspirone"
+    },
+    {
+     "label_of": "diltiazem",
+     "mentions": "buspirone",
+     "title": "TIAZAC EXTENDED RELEASE (diltiazem) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=c567fe7e-887e-4291-a0d1-2dd3f25cbf25",
+     "updated": "20260807",
+     "section": "Drug Interactions",
+     "text": "Enhanced effects and increased toxicity of buspirone may be possible during concomitant administration with diltiazem. Subsequent dose adjustments may be necessary during coadministration, and should be based on clinical assessment. Carbamazepine: Concomitant administration of diltiazem with carbamazepine has been reported to result in elevated serum levels of carbamazepine (40% to 72% increase), resulting in toxicity in some cases. Patients receiving these drugs concurrently should be monitored for a potential drug interaction.",
+     "match": "named",
+     "term": "buspirone"
+    }
+   ],
+   "labels_checked": [
+    "Buspirone Hydrochloride (buspirone) drug label",
+    "TIAZAC EXTENDED RELEASE (diltiazem) drug label"
+   ]
+  },
+  {
+   "pair": [
+    "Alprazolam",
+    "Erythromycin"
+   ],
+   "kind": "named",
+   "risk": "higher alprazolam level",
+   "match": "named",
+   "grade": "right risk",
+   "route": "one label",
+   "passages": [
+    {
+     "label_of": "alprazolam",
+     "mentions": "erythromycin",
+     "title": "Alprazolam XR (alprazolam) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=1338d1c9-7c75-42ed-95f3-9eb1b6fc51d3",
+     "updated": "20250211",
+     "section": "Drug Interactions",
+     "text": "Examples Nefazodone, fluvoxamine, cimetidine, erythromycin CYP3A Inducers Clinical implication Concomitant use of CYP3A inducers can increase alprazolam metabolism and therefore can decease plasma levels of alprazolam [see Clinical Pharmacology (12.3) ] . Prevention or management Caution is recommended during coadministration with alprazolam. Examples Carbamazepine, phenytoin Ritonavir Clinical implication Interactions involving ritonavir and alprazolam are complex and time dependent. Short term administration of ritonavir increased alprazolam exposure due to CYP3A4 inhibition. Following long term treatment of ritonavir (> 10-14 days), CYP3A4 induction offsets this inhibition.",
+     "match": "named",
+     "term": "erythromycin"
+    },
+    {
+     "label_of": "erythromycin",
+     "mentions": "alprazolam",
+     "title": "erythromycin (erythromycin) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=a2dcb48a-212c-1b0c-ec35-ee2ade85847f",
+     "updated": "20250925",
+     "section": "Drug Interactions",
+     "text": "Triazolobenzodiazepines (such as triazolam and alprazolam) and related benzodiazepines Erythromycin has been reported to decrease the clearance of triazolam and midazolam, and thus, may increase the pharmacologic effect of these benzodiazepines. HMG-CoA Reductase Inhibitors Erythromycin has been reported to increase concentrations of HMG-CoA reductase inhibitors (for example, lovastatin and simvastatin). Rare reports of rhabdomyolysis have been reported in patients taking these drugs concomitantly (see CONTRAINDICATIONS ). Sildenafil (Viagra) Erythromycin has been reported to increase the systemic exposure (AUC) of sildenafil. Reduction of sildenafil dosage should be considered.",
+     "match": "named",
+     "term": "alprazolam"
+    }
+   ],
+   "labels_checked": [
+    "Alprazolam XR (alprazolam) drug label",
+    "erythromycin (erythromycin) drug label"
+   ]
+  },
+  {
+   "pair": [
+    "Oxycodone",
+    "Fluconazole"
+   ],
+   "kind": "class",
+   "risk": "higher oxycodone level",
+   "match": "class",
+   "grade": "right risk",
+   "route": "one label",
+   "passages": [
+    {
+     "label_of": "oxycodone",
+     "mentions": "fluconazole",
+     "title": "OxyContin (oxycodone) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=bfdfe235-d717-4855-a3c8-a13d26dadede",
+     "updated": "20260624",
+     "section": "Warnings and Precautions",
+     "text": "5.6 Risks of Concomitant Use or Discontinuation of Cytochrome P450 3A4 Inhibitors and Inducers Concomitant use of OXYCONTIN with a CYP3A4 inhibitor, such as macrolide antibiotics (e.g., erythromycin), azole-antifungal agents (e.g., ketoconazole), and protease inhibitors (e.g., ritonavir), may increase plasma concentrations of oxycodone and prolong opioid adverse reactions, which may cause potentially fatal respiratory depression [see Warnings and Precautions (5.2) ] , particularly when an inhibitor is added after a stable dose of OXYCONTIN is achieved.",
+     "match": "class",
+     "term": "azole-antifungal"
+    },
+    {
+     "label_of": "oxycodone",
+     "mentions": "fluconazole",
+     "title": "OxyContin (oxycodone) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=bfdfe235-d717-4855-a3c8-a13d26dadede",
+     "updated": "20260624",
+     "section": "Drug Interactions",
+     "text": "Examples: Macrolide antibiotics (e.g., erythromycin), azole-antifungal agents (e.g., ketoconazole), protease inhibitors (e.g., ritonavir) CYP3A4 Inducers Clinical Impact: The concomitant use of OXYCONTIN and CYP3A4 inducers can decrease the plasma concentration of oxycodone [see Clinical Pharmacology (12.3) ] , resulting in decreased efficacy or onset of a withdrawal syndrome in patients who have developed physical dependence to oxycodone [see Warnings and Precautions (5.6) ] .",
+     "match": "class",
+     "term": "azole-antifungal"
+    }
+   ],
+   "labels_checked": [
+    "Fluconazole (fluconazole) drug label",
+    "OxyContin (oxycodone) drug label"
+   ]
+  },
+  {
+   "pair": [
+    "Tacrolimus",
+    "Fluconazole"
+   ],
+   "kind": "named",
+   "risk": "higher tacrolimus level",
+   "match": "named",
+   "grade": "right risk",
+   "route": "one label",
+   "passages": [
+    {
+     "label_of": "fluconazole",
+     "mentions": "tacrolimus",
+     "title": "Fluconazole (fluconazole) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=737e0fac-a2d2-4053-a0d7-edbfb6248f69",
+     "updated": "20260402",
+     "section": "Drug Interactions",
+     "text": "Tacrolimus Fluconazole may increase the serum concentrations of orally administered tacrolimus up to 5 times due to inhibition of tacrolimus metabolism through CYP3A4 in the intestines. No significant pharmacokinetic changes have been observed when tacrolimus is given intravenously. Increased tacrolimus levels have been associated with nephrotoxicity. Dosage of orally administered tacrolimus should be decreased depending on tacrolimus concentration. (See CLINICAL PHARMACOLOGY: Drug Interaction Studies .) Theophylline Fluconazole increases the serum concentrations of theophylline.",
+     "match": "named",
+     "term": "Tacrolimus"
+    },
+    {
+     "label_of": "tacrolimus",
+     "mentions": "fluconazole",
+     "title": "ASTAGRAF XL (tacrolimus) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=550a5cd4-fbf2-4c09-b577-6bde8fcbdf6e",
+     "updated": "20260114",
+     "section": "Drug Interactions",
+     "text": "Strong CYP3A Inhibitors c : Protease inhibitors (e.g., nelfinavir, telaprevir, boceprevir, ritonavir), azole antifungals (e.g., voriconazole, posaconazole, itraconazole, ketoconazole), antibiotics (e.g., clarithromycin, troleandomycin, chloramphenicol), nefazodone, letermovir, Schisandra sphenanthera extracts May increase tacrolimus whole blood trough concentrations and increase the risk of serious adverse reactions (e.g., neurotoxicity, QT prolongation). A rapid, sharp rise in tacrolimus levels may occur early, despite an immediate reduction of tacrolimus dose [see Warnings and Precautions ( 5.7 , 5.10 , 5.11 )].",
+     "match": "class",
+     "term": "azole antifungals"
+    }
+   ],
+   "labels_checked": [
+    "ASTAGRAF XL (tacrolimus) drug label",
+    "Fluconazole (fluconazole) drug label"
+   ]
+  },
+  {
+   "pair": [
+    "Atorvastatin",
+    "Diltiazem"
+   ],
+   "kind": "named",
+   "risk": "muscle damage",
+   "match": "named",
+   "grade": "right risk",
+   "route": "one label",
+   "passages": [
+    {
+     "label_of": "atorvastatin",
+     "mentions": "diltiazem",
+     "title": "Lipitor (atorvastatin) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=a60cc18b-0631-4cf0-b021-9f52224ece65",
+     "updated": "20240415",
+     "section": "Drug Interactions",
+     "text": "1.16 Diltiazem 240 mg QD , 28 days 40 mg SD 1.51",
+     "match": "named",
+     "term": "Diltiazem"
+    },
+    {
+     "label_of": "diltiazem",
+     "mentions": "atorvastatin",
+     "title": "TIAZAC EXTENDED RELEASE (diltiazem) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=c567fe7e-887e-4291-a0d1-2dd3f25cbf25",
+     "updated": "20260807",
+     "section": "Drug Interactions",
+     "text": "Rifampin: Coadministration of rifampin with diltiazem lowered the diltiazem plasma concentrations to undetectable levels. Coadministration of diltiazem with rifampin or any known CYP3A4 inducer should be avoided when possible, and alternative therapy considered. Statins: Diltiazem is an inhibitor of CYP3A4 and has been shown to increase significantly the AUC of some statins. The risk of myopathy and rhabdomyolysis with statins metabolized by CYP3A4 is increased with concomitant use of diltiazem. When possible, use a non-CYP3A4-metabolized statin with diltiazem. Otherwise, reduce the dose for both diltiazem and the statin and monitor for signs and symptoms of muscle toxicity.",
+     "match": "class",
+     "term": "Statins"
+    }
+   ],
+   "labels_checked": [
+    "Lipitor (atorvastatin) drug label",
+    "TIAZAC EXTENDED RELEASE (diltiazem) drug label"
+   ]
+  },
+  {
+   "pair": [
+    "Simvastatin",
+    "Diltiazem"
+   ],
+   "kind": "named",
+   "risk": "muscle damage",
+   "match": "named",
+   "grade": "right risk",
+   "route": "one label",
+   "passages": [
+    {
+     "label_of": "simvastatin",
+     "mentions": "diltiazem",
+     "title": "ZOCOR (simvastatin) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=8f55d5de-5a4f-4a39-8c84-c53976dd6af9",
+     "updated": "20250328",
+     "section": "Warnings and Precautions",
+     "text": "The concomitant use of ZOCOR with gemfibrozil, cyclosporine, or danazol is also contraindicated [see Contraindications (4) and Drug Interactions (7.1) ] . ZOCOR dosage modifications are recommended for patients taking lomitapide, verapamil, diltiazem, dronedarone, amiodarone, amlodipine or ranolazine [see Dosage and Administration (2.5) ] . ZOCOR use should be temporarily suspended in patients taking daptomycin. Lipid modifying doses (≥1 gram/day) of niacin, fibrates, colchicine, and grapefruit juice may also increase the risk of myopathy and rhabdomyolysis [see Drug Interactions (7.1) ] .",
+     "match": "named",
+     "term": "diltiazem"
+    },
+    {
+     "label_of": "simvastatin",
+     "mentions": "diltiazem",
+     "title": "ZOCOR (simvastatin) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=8f55d5de-5a4f-4a39-8c84-c53976dd6af9",
+     "updated": "20250328",
+     "section": "Drug Interactions",
+     "text": "Intervention: Concomitant use of cyclosporine, danazol, or gemfibrozil with ZOCOR is contraindicated [see Contraindications (4) ] . Amiodarone, Dronedarone, Ranolazine, or Calcium Channel Blockers Clinical Impact: The risk of myopathy and rhabdomyolysis is increased by concomitant use of amiodarone, dronedarone, ranolazine, or calcium channel blockers with ZOCOR. Intervention: For patients taking verapamil, diltiazem, or dronedarone, do not exceed ZOCOR 10 mg daily. For patients taking amiodarone, amlodipine, or ranolazine, do not exceed ZOCOR 20 mg daily [see Dosage and Administration (2.5) ] .",
+     "match": "named",
+     "term": "diltiazem"
+    },
+    {
+     "label_of": "diltiazem",
+     "mentions": "simvastatin",
+     "title": "TIAZAC EXTENDED RELEASE (diltiazem) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=c567fe7e-887e-4291-a0d1-2dd3f25cbf25",
+     "updated": "20260807",
+     "section": "Drug Interactions",
+     "text": "In a healthy volunteer cross-over study (N=10), coadministration of a single 20 mg dose of simvastatin at the end of a 14-day regimen with 120 mg BID diltiazem SR resulted in a 5-fold increase in mean simvastatin AUC versus simvastatin alone. Subjects with increased average steady-state exposures of diltiazem showed a greater increase in simvastatin exposure. If coadministration of simvastatin with diltiazem is required, limit the daily doses of simvastatin to 10 mg and diltiazem to 240 mg.",
+     "match": "named",
+     "term": "simvastatin"
+    },
+    {
+     "label_of": "diltiazem",
+     "mentions": "simvastatin",
+     "title": "TIAZAC EXTENDED RELEASE (diltiazem) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=c567fe7e-887e-4291-a0d1-2dd3f25cbf25",
+     "updated": "20260807",
+     "section": "Drug Interactions",
+     "text": "Rifampin: Coadministration of rifampin with diltiazem lowered the diltiazem plasma concentrations to undetectable levels. Coadministration of diltiazem with rifampin or any known CYP3A4 inducer should be avoided when possible, and alternative therapy considered. Statins: Diltiazem is an inhibitor of CYP3A4 and has been shown to increase significantly the AUC of some statins. The risk of myopathy and rhabdomyolysis with statins metabolized by CYP3A4 is increased with concomitant use of diltiazem. When possible, use a non-CYP3A4-metabolized statin with diltiazem. Otherwise, reduce the dose for both diltiazem and the statin and monitor for signs and symptoms of muscle toxicity.",
+     "match": "class",
+     "term": "Statins"
+    }
+   ],
+   "labels_checked": [
+    "TIAZAC EXTENDED RELEASE (diltiazem) drug label",
+    "ZOCOR (simvastatin) drug label"
+   ]
+  },
+  {
+   "pair": [
+    "Apixaban",
+    "Carbamazepine"
+   ],
+   "kind": "named",
+   "risk": "lower apixaban level",
+   "match": "named",
+   "grade": "right risk",
+   "route": "one label",
+   "passages": [
+    {
+     "label_of": "apixaban",
+     "mentions": "carbamazepine",
+     "title": "ELIQUIS (apixaban) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=7be1f4c1-bb2f-4ded-ae9a-515d2a22f93e",
+     "updated": "20261204",
+     "section": "Drug Interactions",
+     "text": "7.2 Combined P-gp and Strong CYP3A4 Inducers Avoid concomitant use of ELIQUIS with combined P-gp and strong CYP3A4 inducers (e.g., rifampin, carbamazepine, phenytoin, St. John’s wort) because such drugs will decrease exposure to apixaban [see Clinical Pharmacology (12.3) ] . Apixaban is a substrate of both CYP3A4 and P-gp. Concomitant use with drugs that are combined P-gp and strong CYP3A4 inducers decreases exposure to apixaban [see Clinical Pharmacology (12.3) ] which increases the risk for stroke and other thromboembolic events.",
+     "match": "named",
+     "term": "carbamazepine"
+    },
+    {
+     "label_of": "carbamazepine",
+     "mentions": "apixaban",
+     "title": "Tegretol (carbamazepine) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=8d409411-aa9f-4f3a-a52c-fbcb0c3ec053",
+     "updated": "20260820",
+     "section": "Drug Interactions",
+     "text": "Concomitant use of carbamazepine with rivaroxaban, apixaban, dabigatran, and edoxaban (direct acting oral anticoagulants) is expected to result in decreased plasma concentrations of these anticoagulants that may be insufficient to achieve the intended therapeutic effect. In general, coadministration of carbamazepine with rivaroxaban, apixaban, dabigatran, and edoxaban should be avoided.",
+     "match": "named",
+     "term": "apixaban"
+    }
+   ],
+   "labels_checked": [
+    "ELIQUIS (apixaban) drug label",
+    "Tegretol (carbamazepine) drug label"
+   ]
+  },
+  {
+   "pair": [
+    "Rivaroxaban",
+    "Phenytoin"
+   ],
+   "kind": "named",
+   "risk": "lower rivaroxaban level",
+   "match": "named",
+   "grade": "right risk",
+   "route": "one label",
+   "passages": [
+    {
+     "label_of": "rivaroxaban",
+     "mentions": "phenytoin",
+     "title": "Xarelto (rivaroxaban) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=d0e105f6-28f3-45ee-83bd-7d458835242b",
+     "updated": "20261204",
+     "section": "Drug Interactions",
+     "text": "7.3 Drugs that Induce Cytochrome P450 3A Enzymes and Drug Transport Systems Avoid concomitant use of XARELTO with drugs that are combined P-gp and strong CYP3A inducers (e.g., carbamazepine, phenytoin, rifampin, St. John's wort) [see Warnings and Precautions (5.6) and Clinical Pharmacology (12.3) ] .",
+     "match": "named",
+     "term": "phenytoin"
+    },
+    {
+     "label_of": "phenytoin",
+     "mentions": "rivaroxaban",
+     "title": "Phenytoin (phenytoin) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=37943ec1-a8d2-42df-967e-6f96f84c017b",
+     "updated": "20241224",
+     "section": "Drug Interactions",
+     "text": "Warfarin Increased and decreased PT/INR responses have been reported when phenytoin is coadministered with warfarin Other Corticosteroids, doxycycline, estrogens, furosemide, oral contraceptives, paroxetine, quinidine, rifampin, sertraline, theophylline, and vitamin D Drugs whose level is decreased by phenytoin Anticoagulants Apixaban, dabigatran, edoxaban, rivaroxaban Antiepileptic drugs The effect of phenytoin on phenobarbital, valproic acid and sodium valproate serum levels is unpredictable.",
+     "match": "named",
+     "term": "rivaroxaban"
+    }
+   ],
+   "labels_checked": [
+    "Phenytoin (phenytoin) drug label",
+    "Xarelto (rivaroxaban) drug label"
+   ]
+  },
+  {
+   "pair": [
+    "Tamoxifen",
+    "Paroxetine"
+   ],
+   "kind": "named",
+   "risk": "tamoxifen works less well",
+   "match": "named",
+   "grade": "right risk",
+   "route": "one label",
+   "passages": [
+    {
+     "label_of": "paroxetine",
+     "mentions": "tamoxifen",
+     "title": "PAXIL CR (paroxetine) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=483bd97f-c4d0-4e23-aaa8-6334f4471e0c",
+     "updated": "20260930",
+     "section": "Warnings and Precautions",
+     "text": "5.12 Reduction of Efficacy of Tamoxifen Some studies have shown that the efficacy of tamoxifen, as measured by breast cancer relapse and mortality, may be reduced with concomitant use of paroxetine as a result of paroxetine’s irreversible CYP2D6 inhibition and lower concentration of the active metabolite of tamoxifen [see Drug Interactions ( 7.1 )]. One study suggested that the risk may increase with longer duration of concomitant use of paroxetine and tamoxifen. However, other studies have failed to demonstrate such a risk.",
+     "match": "named",
+     "term": "Tamoxifen"
+    },
+    {
+     "label_of": "paroxetine",
+     "mentions": "tamoxifen",
+     "title": "PAXIL CR (paroxetine) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=483bd97f-c4d0-4e23-aaa8-6334f4471e0c",
+     "updated": "20260930",
+     "section": "Warnings and Precautions",
+     "text": "When tamoxifen is used for the treatment or prevention of breast cancer, prescribers should consider using an alternative antidepressant with little or no CYP2D6 inhibition rather than PAXIL CR.",
+     "match": "named",
+     "term": "tamoxifen"
+    },
+    {
+     "label_of": "tamoxifen",
+     "mentions": "paroxetine",
+     "title": "SOLTAMOX (tamoxifen) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=1e6ff055-590c-41e6-9530-1fdf04cdbd02",
+     "updated": "20211129",
+     "section": "Drug Interactions",
+     "text": "7.4 Strong Inhibitors of CYP2D6 The impact on the efficacy of tamoxifen with co-administration of strong CYP2D6 inhibitors (e.g., paroxetine) is not well established. Some studies have shown that the efficacy of tamoxifen may be reduced when the drugs are co-administered as a result of reduced levels of potent active metabolites of tamoxifen . However, other studies have failed to demonstrate such an effect [see Clinical Pharmacology (12.3) ] .",
+     "match": "named",
+     "term": "paroxetine"
+    },
+    {
+     "label_of": "paroxetine",
+     "mentions": "tamoxifen",
+     "title": "PAXIL CR (paroxetine) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=483bd97f-c4d0-4e23-aaa8-6334f4471e0c",
+     "updated": "20260930",
+     "section": "Drug Interactions",
+     "text": "7 DRUG INTERACTIONS Drugs Highly Bound to Plasma Protein: Monitor for adverse reactions and reduce dosage of PAXIL CR or other protein-bound drugs (e.g., warfarin) as warranted. ( 7 ) CYP2D6 Substrates: Reduce dosage of the CYP2D6 substrate if needed. ( 7 ) Concomitant use with Tamoxifen: Consider use of an alternative antidepressant with little or no CYP2D6 inhibition. ( 5.11 , 7 )",
+     "match": "named",
+     "term": "Tamoxifen"
+    }
+   ],
+   "labels_checked": [
+    "PAXIL CR (paroxetine) drug label",
+    "SOLTAMOX (tamoxifen) drug label"
+   ]
+  },
+  {
+   "pair": [
+    "Codeine",
+    "Paroxetine"
+   ],
+   "kind": "named",
+   "risk": "less pain relief from codeine",
+   "match": "named",
+   "grade": "right risk",
+   "route": "one label",
+   "passages": [
+    {
+     "label_of": "codeine",
+     "mentions": "paroxetine",
+     "title": "Codeine sulfate (codeine) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=010905f9-3bcb-4b50-9fe8-a3ad0010f14c",
+     "updated": "20251222",
+     "section": "Drug Interactions",
+     "text": "If concomitant use with CYP2D6 inhibitors is necessary, evaluate patients for reduced efficacy or signs and symptoms of opioid withdrawal and consider increasing the dosage of Codeine Sulfate Tablets as needed. After stopping use of a CYP2D6 inhibitor, consider reducing the dosage of Codeine Sulfate Tablets and evaluate patients at frequent intervals for signs and symptoms of respiratory depression or sedation. Examples: Paroxetine, fluoxetine, bupropion, quinidine.",
+     "match": "named",
+     "term": "Paroxetine"
+    },
+    {
+     "label_of": "codeine",
+     "mentions": "paroxetine",
+     "title": "Codeine sulfate (codeine) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=010905f9-3bcb-4b50-9fe8-a3ad0010f14c",
+     "updated": "20251222",
+     "section": "Drug Interactions",
+     "text": "If concomitant use is warranted, consider recommending or prescribing an opioid overdose reversal agent [see Dosage and Administration ( 2.2 ), Warnings and Precautions ( 5.1 , 5.2 , 5.3 )] . Examples: Benzodiazepines and other sedatives/hypnotics, anxiolytics, tranquilizers, muscle relaxants, general anesthetics, antipsychotics, gabapentinoids (gabapentin or pregabalin), other opioids, alcohol. Serotonergic Drugs Clinical Impact: The concomitant use of opioids with other drugs that affect the serotonergic neurotransmitter system has resulted in serotonin syndrome.",
+     "match": "class",
+     "term": "Serotonergic Drugs"
+    },
+    {
+     "label_of": "codeine",
+     "mentions": "paroxetine",
+     "title": "Codeine sulfate (codeine) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=010905f9-3bcb-4b50-9fe8-a3ad0010f14c",
+     "updated": "20251222",
+     "section": "Drug Interactions",
+     "text": "Examples: Selective serotonin reuptake inhibitors (SSRIs), serotonin and norepinephrine reuptake inhibitors (SNRIs), tricyclic antidepressants (TCAs), triptans, 5-HT3 receptor antagonists, drugs that effect the serotonin neurotransmitter system (e.g., mirtazapine, trazodone, tramadol), certain muscle relaxants (i.e., cyclobenzaprine, metaxalone), monoamine oxidase (MAO) inhibitors (those intended to treat psychiatric disorders and also others, such as linezolid and intravenous methylene blue).",
+     "match": "class",
+     "term": "serotonin reuptake inhibitors"
+    },
+    {
+     "label_of": "codeine",
+     "mentions": "paroxetine",
+     "title": "Codeine sulfate (codeine) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=010905f9-3bcb-4b50-9fe8-a3ad0010f14c",
+     "updated": "20251222",
+     "section": "Drug Interactions",
+     "text": "Anticholinergic Drugs Clinical Impact: The concomitant use of anticholinergic drugs may increase risk of urinary retention and/or severe constipation, which may lead to paralytic ileus. Intervention: Evaluate patients for signs of urinary retention or reduced gastric motility when Codeine Sulfate Tablets are used concomitantly with anticholinergic drugs. • Serotonergic Drugs: Concomitant use may result in serotonin syndrome. Discontinue codeine sulfate if serotonin syndrome is suspected.",
+     "match": "class",
+     "term": "Serotonergic Drugs"
+    }
+   ],
+   "labels_checked": [
+    "Codeine sulfate (codeine) drug label",
+    "PAXIL CR (paroxetine) drug label"
+   ]
+  },
+  {
+   "pair": [
+    "Metoprolol",
+    "Diphenhydramine"
+   ],
+   "kind": "one-label",
+   "risk": "higher metoprolol level",
+   "match": "named",
+   "grade": "right risk",
+   "route": "all labels",
+   "passages": [
+    {
+     "label_of": "metoprolol",
+     "mentions": "diphenhydramine",
+     "title": "Metoprolol Tartrate (metoprolol) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=a590edb1-3310-49e3-b3d1-dbbb3f81f1c1",
+     "updated": "20260710",
+     "section": "Drug Interactions",
+     "text": "Increase in plasma concentrations of metoprolol would decrease the cardioselectivity of metoprolol. Known clinically significant potent inhibitors of CYP2D6 are antidepressants such as fluvoxamine, fluoxetine, paroxetine, sertraline, bupropion, clomipramine and desipramine; antipsychotics such as chlorpromazine, fluphenazine, haloperidol and thioridazine; antiarrhythmics such as quinidine or propafenone; antiretrovirals such as ritonavir; antihistamines such as diphenhydramine; antimalarials such as hydroxychloroquine or quinidine; antifungals such as terbinafine.",
+     "match": "named",
+     "term": "diphenhydramine"
+    },
+    {
+     "label_of": "metoprolol",
+     "mentions": "diphenhydramine",
+     "title": "METOPROLOL TARTRATE (metoprolol) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=95b95aab-0733-4189-b4c0-429a1046c534",
+     "updated": "20260401",
+     "section": "Precautions",
+     "text": "Known clinically significant potent inhibitors of CYP2D6 are antidepressants such as fluvoxamine, fluoxetine, paroxetine, sertraline, bupropion, clomipramine, and desipramine; antipsychotics such as chlorpromazine, fluphenazine, haloperidol, and thioridazine; antiarrhythmics such as quinidine or propafenone; antiretrovirals such as ritonavir; antihistamines such as diphenhydramine; antimalarials such as hydroxychloroquine or quinidine; antifungals such as terbinafine. Hydralazine: Concomitant administration of hydralazine may inhibit presystemic metabolism of metoprolol leading to increased concentrations of metoprolol.",
+     "match": "named",
+     "term": "diphenhydramine"
+    }
+   ],
+   "labels_checked": [
+    "Diphenhydramine HCL (diphenhydramine) drug label",
+    "METOPROLOL TARTRATE (metoprolol) drug label",
+    "Metoprolol Tartrate (metoprolol) drug label",
+    "TOPROL XL (metoprolol) drug label"
+   ]
+  },
+  {
+   "pair": [
+    "Clozapine",
+    "Fluvoxamine"
+   ],
+   "kind": "named",
+   "risk": "higher clozapine level",
+   "match": "named",
+   "grade": "right risk",
+   "route": "one label",
+   "passages": [
+    {
+     "label_of": "fluvoxamine",
+     "mentions": "clozapine",
+     "title": "fluvoxamine maleate (fluvoxamine) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=5198b1c8-8dd6-4b8f-bd85-294ac468af53",
+     "updated": "20260423",
+     "section": "Warnings and Precautions",
+     "text": "If concomitant use of Fluvoxamine Maleate Tablets with other serotonergic drugs is clinically warranted, patients should be made aware of a potential increased risk for serotonin syndrome, particularly during treatment initiation and dose increases. ( 5.2 ). Angle Closure Glaucoma : Angle closure glaucoma has occurred in patients with untreated anatomically narrow angles treated with antidepressants ( 5.3 ). Other potentially important drug interactions. Benzodiazepines: Use with caution. Coadministration with diazepam is generally not advisable ( 5.8 ). Clozapine: Clozapine levels may be increased and produce orthostatic hypotension or seizures ( 5.8 ).",
+     "match": "named",
+     "term": "Clozapine"
+    },
+    {
+     "label_of": "fluvoxamine",
+     "mentions": "clozapine",
+     "title": "fluvoxamine maleate (fluvoxamine) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=5198b1c8-8dd6-4b8f-bd85-294ac468af53",
+     "updated": "20260423",
+     "section": "Warnings and Precautions",
+     "text": "Moreover, as noted with alprazolam, the effect of fluvoxamine may even be more pronounced when it is administered at higher doses. Accordingly, diazepam and fluvoxamine should not ordinarily be coadministered. Clozapine - Elevated serum levels of clozapine have been reported in patients taking fluvoxamine maleate and clozapine. Since clozapine-related seizures and orthostatic hypotension appear to be dose related, the risk of these adverse events may be higher when fluvoxamine and clozapine are coadministered. Patients should be closely monitored when fluvoxamine maleate and clozapine are used concurrently.",
+     "match": "named",
+     "term": "Clozapine"
+    },
+    {
+     "label_of": "clozapine",
+     "mentions": "fluvoxamine",
+     "title": "VERSACLOZ (clozapine) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=2592c9a8-fd74-4e0d-a895-b07b014cf355",
+     "updated": "20260906",
+     "section": "Drug Interactions",
+     "text": "7 DRUG INTERACTIONS Concomitant use of Strong CYP1A2 Inhibitors : Reduce VERSACLOZ dose to one third when coadministered with strong CYP1A2 inhibitors (e.g., fluvoxamine, ciprofloxacin, enoxacin) ( 2.8 , 7.1 ). Concomitant use of Strong CYP3A4 Inducers is not recommended ( 2.8 , 7.1 ). Discontinuation of CYP1A2 or CYP3A4 Inducers : Consider reducing VERSACLOZ dose when CYP1A2 (e.g., tobacco smoke) or CYP3A4 inducers (e.g., carbamazepine) are discontinued ( 2.8 , 7.1 ). Anticholinergic drugs: Concomitant use may increase the risk for anticholinergic toxicity ( 5.7 , 5.15 , 7.1 ).",
+     "match": "named",
+     "term": "fluvoxamine"
+    },
+    {
+     "label_of": "clozapine",
+     "mentions": "fluvoxamine",
+     "title": "VERSACLOZ (clozapine) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=2592c9a8-fd74-4e0d-a895-b07b014cf355",
+     "updated": "20260906",
+     "section": "Drug Interactions",
+     "text": "7.1 Potential for Other Drugs to Affect VERSACLOZ Clozapine is a substrate for many cytochrome P450 isozymes, in particular CYP1A2, CYP3A4, and CYP2D6. Use caution when administering VERSACLOZ concomitantly with drugs that are inducers or inhibitors of these enzymes. CYP1A2 Inhibitors Concomitant use of VERSACLOZ and CYP1A2 inhibitors can increase plasma levels of clozapine, potentially resulting in adverse reactions. Reduce the VERSACLOZ dose to one third of the original dose when VERSACLOZ is coadministered with strong CYP1A2 inhibitors (e.g., fluvoxamine, ciprofloxacin, or enoxacin).",
+     "match": "named",
+     "term": "fluvoxamine"
+    }
+   ],
+   "labels_checked": [
+    "VERSACLOZ (clozapine) drug label",
+    "fluvoxamine maleate (fluvoxamine) drug label"
+   ]
+  },
+  {
+   "pair": [
+    "Theophylline",
+    "Fluvoxamine"
+   ],
+   "kind": "named",
+   "risk": "higher theophylline level",
+   "match": "named",
+   "grade": "right risk",
+   "route": "one label",
+   "passages": [
+    {
+     "label_of": "fluvoxamine",
+     "mentions": "theophylline",
+     "title": "fluvoxamine maleate (fluvoxamine) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=5198b1c8-8dd6-4b8f-bd85-294ac468af53",
+     "updated": "20260423",
+     "section": "Warnings and Precautions",
+     "text": "Methadone: Coadministration may produce opioid intoxication. Discontinuation of fluvoxamine may produce opioid withdrawal ( 5.8 ). Mexiletine: Monitor serum mexiletine levels ( 5.8 ). Ramelteon: Should not be used in combination with fluvoxamine ( 5.8 ). Theophylline: Clearance decreased; reduce theophylline dose by one-third ( 5.8 ). Warfarin: Plasma concentrations increased and prothrombin times prolonged; monitor prothrombin time and adjust warfarin dose accordingly ( 5.8 ). Other Drugs Affecting Hemostasis: Increased risk of bleeding with concomitant use of NSAIDs, aspirin, or other drugs affecting coagulation ( 5.8 , 5.10 ). See Contraindications ( 4 ).",
+     "match": "named",
+     "term": "Theophylline"
+    },
+    {
+     "label_of": "fluvoxamine",
+     "mentions": "theophylline",
+     "title": "fluvoxamine maleate (fluvoxamine) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=5198b1c8-8dd6-4b8f-bd85-294ac468af53",
+     "updated": "20260423",
+     "section": "Warnings and Precautions",
+     "text": "If fluvoxamine and mexiletine are coadministered, serum mexiletine levels should be monitored. Ramelteon: When fluvoxamine 100 mg twice daily was administered for 3 days prior to single-dose coadministration of ramelteon 16 mg and fluvoxamine, the AUC for ramelteon increased approximately 190-fold and the C max increased approximately 70-fold compared to ramelteon administered alone. Ramelteon should not be used in combination with fluvoxamine. Theophylline: The effect of steady-state fluvoxamine (50 mg bid) on the pharmacokinetics of a single dose of theophylline (375 mg as 442 mg aminophylline) was evaluated in 12 healthy non-smoking, male volunteers.",
+     "match": "named",
+     "term": "Theophylline"
+    },
+    {
+     "label_of": "fluvoxamine",
+     "mentions": "theophylline",
+     "title": "fluvoxamine maleate (fluvoxamine) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=5198b1c8-8dd6-4b8f-bd85-294ac468af53",
+     "updated": "20260423",
+     "section": "Warnings and Precautions",
+     "text": "The clearance of theophylline was decreased approximately 3-fold. Therefore, if theophylline is coadministered with fluvoxamine maleate, its dose should be reduced to one-third of the usual daily maintenance dose and plasma concentrations of theophylline should be monitored. No dosage adjustment is required for Fluvoxamine Maleate Tablets. Warfarin and Other Drugs That Interfere With Hemostasis (NSAIDs, Aspirin, etc.): Serotonin release by platelets plays an important role in hemostasis.",
+     "match": "named",
+     "term": "theophylline"
+    },
+    {
+     "label_of": "theophylline",
+     "mentions": "fluvoxamine",
+     "title": "Theophylline (Anhydrous) (theophylline) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=882657ae-e15b-4c86-a571-b55460bd4726",
+     "updated": "20260901",
+     "section": "Drug Interactions",
+     "text": "Estrogen Estrogen containing oral contraceptives decrease theophylline clearance in a dose-dependent fashion. The effect of progesterone on theophylline clearance is unknown. 30% increase Flurazepam Similar to diazepam. Similar to diazepam. Fluvoxamine Similar to cimetidine. Similar to cimetidine. Halothane Halothane sensitizes the myocardium to catecholamines, theophylline increases release of endogenous catecholamines. Increased risk of ventricular arrhythmias. Interferon, human recombinant alpha-A Decreases theophylline clearance. 100% increase Isoproterenol (IV) Increases theophylline clearance. 20% decrease Ketamine Pharmacologic May lower theophylline seizure threshold.",
+     "match": "named",
+     "term": "Fluvoxamine"
+    }
+   ],
+   "labels_checked": [
+    "Theophylline (Anhydrous) (theophylline) drug label",
+    "fluvoxamine maleate (fluvoxamine) drug label"
+   ]
+  },
+  {
+   "pair": [
+    "Lithium",
+    "Losartan"
+   ],
+   "kind": "named",
+   "risk": "lithium toxicity",
+   "match": "named",
+   "grade": "right risk",
+   "route": "one label",
+   "passages": [
+    {
+     "label_of": "losartan",
+     "mentions": "lithium",
+     "title": "COZAAR (losartan) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=9949448f-c3b9-44ee-94ed-c1aca8c90f39",
+     "updated": "20260120",
+     "section": "Drug Interactions",
+     "text": "7 DRUG INTERACTIONS Agents Increasing Serum Potassium: Risk of hyperkalemia. ( 7.1 ) Lithium: Risk of lithium toxicity. ( 7.2 ) NSAIDs: Increased risk of renal impairment and reduced diuretic, natriuretic, and antihypertensive effects. ( 7.3 ) Dual Inhibition of the Renin-Angiotensin System: Increased risk of renal impairment, hypotension, syncope, and hyperkalemia. ( 7.4 )",
+     "match": "named",
+     "term": "Lithium"
+    },
+    {
+     "label_of": "losartan",
+     "mentions": "lithium",
+     "title": "COZAAR (losartan) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=9949448f-c3b9-44ee-94ed-c1aca8c90f39",
+     "updated": "20260120",
+     "section": "Drug Interactions",
+     "text": "7.2 Lithium Increases in serum lithium concentrations and lithium toxicity have been reported during concomitant administration of lithium with angiotensin II receptor antagonists. Monitor serum lithium levels during concomitant use.",
+     "match": "named",
+     "term": "Lithium"
+    }
+   ],
+   "labels_checked": [
+    "COZAAR (losartan) drug label",
+    "Lithium Carbonate (lithium) drug label"
+   ]
+  },
+  {
+   "pair": [
+    "Glipizide",
+    "Propranolol"
+   ],
+   "kind": "one-label",
+   "risk": "low blood sugar, or its signs hidden",
+   "match": "class",
+   "grade": "right risk",
+   "route": "one label",
+   "passages": [
+    {
+     "label_of": "glipizide",
+     "mentions": "propranolol",
+     "title": "Glucotrol XL (glipizide) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=eed99b60-d043-4249-9b2a-f05e46fb588d",
+     "updated": "20260721",
+     "section": "Warnings and Precautions",
+     "text": "Debilitated or malnourished patients, and those with adrenal, pituitary, or hepatic impairment are particularly susceptible to the hypoglycemic action of anti-diabetic medications. Hypoglycemia is also more likely to occur when caloric intake is deficient, after severe or prolonged exercise, or when alcohol is ingested. The patient's ability to concentrate and react may be impaired as a result of hypoglycemia. Early warning symptoms of hypoglycemia may be different or less pronounced in patients with autonomic neuropathy, the elderly, and in patients who are taking beta-adrenergic blocking medications or other sympatholytic agents.",
+     "match": "class",
+     "term": "beta-adrenergic blocking medications"
+    },
+    {
+     "label_of": "glipizide",
+     "mentions": "propranolol",
+     "title": "Glucotrol XL (glipizide) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=eed99b60-d043-4249-9b2a-f05e46fb588d",
+     "updated": "20260721",
+     "section": "Drug Interactions",
+     "text": "When such drugs are administered to patients receiving GLUCOTROL XL, monitor the patients closely for worsening glycemic control. When these medications are discontinued from patients receiving GLUCOTROL XL, monitor the patient closely for hypoglycemia. Alcohol, beta-blockers, clonidine, and reserpine may lead to either potentiation or weakening of the glucose-lowering effect. Increased frequency of monitoring may be required when GLUCOTROL XL is co-administered with these drugs. The signs of hypoglycemia may be reduced or absent in patients taking sympatholytic drugs such as beta-blockers, clonidine, guanethidine, and reserpine.",
+     "match": "class",
+     "term": "beta-blockers"
+    }
+   ],
+   "labels_checked": [
+    "Glucotrol XL (glipizide) drug label",
+    "HEMANGEOL (propranolol) drug label"
+   ]
+  },
+  {
+   "pair": [
+    "Levonorgestrel",
+    "Rifampin"
+   ],
+   "kind": "class",
+   "risk": "contraceptive failure",
+   "match": "class",
+   "grade": "right risk",
+   "route": "one label",
+   "passages": [
+    {
+     "label_of": "rifampin",
+     "mentions": "levonorgestrel",
+     "title": "RIFAMPIN (rifampin) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=410a314f-83bf-d9b3-e063-6294a90a872c",
+     "updated": "20251013",
+     "section": "Drug Interactions",
+     "text": "Telaprevir Decrease AUC by 92% Systemic Hormonal Contraceptives Prevention or Management Advise patients to change to non-hormonal methods of birth control during rifampin therapy Estrogens Decrease exposure Progestins Anticonvulsants Phenytoin § Decrease exposure § Antiarrhythmics Disopyramide Decrease exposure Mexiletine Decrease exposure Quinidine Decrease exposure Propafenone Decrease AUC by 50% to 67% Tocainide Decrease exposure Antiestrogens Tamoxifen Decrease AUC by 86% Toremifene Decrease steady state concentrations of toremifene in serum Antithrombotic Agents Clopidogrel Prevention or Management Concomitant use of clopidogrel and rifampin should be discouraged Increase active",
+     "match": "class",
+     "term": "Progestins"
+    }
+   ],
+   "labels_checked": [
+    "RIFAMPIN (rifampin) drug label",
+    "Skyla (levonorgestrel) drug label"
+   ]
+  },
+  {
+   "pair": [
+    "Levonorgestrel",
+    "Carbamazepine"
+   ],
+   "kind": "named",
+   "risk": "contraceptive failure",
+   "match": "named",
+   "grade": "right risk",
+   "route": "one label",
+   "passages": [
+    {
+     "label_of": "carbamazepine",
+     "mentions": "levonorgestrel",
+     "title": "Tegretol (carbamazepine) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=8d409411-aa9f-4f3a-a52c-fbcb0c3ec053",
+     "updated": "20260820",
+     "section": "Drug Interactions",
+     "text": "Concomitant administration of carbamazepine and lithium may increase the risk of neurotoxic side effects. Concomitant use of carbamazepine with olanzapine, dantrolene, or ibuprofen may increase plasma carbamazepine levels. Concomitant use of carbamazepine and isoniazid has been reported to increase isoniazid-induced hepatotoxicity. Alterations of thyroid function have been reported in combination therapy with other anticonvulsant medications. Concomitant use of Tegretol with hormonal contraceptive products (e.g., oral, and levonorgestrel subdermal implant contraceptives) may render the contraceptives less effective because the plasma concentrations of the hormones may be decreased.",
+     "match": "named",
+     "term": "levonorgestrel"
+    }
+   ],
+   "labels_checked": [
+    "Skyla (levonorgestrel) drug label",
+    "Tegretol (carbamazepine) drug label"
+   ]
+  },
+  {
+   "pair": [
+    "Trimethoprim",
+    "Spironolactone"
+   ],
+   "kind": "named",
+   "risk": "high potassium",
+   "match": "named",
+   "grade": "right risk",
+   "route": "one label",
+   "passages": [
+    {
+     "label_of": "spironolactone",
+     "mentions": "trimethoprim",
+     "title": "Aldactone (spironolactone) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=0fed2822-3a03-4b64-9857-c682fcd462bc",
+     "updated": "20261118",
+     "section": "Drug Interactions",
+     "text": "7.1 Drugs and Supplements Increasing Serum Potassium Concomitant administration of ALDACTONE with potassium supplementation or drugs that can increase potassium may lead to severe hyperkalemia. In general, discontinue potassium supplementation in heart failure patients who start ALDACTONE [see Warnings and Precautions (5.1) and Clinical Pharmacology (12.3) ] . Check serum potassium levels when ACE inhibitor or ARB therapy is altered in patients receiving ALDACTONE. Examples of drugs that can increase potassium include: • ACE inhibitors • angiotensin receptor blockers • non-steroidal anti-inflammatory drugs (NSAIDs) • heparin and low molecular weight heparin • trimethoprim",
+     "match": "named",
+     "term": "trimethoprim"
+    }
+   ],
+   "labels_checked": [
+    "Aldactone (spironolactone) drug label",
+    "Trimethoprim (trimethoprim) drug label"
+   ]
+  },
+  {
+   "pair": [
+    "Trimethoprim",
+    "Lisinopril"
+   ],
+   "kind": "shared-risk",
+   "risk": "high potassium",
+   "match": "nothing",
+   "grade": "nothing",
+   "route": null,
+   "passages": [],
+   "labels_checked": [
+    "Qbrelis (lisinopril) drug label",
+    "Trimethoprim (trimethoprim) drug label"
+   ]
+  },
+  {
+   "pair": [
+    "Tadalafil",
+    "Doxazosin"
+   ],
+   "kind": "named",
+   "risk": "low blood pressure",
+   "match": "named",
+   "grade": "right risk",
+   "route": "one label",
+   "passages": [
+    {
+     "label_of": "tadalafil",
+     "mentions": "doxazosin",
+     "title": "ADCIRCA (tadalafil) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=ff61b237-be8e-461b-8114-78c52a8ad0ae",
+     "updated": "20261209",
+     "section": "Drug Interactions",
+     "text": "7.2 Alpha-Blockers PDE5 inhibitors, including ADCIRCA, and alpha–adrenergic blocking agents are both vasodilators with blood-pressure-lowering effects. When vasodilators are used in combination, an additive effect on blood pressure may be anticipated. Clinical pharmacology studies have been conducted with coadministration of tadalafil with doxazosin, alfuzosin or tamsulosin [see Clinical Pharmacology ( 12.2 )] .",
+     "match": "named",
+     "term": "doxazosin"
+    },
+    {
+     "label_of": "doxazosin",
+     "mentions": "tadalafil",
+     "title": "Doxazosin mesylate (doxazosin) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=445dc831-1960-4b25-e063-6294a90a6efd",
+     "updated": "20251124",
+     "section": "Warnings and Precautions",
+     "text": "5.1 Postural Hypotension Postural hypotension with or without symptoms (e.g., dizziness) may develop within a few hours following administration of Doxazosin. However, infrequently, symptomatic postural hypotension has also been reported later than a few hours after dosing. As with other alpha-blockers, there is a potential for syncope, especially after the initial dose or after an increase in dosage strength. Advise patient how to avoid symptoms resulting from postural hypotension and what measures to take should they develop. Concomitant administration of Doxazosin with a PDE-5 inhibitor can result in additive blood pressure lowering effects and symptomatic hypotension.",
+     "match": "class",
+     "term": "PDE-5 inhibitor"
+    }
+   ],
+   "labels_checked": [
+    "ADCIRCA (tadalafil) drug label",
+    "Doxazosin mesylate (doxazosin) drug label"
+   ]
+  },
+  {
+   "pair": [
+    "Ciprofloxacin",
+    "Ferrous sulfate"
+   ],
+   "kind": "selection",
+   "risk": "less ciprofloxacin absorbed",
+   "match": "class",
+   "grade": "right risk",
+   "route": "one label",
+   "passages": [
+    {
+     "label_of": "ciprofloxacin",
+     "mentions": "ferrous sulfate",
+     "title": "Cipro (ciprofloxacin) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=888dc7f9-ad9c-4c00-8d50-8ddfd9bd27c0",
+     "updated": "20260302",
+     "section": "Drug Interactions",
+     "text": "Zolpidem Avoid Use Co-administration with ciprofloxacin may increase blood levels of zolpidem, concurrent use is not recommended Drug(s) Affecting Pharmacokinetics of CIPRO Antacids, Sucralfate, Multivitamins and Other Products Containing Multivalent Cations (magnesium/aluminum antacids; polymeric phosphate binders (for example, sevelamer, lanthanum carbonate); sucralfate; Videx ® (didanosine) chewable/buffered tablets or pediatric powder; other highly buffered drugs; or products containing calcium, iron, or zinc and dairy products) CIPRO should be taken at least two hours before or six hours after Multivalent cation-containing products administration [see Dosage and Administration ( 2.4 )].",
+     "match": "class",
+     "term": "iron"
+    },
+    {
+     "label_of": "ciprofloxacin",
+     "mentions": "ferrous sulfate",
+     "title": "Cipro (ciprofloxacin) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=888dc7f9-ad9c-4c00-8d50-8ddfd9bd27c0",
+     "updated": "20260302",
+     "section": "Drug Interactions",
+     "text": "Monitor serum creatinine ( 7 ) Multivalent cation-containing products including antacids, metal cations or didanosine Decreased CIPRO absorption. Take CIPRO 2 hours before or 6 hours after administration of multivalent cation containing drugs ( 7 )",
+     "match": "class",
+     "term": "Multivalent cation"
+    }
+   ],
+   "labels_checked": [
+    "Cipro (ciprofloxacin) drug label",
+    "Ferrous Sulfate (ferrous sulfate) drug label"
+   ]
+  },
+  {
+   "pair": [
+    "Levothyroxine",
+    "Ferrous sulfate"
+   ],
+   "kind": "named",
+   "risk": "less levothyroxine absorbed",
+   "match": "named",
+   "grade": "right risk",
+   "route": "one label",
+   "passages": [
+    {
+     "label_of": "levothyroxine",
+     "mentions": "ferrous sulfate",
+     "title": "Tirosint (levothyroxine) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=7a7ade79-0165-4e31-b84e-667416c00c7e",
+     "updated": "20261207",
+     "section": "Drug Interactions",
+     "text": "Table 2: Drugs That May Decrease T4 Absorption (Hypothyroidism) Potential impact: Concurrent use may reduce the efficacy of TIROSINT by binding and delaying or preventing absorption, potentially resulting in hypothyroidism Drug or Drug Class Effect Calcium Carbonate Ferrous Sulfate Calcium carbonate may form an insoluble chelate with levothyroxine, and ferrous sulfate likely forms a ferric-thyroxine complex. Administer TIROSINT at least 4 hours apart from these agents. Orlistat Monitor patients treated concomitantly with orlistat and TIROSINT for changes in thyroid function.",
+     "match": "named",
+     "term": "Ferrous Sulfate"
+    }
+   ],
+   "labels_checked": [
+    "Ferrous Sulfate (ferrous sulfate) drug label",
+    "Tirosint (levothyroxine) drug label"
+   ]
+  },
+  {
+   "pair": [
+    "Doxycycline",
+    "Calcium carbonate"
+   ],
+   "kind": "class",
+   "risk": "less doxycycline absorbed",
+   "match": "class",
+   "grade": "right risk",
+   "route": "one label",
+   "passages": [
+    {
+     "label_of": "doxycycline",
+     "mentions": "calcium carbonate",
+     "title": "Doxycycline Hyclate (doxycycline) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=fad03768-f1d2-459f-965e-0ec29f189f1f",
+     "updated": "20260630",
+     "section": "Drug Interactions",
+     "text": "7 DRUG INTERACTIONS Patients who are on anticoagulant therapy may require downward adjustment of their anticoagulant dosage. ( 7.1 ) Avoid co-administration of tetracyclines with penicillin. ( 7.2 ) Absorption of tetracyclines, including doxycycline hyclate is impaired by antacids containing aluminum, calcium, or magnesium, bismuth subsalicylate and iron-containing preparations. ( 7.3 ) Concurrent use of tetracyclines, including doxycycline hyclate may render oral contraceptives less effective. ( 7.4 ) Barbiturates, carbamazepine and phenytoin decrease the half-life of doxycycline. ( 7.5 )",
+     "match": "class",
+     "term": "antacids"
+    },
+    {
+     "label_of": "doxycycline",
+     "mentions": "calcium carbonate",
+     "title": "Doxycycline Hyclate (doxycycline) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=fad03768-f1d2-459f-965e-0ec29f189f1f",
+     "updated": "20260630",
+     "section": "Drug Interactions",
+     "text": "7.3 Antacids and Iron Preparations Absorption of tetracyclines, including doxycycline hyclate is impaired by antacids containing aluminum, calcium, or magnesium, bismuth subsalicylate, and iron-containing preparations.",
+     "match": "class",
+     "term": "Antacids"
+    }
+   ],
+   "labels_checked": [
+    "Doxycycline Hyclate (doxycycline) drug label",
+    "Equate Wild Berry Antacid Chews (calcium carbonate) drug label"
+   ]
+  },
+  {
+   "pair": [
+    "Alendronate",
+    "Calcium carbonate"
+   ],
+   "kind": "class",
+   "risk": "less alendronate absorbed",
+   "match": "class",
+   "grade": "right risk",
+   "route": "one label",
+   "passages": [
+    {
+     "label_of": "alendronate",
+     "mentions": "calcium carbonate",
+     "title": "FOSAMAX (alendronate) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=14e931fd-2c5f-4d90-b7db-5980706f4a56",
+     "updated": "20260312",
+     "section": "Drug Interactions",
+     "text": "7 DRUG INTERACTIONS Calcium supplements, antacids, or oral medications containing multivalent cations interfere with absorption of alendronate. ( 2.6 , 7.1 ) Use caution when co-prescribing aspirin/nonsteroidal anti-inflammatory drugs that may worsen gastrointestinal irritation. ( 7.2 , 7.3 )",
+     "match": "class",
+     "term": "antacids"
+    },
+    {
+     "label_of": "alendronate",
+     "mentions": "calcium carbonate",
+     "title": "FOSAMAX (alendronate) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=14e931fd-2c5f-4d90-b7db-5980706f4a56",
+     "updated": "20260312",
+     "section": "Drug Interactions",
+     "text": "7.1 Calcium Supplements/Antacids Co-administration of FOSAMAX and calcium, antacids, or oral medications containing multivalent cations will interfere with absorption of FOSAMAX. Therefore, instruct patients to wait at least one-half hour after taking FOSAMAX before taking any other oral medications.",
+     "match": "class",
+     "term": "Antacids"
+    }
+   ],
+   "labels_checked": [
+    "Equate Wild Berry Antacid Chews (calcium carbonate) drug label",
+    "FOSAMAX (alendronate) drug label"
+   ]
+  },
+  {
+   "pair": [
+    "Ibuprofen",
+    "Prednisone"
+   ],
+   "kind": "class",
+   "risk": "stomach ulcer or bleeding",
+   "match": "class",
+   "grade": "right risk",
+   "route": "one label",
+   "passages": [
+    {
+     "label_of": "ibuprofen",
+     "mentions": "prednisone",
+     "title": "Ibuprofen (ibuprofen) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=1b1e1578-3ff5-47a4-a53b-c19512d0f953",
+     "updated": "20261208",
+     "section": "Warnings",
+     "text": "Patients with a prior history of peptic ulcer disease and/or gastrointestinal bleeding who use NSAIDs have a greater than 10-fold increased risk for developing a GI bleed compared to patients treated with neither of these risk factors. Other factors that increase the risk of GI bleeding in patients treated with NSAIDs include concomitant use of oral corticosteroids or anticoagulants, longer duration of NSAID therapy, smoking, use of alcohol, older age, and poor general health status. Most spontaneous reports of fatal GI events are in elderly or debilitated patients and therefore, special care should be taken in treating this population.",
+     "match": "class",
+     "term": "corticosteroids"
+    },
+    {
+     "label_of": "prednisone",
+     "mentions": "ibuprofen",
+     "title": "Prednisone (prednisone) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=b5b088b9-8f90-468f-b7a4-a5274aa0aec9",
+     "updated": "20261202",
+     "section": "Drug Interactions",
+     "text": "Co-administration with other drugs that are metabolized by CYP 3A4 (e.g., indinavir, erythromycin ) may increase their clearance, resulting in decreased plasma concentration. Ketoconazole Ketoconazole has been reported to decrease the metabolism of certain corticosteroids by up to 60%, leading to increased risk of corticosteroid side effects. In addition, ketoconazole alone can inhibit adrenal corticosteroid synthesis and may cause adrenal insufficiency during corticosteroid withdrawal. Nonsteroidal Anti-Inflammatory Agents (NSAIDS) Concomitant use of aspirin (or other nonsteroidal anti-inflammatory agents ) and corticosteroids increases the risk of gastrointestinal side effects.",
+     "match": "class",
+     "term": "NSAIDS"
+    },
+    {
+     "label_of": "ibuprofen",
+     "mentions": "prednisone",
+     "title": "Ibuprofen (ibuprofen) drug label",
+     "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=1b1e1578-3ff5-47a4-a53b-c19512d0f953",
+     "updated": "20261208",
+     "section": "Precautions",
+     "text": "PRECAUTIONS General Ibuprofen tablets cannot be expected to substitute for corticosteroids or to treat corticosteroid insufficiency. Abrupt discontinuation of corticosteroids may lead to disease exacerbation. Patients on prolonged corticosteroid therapy should have their therapy tapered slowly if a decision is made to discontinue corticosteroids. The pharmacological activity of Ibuprofen tablets in reducing fever and inflammation may diminish the utility of these diagnostic signs in detecting complications of presumed noninfectious, painful conditions.",
+     "match": "class",
+     "term": "corticosteroids"
+    }
+   ],
+   "labels_checked": [
+    "Ibuprofen (ibuprofen) drug label",
+    "Prednisone (prednisone) drug label"
+   ]
+  },
+  {
+   "pair": [
+    "Minoxidil",
+    "Ibuprofen"
+   ],
+   "kind": "unsupported",
+   "risk": "weaker blood pressure control",
+   "match": "nothing",
+   "grade": "nothing",
+   "route": null,
+   "passages": [],
+   "labels_checked": [
+    "Ibuprofen (ibuprofen) drug label",
+    "Minoxidil (minoxidil) drug label"
+   ]
+  }
+ ]
+}

@@ -11,10 +11,15 @@ and the tokens used. Pairs with no passages are never sent to the model.
 Run from poc/api:
     .venv/bin/python eval_explanations.py --offline     # part 1 only
     .venv/bin/python eval_explanations.py               # both parts; -v prints explanations
+    .venv/bin/python eval_explanations.py --hard FILE   # the hard pairs, from a file saved by
+                                                        # eval_hard_pairs.py --save
 Calls NLM, openFDA and Anthropic with synthetic generic names, never patient data.
 """
 
+import json
+import re
 import sys
+from concurrent.futures import ThreadPoolExecutor
 
 import local_env  # noqa: F401  loads api/.env first; the modules below read settings on import
 import explain
@@ -32,6 +37,15 @@ PAIRS = [{"medicines": ["Warfarin", "Aspirin"], "passages": [PASSAGE]},
          {"medicines": ["Metformin", "Losartan"], "passages": [OTHER]}]
 MEDS = [{"name": n, "ingredients": [{"name": n.lower(), "rxcui": "0"}]} for n in ("Warfarin", "Aspirin", "Metformin", "Losartan")]
 GOOD_QUOTE = "increases the risk of serious bleeding"
+
+
+# One passage from each label about the same risk; neither names the other medicine (D20).
+QT_A = {**PASSAGE, "url": "https://example.test/a", "title": "A label", "match": "shared risk", "risk": "QT prolongation", "label_of": "haloperidol",
+        "term": "QT", "mentions": "azithromycin", "text": "Avoid use with other drugs that prolong the QT interval."}
+QT_B = {**QT_A, "url": "https://example.test/b", "title": "B label", "label_of": "azithromycin", "mentions": "haloperidol",
+        "text": "Cases of QT prolongation have been reported with azithromycin."}
+BLEED_B = {**QT_B, "url": "https://example.test/c", "risk": "bleeding", "text": "Bleeding events have been reported with azithromycin."}
+SHARED = [{"medicines": ["Haloperidol", "Azithromycin"], "passages": [QT_A, QT_B, BLEED_B]}]
 
 
 def finding(**over):
@@ -83,6 +97,17 @@ def offline() -> int:
     for name, ok in checks:
         failures += not ok
         print(f"  {'PASS' if ok else 'FAIL'}  {name}")
+
+    _, shared_sources, shared_ids = explain.build_request(MEDS, SHARED)
+    a, b, c = ({"source_id": f"S{i}", "quote": p["text"][:40]} for i, p in enumerate((QT_A, QT_B, BLEED_B), 1))
+    for name, evidence, expected in (("a shared risk quoted from both labels is kept", [a, b], "finding"),
+                                     ("a shared risk quoted from one label is dropped", [a], "unable"),
+                                     ("two labels about different risks are dropped", [a, c], "unable"),
+                                     ("a shared risk with one invented quote is dropped", [a, {**b, "quote": "azithromycin is fatal with haloperidol"}], "unable")):
+        r, _ = explain.verify(finding(evidence=evidence), shared_sources, shared_ids)
+        checks.append((name, r[0]["status"] == expected))
+        print(f"  {'PASS' if checks[-1][1] else 'FAIL'}  {name}")
+        failures += not checks[-1][1]
     total = len(OFFLINE) + len(checks)
     print(f"\nVerifier checks: {total - failures}/{total} passed.")
     return failures
@@ -135,7 +160,50 @@ def live(verbose: bool) -> int:
     return 0
 
 
+def hard(path: str) -> int:
+    """Explain the hard pairs from a saved run of eval_hard_pairs.py (--save). Does the right risk
+    reach the page, in a finding whose quotes were verified?"""
+    from eval_hard_pairs import PAIRS
+    with open(path, encoding="utf-8") as f:
+        rows = json.load(f)["pairs"]
+    words = {(a, b): w for a, b, _, _, w in PAIRS}
+
+    def one(row):
+        meds = [{"name": n, "ingredients": ingredients.lookup(n) or []} for n in row["pair"]]
+        try:
+            return explain.explain(meds, [{"medicines": row["pair"], "passages": row["passages"]}])
+        except explain.ModelUnavailable as e:
+            return {"pairs": [{"status": "FAILED", "reason": str(e)}], "dropped": 0, "usage": None}
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        outs = list(pool.map(one, rows))
+    good = spent = 0
+    for row, out in zip(rows, outs):
+        r = row["explained"] = out["pairs"][0] if out["pairs"] else {"status": "not sent (no passages)"}
+        quoted = " ".join(e["quote"] for e in r.get("evidence", []))
+        hit = bool(re.search(words[tuple(row["pair"])], quoted + " " + r.get("explanation", ""), re.I))
+        right = r["status"] != "finding" if row["kind"] == "unsupported" else r["status"] == "finding" and hit
+        good += right
+        if out["usage"]:
+            price = PRICES.get(explain.MODEL, (0, 0))
+            spent += (out["usage"]["input_tokens"] * price[0] + out["usage"]["output_tokens"] * price[1]) / 1e6
+        print(f"  {'ok  ' if right else 'MISS'} {' + '.join(row['pair']):38} {row['match']:11} {r['status']}"
+              f"{'' if r['status'] != 'finding' or hit else ', but not the expected risk'}")
+        if "-v" in sys.argv and r["status"] == "finding":
+            print(f"         {r['explanation']}")
+            for e in r["evidence"]:
+                print(f"         > \"{e['quote']}\" ({e['section']}, {e['title']})")
+    print(f"\nRight risk explained, with verified quotes: {good}/{len(rows)} (the control counts as right when it has no finding).")
+    print(f"Claims dropped by the verifier: {sum(o['dropped'] for o in outs)}. Cost: about ${spent:.2f}.")
+    if "--save" in sys.argv:
+        with open(sys.argv[sys.argv.index("--save") + 1], "w", encoding="utf-8") as f:
+            json.dump({"pairs": rows}, f, indent=1, ensure_ascii=False)
+    return 0
+
+
 def main() -> int:
+    if "--hard" in sys.argv:
+        return hard(sys.argv[sys.argv.index("--hard") + 1])
     print("Part 1: verifier checks (offline)")
     failures = offline()
     if "--offline" in sys.argv:
@@ -143,8 +211,8 @@ def main() -> int:
     print("\nPart 2: live model")
     try:
         live("-v" in sys.argv)
-    except explain.ModelUnavailable:
-        print("  The model call failed. Check your Anthropic credentials (`ant auth login` or ANTHROPIC_API_KEY).")
+    except explain.ModelUnavailable as e:
+        print(f"  The model call failed: {e}")
         return 1
     return 1 if failures else 0
 

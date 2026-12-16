@@ -3,3 +3,11 @@ dist/
 .venv/
 __pycache__/
 .demo.pid
+# Built by label_index.py from public labels; too large for git
+label_index.db*
+# Phoenix and its stored traces (phoenix.sh)
+.phoenix/
+# Built by rxnorm_db.py from the free RxNorm file; too large for git
+rxnorm.db*
+rxnorm.new
+RxNorm_*.zip

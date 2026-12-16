@@ -23,6 +23,13 @@ Related: [prd.md](prd.md), [roadmap.md](roadmap.md), [architecture.md](architect
 | D15 | Where the server looks up medicine names: NLM's public services or a local RxNorm | Open |
 | D16 | Hosting for public use: invite-only pilot first, on Google Cloud Run in Mumbai | Proposed |
 | D17 | Local keys in a git-ignored `.env` file; a secret store when hosted | Accepted |
+| D18 | Wider label selection: Precautions sections count, homeopathic products do not, iron salts are searched as "iron" | Accepted (extends D14) |
+| D19 | When the chosen labels say nothing about a pair, search all labels of both medicines in a prebuilt index | Accepted for the PoC, on by default since D24 (extends D14) |
+| D20 | Investigator agents for risks that two labels share | Accepted for the PoC, on by default since D24 |
+| D21 | Phoenix traces, for test pairs only | Accepted |
+| D22 | A local copy of RxNorm for name lookup, and an MCP server over it | Built, both parts off by default |
+| D23 | One passage may come from a third medicine's label, with the quote still required | Accepted for the PoC, on when the agents are on (extends D20) |
+| D24 | The search of all labels and the agents are on by default | Accepted for the PoC |
 
 ---
 
@@ -149,7 +156,7 @@ Related: [prd.md](prd.md), [roadmap.md](roadmap.md), [architecture.md](architect
 
 ## D15: Where the server looks up medicine names: NLM's public services or a local RxNorm
 
-- **Status:** Open. Roadmap step P7 in [roadmap.md](roadmap.md). `[NEEDS INPUT]`
+- **Status:** Open. Roadmap step P7 in [roadmap.md](roadmap.md). `[NEEDS INPUT]` A local copy now works and is off by default (D22).
 - **Question:** Since P2, the API finds each medicine's ingredients by sending the name to NLM's public RxNav service, and to RxTerms when RxNav doesn't know it. Since P3, it also sends each ingredient name to openFDA for its label and each ingredient ID to RxClass for its drug classes. Should it keep doing that, or look names up in a local copy of RxNorm and a local store of labels?
 - **Current behaviour:**
   - Each name is sent on its own. NLM never receives the list, the strengths or anything about the user.
@@ -210,3 +217,135 @@ Related: [prd.md](prd.md), [roadmap.md](roadmap.md), [architecture.md](architect
   - The key is plain text inside the project folder, where editor extensions, backup tools and AI coding tools can read it.
   - The eval scripts load the file themselves, through `poc/api/local_env.py`, so they see the same settings as the API.
   - The same file can override the explanation step's model and effort (`MEDSCHECK_MODEL`, `MEDSCHECK_EFFORT`), for comparing settings on the eval. The defaults stay `claude-opus-5-5` at `high` (D1), and the eval prints the settings it ran with. `MEDSCHECK_ANTHROPIC_TIMEOUT` sets the wait for one model request in seconds (default 180), and `MEDSCHECK_ANTHROPIC_MAX_RETRIES` how many times a failed request is retried (default 2).
+
+## D18: Wider label selection: Precautions, homeopathic products and iron salts
+
+- **Status:** Accepted. Extends the label rule in D14. Kotesh agreed to these fixes on 2026-12-14.
+- **Decision:**
+  - When no label has an original-brand (NDA) number or a Drug Interactions section, accept a prescription label with a Precautions section, before falling back to over-the-counter labels.
+  - Never choose a homeopathic product. A label counts as homeopathic when its text says so.
+  - Search for iron salts (ferrous sulfate, gluconate and fumarate) as "iron" and "multivalent cations", because labels name the mineral and not the salt. These are class matches, like the existing calcium carbonate terms.
+- **Why:** Hydroxyzine has over 200 US labels, and the D14 rule selected none of them: they are older generics that keep interactions under Precautions. For ferrous sulfate, the rule selected "FERRUM SULPHURICUM", a homeopathic product. Ciprofloxacin labels warn about "products containing calcium, iron, or zinc" and never say "ferrous sulfate".
+- **Effect:** Of the 80 ingredients in the evals, only hydroxyzine and ferrous sulfate get a different label. Ciprofloxacin + ferrous sulfate now returns the right passage. The 23 known pairs and 5 no-interaction pairs are unchanged.
+- **Known limit:** Gabapentin + hydroxyzine still returns nothing. Hydroxyzine's label now loads, but each label warns only about "CNS depressants" and neither names the other medicine. We did not add a word for this pair by hand, because that would fit the code to the test.
+- **Also seen:** The rule picks the newest label, and openFDA is updated often, so a chosen label can change from one day to the next. Compare evals only when they ran on the same openFDA date, which `eval_hard_pairs.py` prints.
+
+## D19: Search all labels of a medicine when the chosen one says nothing
+
+- **Decision:** Keep the one-label search (D14, D18) as the first step. When it finds nothing for a pair, search every US label of both medicines in an index built in advance (`poc/api/label_index.py`). A passage still has to name the other medicine or its drug class, and code decides that with the same terms as before. The step is off unless `MEDSCHECK_DEEP_SEARCH=1`.
+- **Why:** Labels of the same medicine differ. Metoprolol has 352 labels. The chosen one doesn't mention diphenhydramine, and two metoprolol tartrate labels do.
+- **How it is stored:** one SQLite file, built once from a list of medicines and refreshed now and then, never at search time. Labels copy each other, so each distinct passage is kept once, with the title, link and date of the newest label that has it. For all 1,798 ingredients in openFDA's bulk files (2026-12-15), 1.42 million passages become 238,637, in a file of about 1 GB once every passage has its vector. The text is saved first and the vectors are added after, so a build can be resumed. A medicine missing from the file is fetched from openFDA and kept in memory for a day.
+- **Ranking:** by words (BM25). Merging it with embeddings put a passage with the right risk first more often (27 against 20 of 34 cases) but into the four passages we show slightly less often (27 against 29). Words alone also send nothing to another company during a search. The embeddings are stored for the investigator's search by meaning (D20).
+- **Privacy:** the file holds public label text and is never written from what users enter. Building it sends label text to OpenAI. A search sends nothing to OpenAI.
+- **Alternatives considered:**
+  - Qdrant: rejected, because its local mode lets only one process open the data.
+  - Searching all labels for every pair: rejected, because the chosen label is the better source when it has an answer.
+- **Result:** on the hard pairs, 31 of 39 show the right risk with the index and 30 without it, on the same openFDA data (2026-12-15). The gain is metoprolol + diphenhydramine. The pairs expected to return nothing still return nothing (1 of 1, and 5 of 5 in `eval_interactions.py`).
+- **Known limit:** a match is a mention, not a risk. Among other pairs of the 80 medicines, the index found a passage for 118 pairs that one label leaves empty. Read by the AI assistant that built it, about half state or suggest an interaction. The rest say there is no effect, or mention the medicine for another reason, such as "aspirin hypersensitivity" in a warning about a dye. The explanation step has to tell these apart. On 30 of the 118, picked at random, it never turned a "no effect" passage into a warning: 12 were correctly left without a risk, 5 were "unable to find the answer", and 13 became findings, about 4 of them minor (such as "slightly decreased" absorption).
+- **Prebuilt index for others (2026-12-16):** published as a GitHub Release on Jeff's fork, `label-index-2026-12-16` (745 MB compressed, SHA-256 in the release and in `poc/README.md`), because GitHub refuses files over 100 MB in git and Git LFS would count every download against a small monthly quota and keep each rebuild in the history. The published copy has one build date for all ingredients, so it does not show which medicines were built first. Labels change weekly, so a rebuild becomes a new release.
+
+## D20: Investigator agents for risks that two labels share
+
+- **Decision:** When no passage names the other medicine, or both labels warn about a serious risk that the passages found do not mention, two agents look for that shared risk (`poc/api/investigator.py`). Six risks are covered: QT prolongation, serotonin syndrome, sedation or slowed breathing, low blood pressure, high potassium, and bleeding. The step is off unless `MEDSCHECK_AGENT=1`.
+- **Why:** Some interactions are in no single passage. Haloperidol's label warns about other medicines that prolong the QT interval. Azithromycin's label says azithromycin prolongs it. Neither names the other, so a search for names can't find the pair.
+- **Parts:**
+
+  | Part | Who | What it does |
+  |---|---|---|
+  | Router (`router.py`) | Code | Picks the next step (all labels, agent, done) and records the reason |
+  | Finder | Claude Haiku 5.5 agent | Searches both labels with two tools and picks one passage from each |
+  | Gate | Code | Refuses any passage our tools did not return in this run, or that breaks the rule for that risk. One retry |
+  | Reviewer | Claude Haiku 5.5 agent, no tools | Sees only the two passages and fills in a form: what causes the risk, and what the label warns about combining |
+  | Decision on the form | Code | Both medicines must cause the risk, and a label must warn about a group of medicines. For sedation and bleeding both labels must. For low blood pressure the group must be blood pressure medicines in general, also checked by the gate |
+  | Second try | Code, then the finder | After a rejection, the finder is told why in a sentence written by code and may choose once more. It can't choose the same two passages again |
+  | Explanation | Claude Opus 5.5 (D1) | Explains the pair. Code drops a shared risk that is not quoted word for word from both labels (D4) |
+
+- **Framework:** a Google ADK `Workflow`, so the order of the steps is fixed in code and only the search is left to the agent.
+- **Models:** Haiku 5.5 for both agents, at medium effort. One run costs about $0.001. OpenAI is used only for the embeddings of the index (D19).
+- **Errors:** a run that fails or reaches its limit of 14 model calls counts as "did not finish", never as "nothing found". The cause is logged. Those logs, and the explanation step's, can contain medicine names. This was accepted for the prototype on 2026-12-16. It departs from the PRD, which says no part of a list may appear in a log, so it must be decided again before patients use the tool. Medicine lists are still not stored.
+- **What reaches the model provider:** before the agents, a pair with no passage was never sent to a model. With the agents on, the two names of such a pair (never the whole list) go to Anthropic when both labels mention one of the six risks. Accepted for the prototype on 2026-12-16; the agents are on by default since D24. It must be decided again before patients use the tool, together with the retention question in D8.
+- **Security:** `eval_agent.py` tests the code gates offline with a scripted model that misbehaves (34 of 34 pass, 40 of 40 with the checks of D22, and 49 of 49 with those of D23). With instructions planted in a label, the real agents followed them in 0 of 25 runs, and found a real warning in 5 of 5.
+- **Results** (openFDA data of 2026-12-15):
+  - Hard pairs: 31 of 39 without the agents. With the finder only: 38, 37 and 38 in three runs. With finder and reviewer: 38, 36, 36 and 37. With the second try as well: 38, 38, 37 and 38 (the last one is saved in `poc/api/eval_results/hard_pairs_step4.json`).
+  - 160 other pairs of the 80 eval medicines, not used while building: the finder found 33 shared risks. The reviewer rejected 6, of which 4 rightly, 1 debatable and 1 wrongly (losartan + trimethoprim). The 27 kept are all stated by both labels. This is the reading of the AI assistant that built the step, not an independent review.
+  - The second try, on those 160 pairs and 160 new ones: the reviewer rejected 9 first choices and the second try replaced 3 of them. 57 findings were kept. They have not been reviewed: an independent AI review was tried, and a safety filter stopped it before it gave any verdict.
+  - **20 random pairs, not looked at before and run once:** no finding on any of the 10 without a listed interaction. Of the 10 that DDInter rates as interactions, 3 show a finding and 2 of those name the risk DDInter describes (2 and 1 without the agents). The hard pairs were used while building, so their score does not show how the tool does on new pairs. These do: it rarely raises a false alarm and misses most interactions.
+  - **A second round of 20 new pairs, run once on 2026-12-16 with the changes below and D23 (commit `c335ea4`):** again no finding on any of the 10 without a listed interaction. Of the 10 interacting pairs, 6 show a finding and 5 name the effect DDInter describes (4 and 3 with one label only, read from the route). The pairs were picked from 58 that a person looked up in DDInter, by a rule written before the draw, so they are not a random sample, and 9 of the 10 interacting effects are not among the six shared risks: they are found when one label names the other medicine. The two rounds are therefore not the same test. Of the four misses, two have no label that names the other medicine, and two have one that the search did not reach: a class name narrower than the label's word ("Atypical Antipsychotic" against "antipsychotics"), and a label that names phenytoin when the medicine searched is fosphenytoin. Nothing was tuned on these pairs. Both rounds together: 7 of 20 interacting pairs with the right effect, 20 of 20 quiet pairs without a finding. "Right" was judged by the AI assistant that built the system.
+  - Explanations of the 40 hard pairs: 37 of 40 right, with every quote verified. The three others say "unable to find the answer" or have no passage.
+- **Changed on 2026-12-16, after the first 20 unseen pairs:**
+  - "May enhance the effects of other CNS depressants" now counts as a warning about sedation, and the same wording about blood pressure medicines counts for low blood pressure. Before, the finder, the reviewer and the explanation step each refused it on one unseen pair. It does not count for bleeding, because "may enhance anticoagulants" often means only a higher warfarin level.
+  - Low blood pressure is the sixth risk. It does not count when it comes from an infusion into a vein.
+  - On pairs already seen: hard pairs 38, 38 and 38 of 39, and the four unseen misses these changes were meant for are now found by the agents. These pairs were used to make the change, so they don't show how it does on new pairs.
+- **Known limits:**
+  - Results vary between runs. Escitalopram + hydroxychloroquine is found about two times in three, because escitalopram's label gives only study figures. When it is found, the explanation step may still decline.
+  - The reviewer sometimes reads "lisinopril with potassium-sparing diuretics may raise potassium" as a risk of the diuretic only. That dropped trimethoprim + lisinopril in three of four runs, and is why the second try was added.
+  - Only these six risks are covered. Anticholinergic effects, for example, are not.
+  - The expected answers are not reviewed by a clinician, so these numbers are not an accuracy claim.
+- **Alternatives considered:**
+  - One agent that searches and judges: kept as a switch (`REVIEW = False`), to compare.
+  - Letting a model route: rejected, because the next step has one right answer that code can compute.
+  - A list of medicines per risk: rejected, because it would be our own medical source instead of the labels.
+
+## D21: Phoenix traces, for test pairs only
+
+- **Decision:** `poc/api/trace_pairs.py` runs a list of medicines like the website does and sends every step to a Phoenix server on the same computer (`poc/phoenix.sh`). Each name shows whether the local copy or NLM answered (D22), and the list shows shared ingredients. Each pair shows its searches and their passages, each router decision with its reason, every step of the two agents, the gate, the model request, and the quote check.
+- **Why:** "Which route found this, and why was that other pair missed?" can't be answered from the result alone.
+- **Privacy:** Phoenix stores what it receives, and the product promises not to store medicine lists. So only the test script can turn tracing on. The API has no setting for it. Phoenix listens on this computer only, with its usage reporting and its assistant off. Use made-up lists only.
+- **Alternatives considered:** a hosted tracing service, rejected because the traces would leave the computer; a setting that also traces the website, rejected because it would store what users enter.
+
+## D22: A local copy of RxNorm for name lookup, and an MCP server over it
+
+- **Status:** Built, both parts off by default. This gives the second option of D15 a working version. D15 itself stays open.
+- **Decision:**
+  - With `MEDSCHECK_LOCAL_RXNORM=1`, the API looks up each name in its own SQLite copy of RxNorm first (`poc/api/rxnorm_db.py`). Code does this with one SQL query. No model is involved.
+  - The copy comes from NLM's "Current Prescribable Content", which needs no licence. It is built in seconds and takes about 20 MB. The zip and the database stay out of git.
+  - The copy never guesses. A name it doesn't have, or that could mean different ingredients, goes to the online service as before.
+  - If the database is missing or damaged, the check stops with an error. Going online instead would send out names that were meant to stay here.
+- **Why:** names stay on our server in most cases, lookups no longer depend on NLM's rate limit, and they are faster.
+- **Result** (RxNorm of 2026-12-07, `eval_rxnorm.py`): of the 100 names in the evals, 94 give the same ingredients, none differ, and 6 go online (Coumadin, Toprol Xr, Paracetamol, Metoprolol Xr, and Dolo 650 and Nyquil, which the online service doesn't know either). Of 400 random RxNorm names, 394 are the same, none differ, 5 go online, and 1 is known only here. The middle time per name is under 0.1 ms, against about 1 s online. The other evals are unchanged: 18 of 18, 23 of 23, 5 of 5, and 38 of 39 hard pairs in three runs.
+- **What still leaves the server:**
+  - Names the copy doesn't have, sent to NLM one at a time.
+  - Ingredient names to openFDA and ingredient IDs to RxClass, for labels and drug classes.
+  - What the user types, from the browser to RxTerms, for suggestions.
+- **MCP server** (`poc/api/rxnorm_server.py`): two read-only lookups for the finder agent (D20), "what does this name contain" and "which brands does this ingredient have". On with `MEDSCHECK_AGENT_RXNORM=1`.
+  - **Off, because the agent doesn't need it.** In 42 runs on the hard pairs with the tools on, it never called them, and the results were the same (38 of 39, three times). Of the 26 passages it chose, one used a brand name without the ingredient ("CIPRO"). Starting the server adds about a second to each run.
+  - **Security:** no free SQL, the database is opened read-only, the server gets none of our API keys, and its answers can't be used as passages. `eval_agent.py` tests this offline. With the tools on, the agents followed planted instructions in 0 of 25 runs.
+- **Known limits:** the copy is as old as the last build, and NLM publishes a new file every month. It has no ATC codes and no medicines sold only outside the US.
+- **Alternatives considered:**
+  - The full RxNorm release: not used, because each person needs a UMLS licence.
+  - Having the website's own lookup go through MCP: rejected. A name has one right answer, so code can ask the database directly.
+
+## D23: One passage may come from a third medicine's label
+
+- **Status:** Accepted for the PoC. On whenever the agents (D20) are on; `MEDSCHECK_OUTSIDE_LABELS=0` turns it off.
+- **Decision:** When one medicine's own labels say nothing about a shared risk, the finder agent may use one passage from the label of a **third** medicine that names it, as evidence about that medicine. The other passage must come from its own medicine's label and warn about a group. Every claim still needs an exact quote that code verifies (D2, D4), and the page shows the third label's own title and link.
+- **Why:** some facts are written down only in other medicines' labels. No label of dextromethorphan alone says it raises serotonin activity; the labels of methylene blue, selegiline, tranylcypromine, fenfluramine and lasmiditan all name it where they state the risk. Without this, the only way to connect such a pair is for a model to supply the step from its own knowledge, which D2 forbids.
+- **The rules, each one measured:** a single loose sentence was far too wide. On 5,253 pairs of the 103 medicines in our evals, 872 gained a risk. Three rules were added:
+  1. **One sentence** must name the medicine, state the risk, and say that medicines are taken together. Without the last part, acetylcysteine's report of low blood pressure "in patients receiving intravenous acetylcysteine for acetaminophen overdose" gave acetaminophen a blood-pressure risk.
+  2. **At least two different medicines' labels** must say it. One label alone is too often an artefact: mirtazapine's interaction table, flattened into text, puts "Examples diazepam, alprazolam, alcohol" next to "Drugs that Prolong QTc Interval", which gave alprazolam a QT risk.
+  3. A passage is **cut at section references** such as "(5.2)" or "( 4 , 7.1 )", so the items of a highlights list are read apart rather than as one sentence.
+  Pairs that gain a risk: 872 with no extra rule, 717 with rule 1 alone, 323 with rule 2 alone, **261 with both**.
+- **Limits of the mechanism:**
+  - At most one of the two passages may come from a third label, so two third labels can never be linked to each other.
+  - Not allowed for the risks where both labels must warn (sedation or slowed breathing, and bleeding).
+  - The index holds single-ingredient labels only (D19), so such a passage is never about a product that contains both medicines.
+  - The reviewer agent judges the passage for the medicine named in its `about` attribute, not for the medicine whose label it is.
+- **Result:** hard pairs **39 of 39**, up from 38, with 16 agent runs instead of 20. The pair that gains is fluoxetine + dextromethorphan. Offline security checks **49 of 49**, including eight new ones for this step. With `MEDSCHECK_OUTSIDE_LABELS=0` the pair is missed again. A final run before the pull request (commit `de63537`, openFDA data of 2026-12-16, saved in `poc/api/eval_results/hard_pairs_final.json`) gave 39 of 39 again with 16 agent runs and none failed, and **37 of 39 on the page** after the explanation step, with no claim dropped by the verifier (35 of 39 in the one run before D23). The two left: escitalopram + hydroxychloroquine is "unable", and metoprolol + diphenhydramine shows the passage naming diphenhydramine as a CYP2D6 inhibitor without saying that metoprolol levels rise, because the passage doesn't say it.
+- **Not measured yet:** how many of the 261 pairs that now gain a risk end with a finding on the page. The agents, the gate and the reviewer still have to agree, so the number of new findings is smaller, but it is not known.
+- **Alternatives considered:**
+  - Reading a warning about MAOIs as a warning about serotonin: rejected. 175 ingredients in the index warn about MAOIs and 86 of them never mention serotonin anywhere, so the rule would be right for a few medicines and wrong for dozens.
+  - Letting an expert agent explain such a pair from its own medical knowledge, marked with a warning: **open**, not built. It would show a claim our code cannot check, which D2 and the product promise exclude. It needs its own decision.
+  - Using a combination product's label (for example dextromethorphan with bupropion): rejected, because the risk may come from the other ingredient.
+
+## D24: The search of all labels and the agents are on by default
+
+- **Status:** Accepted for the PoC, 2026-12-16. Extends D19 and D20, which were off by default.
+- **Decision:** `MEDSCHECK_DEEP_SEARCH` and `MEDSCHECK_AGENT` are on unless set to `0`. Left empty, each is on when the packages in `requirements-agent.txt` are installed; without them the API starts with both off and says why. Set to `1` without the packages, the API refuses to start. The agents need the search of all labels, so `MEDSCHECK_AGENT=1` with `MEDSCHECK_DEEP_SEARCH=0` is refused too. The install command in `poc/README.md` now installs both requirement files.
+- **Why:** off, the demo shows the old results: 28 of the 39 hard pairs with the right risk instead of 39, while the steps that find the rest are built, measured and cheap (an agent run costs about $0.001). Off by default was a precaution while they were being built. The 20 quiet pairs of the two new rounds gave no false alarm with them on.
+- **Without the label index** (`label_index.db`, about 1 GB, not in git): the search still works, fetching each medicine's labels from openFDA the first time (measured 5 to 19 s per medicine, then kept in memory for a day), by words only, and the agents cannot use another medicine's label (D23). The API says so at startup.
+- **What it changes for privacy:** with the agents on, the two names of a pair with no passage go to Anthropic when both labels mention one of the six risks (D20). The explanation step already sends the pairs that have passages to Anthropic. Accepted for the prototype, to be decided again before patients use the tool.
+- **Checked with the new defaults, 2026-12-16:** hard pairs 39 of 39 with the right risk and the control quiet (`eval_results/hard_pairs_d24_defaults.json`), known pairs 23 of 23, no-interaction pairs 5 of 5, duplicate lists 18 of 18, agent gates 49 of 49, verifier 21 of 21. On the website, haloperidol + azithromycin, fluoxetine + dextromethorphan and metoprolol + diphenhydramine each showed a finding with every quote checked, 30 to 45 s per check with the label index.
+- **Alternatives considered:**
+  - Keep both off and document how to switch them on: rejected, because the demo would not show what the branch measures.
+  - On only when the label index exists: rejected, because the search works without it, only slower.
+  - One requirements file: rejected for now, so the base API still installs and runs without the extra packages.

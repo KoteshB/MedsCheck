@@ -1,0 +1,12 @@
+# Extra packages for the agentic retrieval branch. Kept apart from requirements.txt, so the
+# base API still installs and runs without them.
+#     .venv/bin/pip install -r requirements.txt -r requirements-agent.txt
+google-adk[mcp]==2.14.0
+mcp>=2.2,<3
+openai>=2.0
+numpy>=2.0
+rank-bm25>=0.2.2
+# Only for traces in Phoenix (tracing.py). google-adk 2.14.0 needs opentelemetry up to 1.45.2.
+openinference-instrumentation-google-adk==1.1.12
+opentelemetry-exporter-otlp-proto-http==1.45.2
+opentelemetry-instrumentation==0.66b2
